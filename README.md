@@ -126,7 +126,7 @@ Een **namespace** is een verzameling namen (termen, eigenschappen, klassen) geï
 └─────────────────────────────────────┘
               ↓
 ┌─────────────────────────────────────┐
-│   Semantische Datalaag (RDF/TTL)   │
+│   Semantische Datalaag (RDF/TTL)    │
 └─────────────────────────────────────┘
               ↓
 ┌─────────────────────────────────────┐
