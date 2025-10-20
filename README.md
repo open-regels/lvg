@@ -1,4 +1,4 @@
-# Managementsamenvatting: RDF & Linked Data Architectuur
+# RDF & Linked Data Architectuur
 ## Woninginformatie Dashboard (lvg.open-regels.nl)
 
 **Versie:** 1.0  
