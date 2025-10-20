@@ -595,5 +595,5 @@ ORDER BY ?paybackPeriod
 - ELI: http://data.europa.eu/eli/
 
 ### Nederlandse Standaarden
-- CPRMV: https://cprmv.open-regels.nl/
+- CPRMV: https://standaarden.open-regels.nl/standards/cprmv/snapshot.html
 - RONL: https://regels.overheid.nl/termen/
