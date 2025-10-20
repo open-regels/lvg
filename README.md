@@ -25,7 +25,7 @@
 
 De **lvg.open-regels.nl** applicatie biedt woningeigenaren uitgebreide informatie over hun woning, inclusief kadastrale gegevens, energielabels, WOZ-waarden en verduurzamingsadvies. Achter deze gebruiksvriendelijke interface ligt een geavanceerde data-architectuur gebaseerd op **RDF (Resource Description Framework)** en **Linked Data** principes.
 
-Dit document legt de technische basis van ons datamodel uit en demonstreert hoe semantic web-technologieën interoperabiliteit, datakwaliteit en naleving van Nederlandse en Europese standaarden mogelijk maken.
+Dit document legt de technische basis van het datamodel uit en demonstreert hoe semantic web-technologieën interoperabiliteit, datakwaliteit en naleving van Nederlandse en Europese standaarden mogelijk maken.
 
 ---
 
@@ -91,7 +91,7 @@ Woning → heeft WOZ-waarde → € 317.000
 
 ### Wat is een Namespace?
 
-Een **namespace** is een verzameling namen (termen, eigenschappen, klassen) geïdentificeerd door een URI. Het voorkomt naamconflicten.
+Een **namespace** is een verzameling namen (termen, eigenschappen, klassen) geïdentificeerd door een [URI](./URI.md). Het voorkomt naamconflicten.
 
 ### Belangrijkste Namespaces in lvg.open-regels.nl
 
