@@ -597,14 +597,3 @@ ORDER BY ?paybackPeriod
 ### Nederlandse Standaarden
 - CPRMV: https://cprmv.open-regels.nl/
 - RONL: https://regels.overheid.nl/termen/
-
----
-
-**Document Versie:** 1.0  
-**Laatst Bijgewerkt:** 20 oktober 2025  
-**Auteurs:** Open Regels Ontwikkelteam  
-**Licentie:** CC BY 4.0
-
----
-
-*Deze managementsamenvatting biedt een overzicht van RDF, Linked Data, en hun toepassing in het lvg.open-regels.nl woninginformatie dashboard, met focus op de twee-lagen architectuur voor optimale privacy en personalisatie.*
