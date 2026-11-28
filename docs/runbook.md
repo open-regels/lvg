@@ -37,7 +37,52 @@ with an entry in the log at the bottom.
 6. **Review on the preview.** Each pull request gets a preview site. Walk through the review
    checklist below.
 7. **Merge and log.** After merge to `acc`, add the log entry. Promote to `main` when a
-   version is worth showing outside the team.
+   version is worth showing outside the team, after cutting a release for it (see
+   "Release").
+
+## Release
+
+Every promotion to `main` is a release, and each release gets a version number and an SBOM
+per project (ICTU recommendation 10; see `SECURITY-PIPELINE.md`, "Release SBOM"). Cut it in
+a small pull request into `acc` before the promotion:
+
+1. **Branch from `acc`**, for example `chore/release-2026.11.0`.
+2. **Choose the next version.** CalVer `YYYY.MM.patch`, with a zero-padded month: the next
+   patch in the same month (`2026.11.0` → `2026.11.1`), or `.0` in a new month
+   (`2026.12.0`). The first release moves the root from 1.0.0 to CalVer.
+3. **Set it by hand in the root only**: `version` in `package.json`, and in
+   `package-lock.json` both the top-level `version` and `packages[""].version`. Never
+   `npm version`: it coerces the number to strict SemVer and writes `2026.08.3` as
+   `2026.8.3`. Leave `api/` alone: its version is the API contract version (1.4.0 today),
+   which the `API-Version` header sends and `npm run test:api` ties to `api/openapi.yaml`'s
+   `info.version`. It follows its own SemVer policy (`api/README.md`, "Versiebeleid") and
+   moves only with a change to the contract. The header shows the root's version.
+4. **Write and check the SBOMs**, with the Node from `.nvmrc`:
+
+   ```bash
+   npm run sbom
+   npm run sbom:check
+   ```
+
+   This regenerates both SBOMs: `docs/sbom/property-dashboard-<version>.cdx.json` and
+   `api/docs/sbom/lvg-api-<contract version>.cdx.json`. If `api/package-lock.json` has moved
+   since the api file was written, the pull request changes that file and the strict check
+   covers it; when the contract version has moved, the api SBOM gets a new file name. The npm must be the one bundled with the Node
+   that `sbom.yml` pins (npm 11.19.1 with Node 24.22.2, the same as `.nvmrc` today): a
+   different npm can write a different document from the same lockfile, and the strict check
+   on the pull request then fails. Run `npm run sbom:check` again after anything that can move
+   a lockfile before the commit, such as a rebase.
+
+5. **Open one pull request into `acc`** with the version change and the SBOMs.
+   `release-sbom` runs the strict check for each SBOM the pull request adds or changes. The
+   owner merges it.
+6. **Promote `acc` to `main`** by pull request as usual. On `main`, `release-sbom` checks that
+   both SBOMs for the version exist. A red `release-sbom` on the promotion pull request means a
+   lockfile moved on `acc` after the release was cut; it is not a blocker (the check is not
+   required), and the next release regenerates the SBOM.
+
+After the deploy, the yellow header on the acceptance site, and after the promotion on the
+stable release, reads `v<version> · build <sha> · #<run>`.
 
 ## Local setup
 

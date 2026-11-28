@@ -10,7 +10,11 @@ or exact version wherever one exists. `lvg` is a sandbox, so this follows
 - Dependabot alerts must be enabled. Renovate's fast route for security fixes
   depends on them.
 - `SEMGREP_APP_TOKEN` must be set as a repository secret.
-- The issue labels `security` and `ci` must exist for the daily dependency audit.
+- The issue labels `security` and `ci` must exist for the daily dependency audit, and
+  `dependencies` for the quarterly dependency review.
+- `lockfile-review` must stay in the `acc supply-chain gate` ruleset, or the register gate
+  reports but blocks nothing (see "New dependencies: the register gate"). It is in since
+  28 November 2026.
 
 ## Pinned
 
@@ -34,12 +38,15 @@ same branch before merging.
 
 ## Checks
 
-| Check                  | Workflow               | Covers                                                                                                                                                   |
-| ---------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `audit`                | `zizmor.yml`           | Workflow analysis, Renovate config, lockfile, format, signatures, pins                                                                                   |
-| `scan`                 | `semgrep.yml`          | Semgrep Code and Supply Chain                                                                                                                            |
-| `Build and deploy ACC` | `azure-lvg-acc.yml`    | Lint, type-check, tests, the API contract and tests, the build and the bundle check, the Playwright walkthroughs, skipped for documentation-only changes |
-| `dependency-audit`     | `dependency-audit.yml` | Daily audit of `acc` and `main`; not a merge check                                                                                                       |
+| Check                  | Workflow                | Covers                                                                                                                                                   |
+| ---------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `audit`                | `zizmor.yml`            | Workflow analysis, Renovate config, lockfile, format, signatures, pins                                                                                   |
+| `scan`                 | `semgrep.yml`           | Semgrep Code and Supply Chain                                                                                                                            |
+| `Build and deploy ACC` | `azure-lvg-acc.yml`     | Lint, type-check, tests, the API contract and tests, the build and the bundle check, the Playwright walkthroughs, skipped for documentation-only changes |
+| `lockfile-review`      | `zizmor.yml`            | What a pull request changes in either lockfile, and the dependency register gate on it; see "New dependencies: the register gate"                        |
+| `release-sbom`         | `sbom.yml`              | The release SBOMs of both projects: strict on the release pull request, present on a promotion; not a merge check                                        |
+| `dependency-audit`     | `dependency-audit.yml`  | Daily audit of `acc` and `main`; not a merge check                                                                                                       |
+| `dependency-review`    | `dependency-review.yml` | Quarterly maintenance review of both projects' direct dependencies, as an issue labelled `dependencies`; never fails, not a merge check                  |
 
 Required checks match by job name, so renaming a job means updating the rulesets.
 
@@ -71,21 +78,29 @@ Required checks match by job name, so renaming a job means updating the rulesets
 - **Logs.** The API logs the name of an error only (`TypeError`, `Error`), never its message
   or stack: once real sources replace the mocks, a message can hold a URL with an address or
   a BAG id. A missing `OPERATON_BASE_URL` on Azure is logged once, by name.
+- **Both lockfiles.** Since 28 November 2026 the lockfile review, the register gate, the
+  quarterly review and the release SBOM each handle `api/package-lock.json` as a project of
+  its own, with its own register (`api/dependency-register.json`) and its own SBOM.
 - **Not yet covered.** The daily dependency audit and `audit:signatures` read the root
-  lockfile only. The API's lockfile is covered by Renovate, Dependabot alerts and Semgrep
-  Supply Chain.
+  lockfile only. For those two, the API's lockfile is covered by Renovate, Dependabot alerts
+  and Semgrep Supply Chain.
 
 ## Branch rulesets
 
 Rulesets are GitHub state, so this section records what a diff cannot show.
 
-| Ruleset                 | ID         | Branch | Required checks                         |
-| ----------------------- | ---------- | ------ | --------------------------------------- |
-| `acc supply-chain gate` | `27549985` | `acc`  | `audit`, `scan`, `Build and deploy ACC` |
-| `main promotion gate`   | `27549986` | `main` | `audit`, `scan`                         |
+| Ruleset                 | ID         | Branch | Required checks                                            |
+| ----------------------- | ---------- | ------ | ---------------------------------------------------------- |
+| `acc supply-chain gate` | `27549985` | `acc`  | `audit`, `scan`, `Build and deploy ACC`, `lockfile-review` |
+| `main promotion gate`   | `27549986` | `main` | `audit`, `scan`                                            |
 
 Both require a pull request with zero approvals and merge commits only, and both
 block branch deletion and force pushes. Neither has bypass actors.
+
+`lockfile-review` was added to `acc supply-chain gate` by the owner on 28 November 2026, after
+#49, which brought the job, had run it once: a required check that has never reported blocks
+every pull request. `release-sbom` and `dependency-review` are not made required, as in the
+other repositories.
 
 If semgrep.dev is unreachable or `SEMGREP_APP_TOKEN` is revoked, `scan` fails and
 merges stop until the repository owner edits the rulesets.
@@ -110,6 +125,136 @@ Development-only findings are reported without failing it.
 On 18 November 2026 the development tree carries GHSA-fc5q-39xc-vjpf in
 `picomatch`, through Vite, Tailwind and `lint-staged`. No patched release exists
 yet.
+
+## New dependencies: the register gate
+
+A new dependency should be assessed before it arrives, not after. The criteria are
+linked-data-explorer's
+[`docs/dependency-criteria.md`](https://github.com/sgort/linked-data-explorer/blob/acc/docs/dependency-criteria.md),
+shared by every repository that runs this pipeline (ICTU recommendations 1 and 6). Since 28
+November 2026 they are checked here too, and block: `lockfile-review` is a required check on
+`acc` (see "Branch rulesets").
+
+**Two projects, two registers.** LVG has two npm projects, each with its own lockfile, and a
+register spells a root manifest `(root)`, which both would claim. So each project has its own
+register:
+
+| Project | Lockfile                | Register                       |
+| ------- | ----------------------- | ------------------------------ |
+| app     | `package-lock.json`     | `dependency-register.json`     |
+| api     | `api/package-lock.json` | `api/dependency-register.json` |
+
+`lockfile-review.json` holds the policy both share: the licence allow-list and the 14-day
+cooldown (`minReleaseAgeDays`). The allow-list is the permissive set the other repositories
+share, plus `EUPL-1.2`, added by the owner on 28 November 2026: it is the EU's open-source
+licence, used by the LUX and Utrecht design-system packages LVG runs on, so an update to them
+should not prompt a review each time. LUX's custom `SEE LICENSE IN LICENSE.md` and MPL-2.0
+stay off on purpose, so a new one gets looked at.
+
+Every new **direct** dependency needs an entry in its project's register in the same pull
+request: a verdict and a reason for each of the six criteria, the version assessed, and an
+outcome. Both registers started empty. LVG never had the checklist the other repositories
+used before the gate, so there was no dependency that had arrived "unassessed under the
+checklist" to record afterwards; what was already here is covered by the quarterly review.
+
+**What runs.** The `lockfile-review` job in `zizmor.yml` makes two passes, one per project.
+Each first checks its register, even when its lockfile is unchanged, so a broken register
+fails at once rather than at the next dependency change. Then `scripts/lockfile-diff.mjs`
+compares the lockfile with the base (new packages, new origins, integrity, install scripts,
+licences off the allow-list), and `scripts/dependency-gate.mjs` checks every new direct
+dependency against its register entry and every added or changed version against the
+cooldown. The gate gathers its own evidence from the npm registry, the GitHub API and the
+lockfile: an entry may not claim a criterion holds that the evidence says does not, every
+unmet criterion and `needed` need a sentence, the assessed major must match the locked one,
+and a cited issue must be open. A pass whose lockfile is unchanged ends there. The job fails
+on the worse of the two passes, so neither lockfile can get through while the other blocks.
+
+The results go into one pull-request comment (`<!-- lockfile-review -->`), posted by a
+separate `lockfile-review-comment` job that holds the write token and runs no repository
+code. The comment opens with one verdict line per project, then a section for each project
+whose lockfile changed. A long comment is cut from the end, so the verdicts at the top always
+survive. The licence allow-list only prompts a review; it does not fail the check.
+
+**The ways through.** There is no label a person can set and no bypass.
+
+- A person's urgent fix goes through a committed override that cites an open issue (an
+  issue, not a pull request): `"status": "override"` for a dependency still to be assessed,
+  a `cooldownOverrides` entry for a version that is too young.
+- Renovate's security pull requests pass by themselves: the author is `renovate[bot]`, the
+  `security` label is on the pull request, and the GitHub API's history shows `renovate[bot]`
+  adding it. Renovate labels a pull request a second or so after opening it, so the gate waits
+  up to 60 seconds for the labels. The workflow deliberately does not run on `labeled`: a
+  pull request opened with labels would start two runs on one commit, and with no concurrency
+  group in `zizmor.yml` every check would run twice.
+
+Each young version let through is logged under _Cooldown exceptions_ in the comment and the
+job summary. The quarterly review lists open overrides, replacements and the previous
+quarter's security exceptions, per register, until they are dealt with.
+
+**The required check.** The gate blocks because `lockfile-review` is a required check on
+`acc`, in the `acc supply-chain gate` ruleset since 28 November 2026 (see "Branch rulesets").
+Proof: throwaway pull request #50 added a dependency to `api/` without an entry and failed the
+check.
+
+**Known limits.** The job runs the pull request's own copy of the gate, and the rulesets
+require no approvals, so a pull request can weaken the gate by editing it. A lockfile entry
+hand-marked `"inBundle": true` skips the origin, integrity and cooldown checks. Both show in
+the diff. The job reviews exactly two lockfiles, `.` and `api/`: a third `package-lock.json`
+would go unreviewed until it is added to the loop.
+
+## Release SBOM
+
+ICTU recommendation 10 asks for an SBOM of every released version, kept analysable: when an
+advisory lands against something that shipped months ago, the question is what that version
+contained, and only a document written at the time can answer it. That needs a version per
+release, which LVG did not have until 28 November 2026.
+
+**The version.** CalVer, `YYYY.MM.patch`, the same sequence as the other repositories, set by
+hand in the root `package.json` and `package-lock.json` in the release pull request before each
+promotion (`docs/runbook.md`, "Release"); the first release moves the root from 1.0.0. That is
+the product version, and the yellow stand-in header shows it as
+`v<version> · build <sha> · #<run>`: the version says which release, the SHA and run number
+which build of it. Never `npm version`: it coerces the number to strict SemVer and writes
+`2026.08.3` as `2026.8.3`.
+
+`api/` keeps its own SemVer. Its version (1.4.0 today) is the API contract version: the
+`API-Version` header sends it, `npm run test:api` requires it to equal `api/openapi.yaml`'s
+`info.version`, and `api/README.md` ("Versiebeleid") governs it. Writing a CalVer number into it
+would tell API clients the contract had changed when it had not, so a release leaves it alone.
+
+**Two files per release**, CycloneDX, production dependencies only, read from the lockfile
+without installing:
+
+- `docs/sbom/property-dashboard-<version>.cdx.json` for the app;
+- `api/docs/sbom/lvg-api-<contract version>.cdx.json` for the API.
+
+A release regenerates both. When `api/package-lock.json` has moved since the api file was
+written, the release pull request changes it and the strict check covers it; when the contract
+version itself moves (an API release under `api/README.md`'s policy), its SBOM gets a new file
+name.
+
+`npm run sbom` writes both and `npm run sbom:check` checks both; `scripts/write-sbom.mjs` is
+the same file as in ttl-editor.
+
+**Two checks, of different strength**, in the `release-sbom` job of `sbom.yml`:
+
+- On the release pull request, the strict `--check`, for each project whose SBOM file the
+  pull request adds or changes: the file must match its lockfile exactly. It runs again on
+  every push to the pull request, so a rebase is checked too.
+- On the push to `main`, `--verify-release` for both: a missing file fails, a file that has
+  drifted from the lockfile is a warning. A promotion carries every commit merged into `acc`
+  since the release, so the lockfile may have moved while the committed document is still the
+  right one for the version.
+
+Both documents are also uploaded as an artifact, which a scanner can fetch without a
+checkout. GitHub keeps artifacts for 90 days at most, so the committed copy is the durable
+one. `release-sbom` is not a required check.
+
+**Generate it with the npm that `sbom.yml`'s Node bundles.** The workflow pins Node 24.22.2,
+which bundles npm 11.19.1, the same as `.nvmrc`. A different npm can write a different
+document from the same lockfile, and the strict check on the release pull request then fails
+on a file that is otherwise correct (ronl-business-api, #384 there). When Renovate moves the
+Node pin in `sbom.yml`, move `.nvmrc` with it.
 
 ## Semgrep findings we accept, and why
 
@@ -152,6 +297,14 @@ Renovate is limited to two open pull requests to leave room in this pool.
 
 ## Deliberately left out
 
-These parts of the `ttl-editor` pipeline are not used here: the SBOM workflow, the
-quarterly dependency review, the lockfile review job, the GitLab
-mirror and the release process.
+These parts of the `ttl-editor` pipeline are not used here:
+
+- **The GitLab mirror.** LVG has no `gitlab` remote.
+- **A changelog with a release command** (`/bump-release`). LVG's release is a small pull
+  request that sets the version and commits the SBOMs (`docs/runbook.md`, "Release"). A
+  changelog and a command can follow later without reworking that
+  (`docs/superpowers/specs/2026-11-28-dependency-register-gate-design.md`, approach (a)).
+
+The SBOM workflow, the quarterly dependency review and the lockfile review job were left out
+at first too, to get the first release running quickly. They were adopted on 28 November
+2026, together with a version number per release, when LVG took on the IOU metrics.

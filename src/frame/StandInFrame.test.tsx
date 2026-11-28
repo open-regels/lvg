@@ -137,4 +137,13 @@ describe('StandInFrame', () => {
 
     expect(await screen.findByText(/local build/)).toBeInTheDocument();
   });
+
+  it('shows the release number in the band, in front of the build', async () => {
+    vi.stubGlobal('__APP_VERSION__', '2026.11.0');
+    vi.stubEnv('VITE_BUILD_SHA', '570fd98a1c4e2b7d3f8a9016c5d4e2b7a3f81c40');
+    vi.stubEnv('VITE_BUILD_RUN', '28');
+    toon();
+
+    expect(await screen.findByText('v2026.11.0 · build 570fd98 · #28')).toBeInTheDocument();
+  });
 });
