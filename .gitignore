@@ -36,3 +36,5 @@ docs/*-handoff/
 
 # Azure Functions local settings
 api/local.settings.json
+# Superpowers scratch state, never committed.
+.superpowers/
