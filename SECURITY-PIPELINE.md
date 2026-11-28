@@ -12,8 +12,9 @@ or exact version wherever one exists. `lvg` is a sandbox, so this follows
 - `SEMGREP_APP_TOKEN` must be set as a repository secret.
 - The issue labels `security` and `ci` must exist for the daily dependency audit, and
   `dependencies` for the quarterly dependency review.
-- `lockfile-review` must be in the `acc supply-chain gate` ruleset, or the register gate
-  reports but blocks nothing (see "New dependencies: the register gate").
+- `lockfile-review` must stay in the `acc supply-chain gate` ruleset, or the register gate
+  reports but blocks nothing (see "New dependencies: the register gate"). It is in since
+  28 November 2026.
 
 ## Pinned
 
@@ -88,18 +89,18 @@ Required checks match by job name, so renaming a job means updating the rulesets
 
 Rulesets are GitHub state, so this section records what a diff cannot show.
 
-| Ruleset                 | ID         | Branch | Required checks                         |
-| ----------------------- | ---------- | ------ | --------------------------------------- |
-| `acc supply-chain gate` | `27549985` | `acc`  | `audit`, `scan`, `Build and deploy ACC` |
-| `main promotion gate`   | `27549986` | `main` | `audit`, `scan`                         |
+| Ruleset                 | ID         | Branch | Required checks                                            |
+| ----------------------- | ---------- | ------ | ---------------------------------------------------------- |
+| `acc supply-chain gate` | `27549985` | `acc`  | `audit`, `scan`, `Build and deploy ACC`, `lockfile-review` |
+| `main promotion gate`   | `27549986` | `main` | `audit`, `scan`                                            |
 
 Both require a pull request with zero approvals and merge commits only, and both
 block branch deletion and force pushes. Neither has bypass actors.
 
-`lockfile-review` is to be added to `acc supply-chain gate` by the owner, after the pull
-request that brings it has run the job once: a required check that has never reported
-blocks every pull request. Update the table when it is in. `release-sbom` and
-`dependency-review` are not made required, as in the other repositories.
+`lockfile-review` was added to `acc supply-chain gate` by the owner on 28 November 2026, after
+#49, which brought the job, had run it once: a required check that has never reported blocks
+every pull request. `release-sbom` and `dependency-review` are not made required, as in the
+other repositories.
 
 If semgrep.dev is unreachable or `SEMGREP_APP_TOKEN` is revoked, `scan` fails and
 merges stop until the repository owner edits the rulesets.
@@ -131,8 +132,8 @@ A new dependency should be assessed before it arrives, not after. The criteria a
 linked-data-explorer's
 [`docs/dependency-criteria.md`](https://github.com/sgort/linked-data-explorer/blob/acc/docs/dependency-criteria.md),
 shared by every repository that runs this pipeline (ICTU recommendations 1 and 6). Since 28
-November 2026 they are checked here too, and block once `lockfile-review` is required on `acc`
-(see "Branch rulesets").
+November 2026 they are checked here too, and block: `lockfile-review` is a required check on
+`acc` (see "Branch rulesets").
 
 **Two projects, two registers.** LVG has two npm projects, each with its own lockfile, and a
 register spells a root manifest `(root)`, which both would claim. So each project has its own
@@ -190,9 +191,10 @@ Each young version let through is logged under _Cooldown exceptions_ in the comm
 job summary. The quarterly review lists open overrides, replacements and the previous
 quarter's security exceptions, per register, until they are dealt with.
 
-**The required check.** The gate blocks only once `lockfile-review` is a required check on
-`acc`. The owner adds it to the `acc supply-chain gate` ruleset after the pull request that
-brings the job has run it once (see "Branch rulesets").
+**The required check.** The gate blocks because `lockfile-review` is a required check on
+`acc`, in the `acc supply-chain gate` ruleset since 28 November 2026 (see "Branch rulesets").
+Proof: throwaway pull request #50 added a dependency to `api/` without an entry and failed the
+check.
 
 **Known limits.** The job runs the pull request's own copy of the gate, and the rulesets
 require no approvals, so a pull request can weaken the gate by editing it. A lockfile entry
