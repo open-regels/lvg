@@ -22,7 +22,10 @@
     "test:e2e": "npm run build && playwright test",
     "test:api": "npm test --prefix api",
     "lint:contract": "npm run lint:contract --prefix api",
-    "check-bundle": "node scripts/check-bundle.mjs"
+    "check-bundle": "node scripts/check-bundle.mjs",
+    "test:scripts": "node --test scripts/lockfile-diff.test.mjs scripts/dependency-gate.test.mjs scripts/dependency-review.test.mjs scripts/write-sbom.test.mjs",
+    "sbom": "node scripts/write-sbom.mjs && cd api && node ../scripts/write-sbom.mjs",
+    "sbom:check": "node scripts/write-sbom.mjs --check && cd api && node ../scripts/write-sbom.mjs --check"
   },
   "dependencies": {
     "@lux-design-system/components-react": "^1.2.3",

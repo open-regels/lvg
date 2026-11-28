@@ -42,24 +42,33 @@ recommendation 10: an SBOM per released version, kept analysable).
 
 ## 3. Approaches
 
-| | What | Trade-off |
-|---|---|---|
+|                                                                                       | What                                                                                                                                         | Trade-off                                                                                                                        |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | **(A) Port the whole review: lockfile review + gate + quarterly review** — **chosen** | The same three scripts as the other repositories, a `lockfile-review` job for each lockfile, `dependency-review.yml`, a register per project | Reverses the "deliberately left out" decision for two of its items; one more required check to add. Same code as the other four. |
-| (B) Gate only, without the lockfile review | A trimmed `dependency-gate.mjs` without `lockfile-diff.mjs` | A fork of a shared script; loses the origin and integrity checks the review brings. Rejected. |
-| (C) Not carried over, written down | Nothing built | LVG stays the one npm repository where a dependency can arrive unassessed. |
+| (B) Gate only, without the lockfile review                                            | A trimmed `dependency-gate.mjs` without `lockfile-diff.mjs`                                                                                  | A fork of a shared script; loses the origin and integrity checks the review brings. Rejected.                                    |
+| (C) Not carried over, written down                                                    | Nothing built                                                                                                                                | LVG stays the one npm repository where a dependency can arrive unassessed.                                                       |
 
 The user chose (1) on 2026-11-28: LVG now, CPRMV (Python) as a separate design; then brought the SBOM
 workflow in scope too.
 
 For the SBOM, which is keyed on the package version:
 
-| | What | Trade-off |
-|---|---|---|
-| (a) The full release process | CalVer, a changelog, a `/bump-release` command | Full alignment, but a changelog format, a command and somewhere to show it |
-| **(b) CalVer version + SBOM per release, no changelog** — **chosen** | A small release pull request sets the version in both `package.json` files and commits both SBOMs | Meets R10 now; (a) can follow without rework |
-| (c) SBOM artifact per `main` commit | Nothing committed per version | Artifacts expire after 90 days; does not meet R10 |
+|                                                                      | What                                                                                            | Trade-off                                                                  |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| (a) The full release process                                         | CalVer, a changelog, a `/bump-release` command                                                  | Full alignment, but a changelog format, a command and somewhere to show it |
+| **(b) CalVer version + SBOM per release, no changelog** — **chosen** | A small release pull request sets the version in the root `package.json` and commits both SBOMs | Meets R10 now; (a) can follow without rework                               |
+| (c) SBOM artifact per `main` commit                                  | Nothing committed per version                                                                   | Artifacts expire after 90 days; does not meet R10                          |
 
 The user chose (b) on 2026-11-28.
+
+_Note, 28 November 2026 — decision (a) in the final review:_ `api/` keeps its own SemVer. Its
+`package.json` version (1.4.0 today) is the API contract version, not a product version:
+`api/test/examples.test.js` requires it to equal `api/openapi.yaml`'s `info.version`,
+`api/src/core/contract.js` sends it as the `API-Version` header, and `api/README.md` ("Versiebeleid")
+governs it as SemVer. Writing CalVer into it would break that test and tell API clients a contract
+changed when it had not. So a release moves only the root `package.json` and `package-lock.json` to
+CalVer, and the header shows that product version. The api SBOM keeps the contract version in its file
+name (`lvg-api-1.4.0.cdx.json`); §4.6 says how it is kept current.
 
 ## 4. Design
 
@@ -76,12 +85,15 @@ lockfile paths).
 The scripts compare one base lockfile with one head lockfile, and a register's root manifest is spelled
 `(root)`, which both projects would claim. So each project gets its own:
 
-| Project | Lockfile | Register | Policy |
-|---|---|---|---|
-| app | `package-lock.json` | `dependency-register.json` | `lockfile-review.json` |
-| api | `api/package-lock.json` | `api/dependency-register.json` | `lockfile-review.json` (shared) |
+| Project | Lockfile                | Register                       | Policy                          |
+| ------- | ----------------------- | ------------------------------ | ------------------------------- |
+| app     | `package-lock.json`     | `dependency-register.json`     | `lockfile-review.json`          |
+| api     | `api/package-lock.json` | `api/dependency-register.json` | `lockfile-review.json` (shared) |
 
 One `lockfile-review.json` at the root: the licence allow-list and `minReleaseAgeDays: 14` apply to both.
+The allow-list is the other repositories' permissive set plus `EUPL-1.2`, added by the owner on 28 November
+2026: it is the EU's open-source licence, used by the LUX and Utrecht design-system packages LVG runs on.
+LUX's custom `SEE LICENSE IN LICENSE.md` and MPL-2.0 stay off on purpose, so a new one gets looked at.
 Its `$comment` names linked-data-explorer's `docs/dependency-criteria.md`, which stays the one copy.
 
 ### 4.3 The `lockfile-review` job
@@ -89,7 +101,7 @@ Its `$comment` names linked-data-explorer's `docs/dependency-criteria.md`, which
 A new job in `zizmor.yml` named `lockfile-review`, ported from ttl-editor's (same steps: script tests,
 `--check-register` before the early exit, `lockfile-diff.mjs`, then the gate, the larger status wins, one
 combined comment), run **once per project** — a matrix over `{app: ., api: api}` or two sequential passes
-in one step. *My call:* one job with two passes, so there is one required check name (`lockfile-review`) and
+in one step. _My call:_ one job with two passes, so there is one required check name (`lockfile-review`) and
 one comment (`<!-- lockfile-review -->`) with a section per project. Each pass exits early when its own
 lockfile is unchanged. The comment job is ported likewise. Permissions: `contents: read`, `issues: read`,
 `pull-requests: read`; values through `env:` only.
@@ -104,20 +116,22 @@ security exceptions per register.
 
 Unlike the other three, LVG never had the checklist, so there are no dependencies that arrived
 "unassessed under the checklist" to record retroactively. Both registers start with
-`"dependencies": []`, and the gate assesses every new direct dependency from the merge on. *My call;* the
+`"dependencies": []`, and the gate assesses every new direct dependency from the merge on. _My call;_ the
 alternative — assessing all 8 + 2 runtime and the dev dependencies now — is larger than the gap it closes,
 and the quarterly review already covers maintenance of what is there.
 
 ### 4.6 Versions and the release SBOM
 
-- **Version.** CalVer `YYYY.MM.patch`, the same sequence rule as the other repositories, in **both**
-  `package.json` files (`property-dashboard` and `lvg-api`) and both lockfiles' root entries, set by hand.
-  Never `npm version`: it coerces to strict SemVer and writes a zero-padded month like `2026.08.3` as
-  `2026.8.3` (linked-data-explorer's bump-release, step 4). Both projects share one product version.
+- **Version.** CalVer `YYYY.MM.patch`, the same sequence rule as the other repositories, in the root
+  `package.json` (`property-dashboard`) and `package-lock.json` (the top-level `version` and
+  `packages[""].version`), set by hand. Never `npm version`: it coerces to strict SemVer and writes a
+  zero-padded month like `2026.08.3` as `2026.8.3` (linked-data-explorer's bump-release, step 4). The root
+  version is the product version. `api/` keeps its contract SemVer (`lvg-api` 1.4.0 today), governed by
+  `api/README.md` ("Versiebeleid"): a release does not touch it (decision (a), note under §3).
 - **Script.** `scripts/write-sbom.mjs` and `scripts/write-sbom.test.mjs` from ttl-editor at `3d6295f`,
   unchanged. It works relative to the current directory, so run from the root it writes
   `docs/sbom/property-dashboard-<version>.cdx.json`, and run from `api/`
-  (`cd api && node ../scripts/write-sbom.mjs`) it writes `api/docs/sbom/lvg-api-<version>.cdx.json`.
+  (`cd api && node ../scripts/write-sbom.mjs`) it writes `api/docs/sbom/lvg-api-<contract version>.cdx.json`.
   `npm run sbom` / `sbom:check` at the root do both.
 - **Workflow.** `sbom.yml` from ttl-editor, run for both projects: on a pull request that changes a
   version's SBOM file, the strict `--check` for that project; on the push to `main`, `--verify-release`
@@ -125,10 +139,14 @@ and the quarterly review already covers maintenance of what is there.
   repository's (24.22.2 today), and the SBOM must be generated with the npm that Node bundles (the
   ronl-business-api lesson from #384).
 - **The release pull request.** Before each promotion to `main`: a small pull request into `acc` that
-  sets the next CalVer version in both `package.json` files and both lockfiles, and commits the two SBOMs.
+  sets the next CalVer version in the root `package.json` and `package-lock.json`, and commits the two
+  SBOMs. The api SBOM is regenerated under its contract version: when `api/package-lock.json` has moved
+  since the file was written, the release pull request changes it and `release-sbom` checks it strictly;
+  when the contract version itself moves (an API release under `api/README.md`'s policy), its SBOM gets a
+  new file name.
   `docs/runbook.md` gains that step. The first release is **2026.11.0** (or the month it is cut), in its
-  own pull request after this change merges, so its SBOMs describe the lockfiles as they then are. *My
-  call:* not in this pull request, which changes no lockfile and should not also be a release.
+  own pull request after this change merges, so its SBOMs describe the lockfiles as they then are. _My
+  call:_ not in this pull request, which changes no lockfile and should not also be a release.
 - `release-sbom` is not made a required check, as in the other repositories.
 
 ### 4.6a The release number in the header
@@ -192,5 +210,7 @@ never reported blocks every pull request).
   `v2026.11.0`, and the same on PROD after the promotion.
 - `SECURITY-PIPELINE.md`, `.npmrc` and `docs/runbook.md` say what is true; the owner has added the
   required check.
-- The first release pull request (2026.11.0) carries both SBOMs and passes the strict check, and the
-  promotion's `--verify-release` passes on `main`.
+- The first release pull request (2026.11.0) moves the root from 1.0.0 to CalVer, leaves `api/` at its
+  contract version, carries both SBOMs (`property-dashboard-2026.11.0.cdx.json` and
+  `lvg-api-1.4.0.cdx.json`) and passes the strict check, and the promotion's `--verify-release` passes on
+  `main`.

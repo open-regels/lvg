@@ -11,3 +11,6 @@ interface ImportMetaEnv {
   readonly VITE_BUILD_SHA?: string;
   readonly VITE_BUILD_RUN?: string;
 }
+
+/** Release number from package.json, injected by vite.config.js (also for Vitest). */
+declare const __APP_VERSION__: string;
