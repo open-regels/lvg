@@ -293,8 +293,25 @@ tot`, and 8b restyled after wireframe 2b when the first build followed only the 
   tabs), a fixed mock history plus memory, withdrawing through a confirmation page, the log and
   a CSV export (no PDF), and the design fixes. Spec "Part 4, 1 December 2026" and section 10;
   reference designs in `docs/designs/part-4/`; plan Tasks 28 to 31.
-- **Next:** Part 4, from Task 28. The promotion to `main` waits for Part 4 (Task 31).
-- **Built:** (to be filled in when Part 4 merges)
+- **Part 4 shipped to `acc`:** #57 merged on 1 December 2026: the design fixes to Dakisolatie
+  and the consent steps (Task 28), API 1.6.0 with the consent overview, its CSV, withdrawal
+  and the log (Task 29), and Beheer gegevens: the overview, the detail, the withdrawal
+  confirmation and the withdrawn page with the AVG box (Task 30), reached from a fourth card on
+  Wonen, the property page and 8c. Differences from the reference designs, kept: at 375 px the
+  download button's label wraps to two lines (LUX's 18 px label does not fit the column); the
+  AVG box heading stays in the text colour (no LUX dark yellow reaches 4.5:1 on the box); a link
+  on the grey page background uses LUX's dark blue, as the brand blue reaches only 4.35:1 there.
+  Recorded under Task 30.
+- **A sandbox per browser tab (Task 30a):** after Part 4 reached `acc` the owner found that
+  consents given and withdrawn were shared by every visitor of an instance. #58 merged on
+  1 December 2026: API 1.7.0 keeps them per browser tab (`X-LVG-Sessie`) and scenario, and
+  `Opnieuw beginnen` in the band starts over. The owner confirmed it on `acc` the same day.
+- **Review after Part 4 (1 December 2026):** the owner walked the preview of #57 and checked
+  #58 on `acc`; no findings left.
+- **Next:** the promotion to `main` and release 2026.12.0 (Parts 3 and 4, API 1.7.0), when
+  the owner says so (Task 31, Step 3). Task 23a Step 7 follows on `main`.
+- **Built:** Parts 1b to 4 (Tasks 11 to 30a), on `acc` since 1 December 2026; `main` has Parts
+  1b to 2b.
 
 ### Iteration 1 — started 19 November 2026
 

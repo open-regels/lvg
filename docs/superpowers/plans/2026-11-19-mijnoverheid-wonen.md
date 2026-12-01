@@ -1199,14 +1199,18 @@ on `feat/sandbox-per-sessie` from `acc`, and deployed to `acc` before the promot
 
 ### Task 31: Ship Part 4
 
-- [ ] **Step 1:** Push and open a pull request into `acc`. CI runs every check and the
+- [x] **Step 1:** Push and open a pull request into `acc`. CI runs every check and the
       walkthroughs. On the preview, the owner walks Wonen → Beheer gegevens → a consent →
       intrekken → ingetrokken, and Dakisolatie → aannemer → toestemming → gegeven → Beheer
       gegevens, on desktop and at 375 px, once by keyboard only and once with a screen reader on
       10a and 10c; downloads the CSV and opens it in a spreadsheet; checks the console for CSP
       errors; and compares the fixed pages with the reference designs.
-- [ ] **Step 2:** Record the part in `docs/runbook.md`, and update #37 with what iterations 2
+      Done on 1 December 2026: #57 merged after the owner's walkthrough of the preview ("All
+      looking good"). Task 30a followed as #58, merged and confirmed by the owner on `acc`.
+- [x] **Step 2:** Record the part in `docs/runbook.md`, and update #37 with what iterations 2
       aligned (this was Task 27's last step). The persistent consent store is issue #56
       (filed on 1 December 2026).
+      Done on 1 December 2026: the runbook's iteration log records Part 4 and Task 30a; #37 has
+      a comment with what Part 4 aligned and three LUX findings for the port.
 - [ ] **Step 3:** After the merge, promote `acc` to `main` when the owner says so, with a release
-      number and SBOM as the release section of the runbook describes (API 1.6.0).
+      number and SBOM as the release section of the runbook describes (API 1.7.0 since Task 30a).
