@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SCENARIO_SLEUTEL } from '../api/client';
+import { SCENARIO_SLEUTEL, SESSIE_SLEUTEL } from '../api/client';
 import { expectNoAxeViolations } from '../test/axe';
 import { kaderRoute } from './kaderRoute';
 import { StandInFrame } from './StandInFrame';
@@ -147,5 +147,38 @@ describe('StandInFrame', () => {
     toon();
 
     expect(await screen.findByText('v2026.11.0 · build 570fd98 · #28')).toBeInTheDocument();
+  });
+});
+
+describe('Opnieuw beginnen (Task 30a)', () => {
+  it('sits next to the scenario switch', async () => {
+    toon('/nl/wonen', true);
+
+    const band = await screen.findByRole('complementary', { name: 'Testomgeving' });
+    expect(within(band).getByRole('button', { name: 'Opnieuw beginnen' })).toBeInTheDocument();
+    await expectNoAxeViolations(band);
+  });
+
+  it('starts a new sandbox session and goes to Wonen, reloading the content', async () => {
+    const user = userEvent.setup();
+    opgeslagen.set(SESSIE_SLEUTEL, '3f2b8c1e-5d4a-4b7e-9c2f-0a1b2c3d4e5f');
+    const router = toon('/nl/wonen/beheer-gegevens', true);
+    const knop = await screen.findByRole('button', { name: 'Opnieuw beginnen' });
+    const geladen = inhoudLoader.mock.calls.length;
+
+    await user.click(knop);
+
+    const nieuw = opgeslagen.get(SESSIE_SLEUTEL);
+    expect(nieuw).toMatch(/^[0-9a-f-]{36}$/);
+    expect(nieuw).not.toBe('3f2b8c1e-5d4a-4b7e-9c2f-0a1b2c3d4e5f');
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/nl/wonen'));
+    await vi.waitFor(() => expect(inhoudLoader.mock.calls.length).toBeGreaterThan(geladen));
+  });
+
+  it('is hidden with the scenario switch', async () => {
+    toon('/nl/wonen', false);
+
+    await screen.findByRole('complementary', { name: 'Testomgeving' });
+    expect(screen.queryByRole('button', { name: 'Opnieuw beginnen' })).not.toBeInTheDocument();
   });
 });

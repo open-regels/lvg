@@ -870,6 +870,14 @@ bewaard.` (open question 13). In print the frame is hidden.
   and the switch's event handler, never while rendering. The API ignores the
   header unless `LVG_SCENARIOS=on` is set, which it is on `acc`, the stable release (owner,
   20 November 2026), previews and locally, and not in any future production setup.
+- Each browser tab is its own sandbox (owner, 1 December 2026, Task 30a). The API client
+  creates a random id (a UUID: no personal data) on its first request, keeps it in
+  `sessionStorage` under `lvg-sessie`, and sends it as the header `X-LVG-Sessie`. The API keeps
+  the consents given and withdrawn in this sandbox per session and scenario, so one visitor
+  never sees another's changes. Next to the scenario switch the band has a button
+  `Opnieuw beginnen`: it starts a new session (a new id: the history is back as delivered and
+  the session's own consents are gone) and goes to Wonen. The old session's entries go with the
+  API's daily clean-up. A new tab starts its own session.
 - The build line (`lvg.open-regels.nl · build c80d7d7 · #17`) moves from the page footer into
   the band.
 
@@ -1121,6 +1129,11 @@ tells LVG who the citizen is (BSN or a pseudonym), and how it authenticates to L
 Digikoppeling with mTLS, or OAuth client credentials), is decided at the Logius intake (open
 question 8). Until then the contract declares no security scheme.
 
+The header `X-LVG-Sessie` identifies no one: it only separates sandboxes, so visitors of the
+same instance do not see each other's consents (Task 30a). The API honours it in every
+environment. Without a valid id (a UUID) a request falls back to one shared sandbox, as
+contract tests and tools such as `curl` do.
+
 ### Operaton
 
 - `api/src/operaton/` holds the call to `bereken_isolatie_opties`, moved from
@@ -1193,7 +1206,8 @@ on that option alone.
   | `TS-…-9002`                          | WarmteWerken            | D−40, 15:30 | 30   | 3    | given; fetched D−39; expired D−10 | `verlopen`    |
   | `TS-…-9001`                          | DakTotaal B.V.          | D−25, 11:05 | 30   | 2    | given; withdrawn D−20, 08:40      | `ingetrokken` |
 
-  A withdrawal of a history consent is kept in memory per scenario, like new consents.
+  A withdrawal of a history consent is kept in memory per session and scenario, like new
+  consents (Task 30a).
 
 - The design's second list entry is a "Huurwoning" with label G. Rental properties are out of
   scope, so it is not in the mock.
@@ -1256,7 +1270,9 @@ on that option alone.
   (plan Task 22). Every component and page test now fails on a `<style>` element.
 - The mock consent stores nothing outside the API's memory, in a capped store (Part 1b). From
   Part 4 the overview adds a fixed mock history; withdrawals live in the same memory. Neither
-  is persistent; a persistent store is issue #56 (open question 13).
+  is persistent; a persistent store is issue #56 (open question 13). From Task 30a both are
+  kept per session and scenario, and the store holds at most 1,000 given consents and 1,000
+  withdrawals per instance; beyond that the oldest entry goes.
 - The CSV export is fetched by `src/api/` and saved from memory (a `blob:` URL that is revoked
   right after); it carries addresses and company names, never a BSN, and its URL carries none.
 - The API logs no request data and no source error messages, only error names (Part 1b).
@@ -1312,7 +1328,8 @@ here" and issue #37).
     one API instance. If Azure runs a second instance, 8c and Beheer gegevens can miss a consent
     or a withdrawal, and a restart forgets them. Acceptable for the sandbox, and the frame says
     so (Part 4). A persistent store (Azure Table Storage) is issue #56, an owner decision; a
-    real consent registry (DvTP) removes the question.
+    real consent registry (DvTP) removes the question. Since Task 30a each browser tab has its
+    own sandbox, so visitors no longer see each other's consents.
 14. **Consent texts.** The short summary and the legal text on 8b are mock copy. DvTP or the
     provider has to deliver the real wording.
 15. **Consent statuses and the log.** The status names, the log texts and the AVG text after

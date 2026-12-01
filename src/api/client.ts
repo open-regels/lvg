@@ -41,6 +41,38 @@ export function gekozenScenario(): string {
   }
 }
 
+/**
+ * Where the sandbox session of this browser tab is kept (Task 30a): a random UUID, no personal
+ * data. The API keeps given and withdrawn consents per session, so visitors do not see each
+ * other's. If storage is blocked, the id lives here for the life of the page.
+ */
+export const SESSIE_SLEUTEL = 'lvg-sessie';
+let sessieInGeheugen: string | undefined;
+
+function bewaarSessie(id: string): string {
+  sessieInGeheugen = id;
+  try {
+    globalThis.sessionStorage?.setItem(SESSIE_SLEUTEL, id);
+  } catch {
+    // Blocked storage: the id in memory is used for this page.
+  }
+  return id;
+}
+
+/** The session of this tab, created on the first request. Never read while rendering. */
+export function huidigeSessie(): string {
+  try {
+    const opgeslagen = globalThis.sessionStorage?.getItem(SESSIE_SLEUTEL);
+    if (opgeslagen) return opgeslagen;
+  } catch {
+    // Blocked storage: fall back to the id in memory.
+  }
+  return bewaarSessie(sessieInGeheugen ?? crypto.randomUUID());
+}
+
+/** "Opnieuw beginnen": a new session, so the history is back as delivered. */
+export const nieuweSessie = (): string => bewaarSessie(crypto.randomUUID());
+
 async function leesJson(response: Response): Promise<unknown> {
   try {
     return (await response.json()) as unknown;
@@ -60,6 +92,7 @@ async function stuur(method: 'GET' | 'POST', pad: string, accept?: string, body?
       headers: {
         'Accept-Language': 'nl',
         'X-LVG-Scenario': gekozenScenario(),
+        'X-LVG-Sessie': huidigeSessie(),
         ...(accept ? { Accept: accept } : {}),
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },

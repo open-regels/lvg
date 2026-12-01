@@ -23,6 +23,7 @@ import {
   nu,
   plusDagen,
   scenarioOf,
+  sessieOf,
   vandaag,
   woningHref,
   woningMetDak,
@@ -31,11 +32,24 @@ import {
 
 const OVERZICHT_HREF = '/api/v1/toestemmingen';
 
-// Consents given in this instance, by kenmerk: { scenario, datum, record }.
+// Consents given in this instance, by kenmerk: { ruimte, datum, record }. A ruimte is the
+// sandbox of one browser tab in one scenario (Task 30a), so visitors never see each other's.
 const store = new Map();
 const volgnummers = new Map();
-// Withdrawals of history consents, by scenario and kenmerk: { datum, ingetrokkenOp }.
+// Withdrawals of history consents, by ruimte and kenmerk: { datum, ingetrokkenOp }.
 const intrekkingen = new Map();
+
+// At most this many given consents, and as many withdrawals, per instance; the oldest goes.
+export const MAX_BEWAARD = 1000;
+
+function begrens(map) {
+  for (const sleutel of map.keys()) {
+    if (map.size <= MAX_BEWAARD) return;
+    map.delete(sleutel);
+  }
+}
+
+const ruimteVan = (request) => `${sessieOf(request)}|${scenarioOf(request)}`;
 
 // Drops what is older than the previous day, so memory stays small.
 function ruimOp() {
@@ -200,21 +214,21 @@ async function toestemmingVan(record, scenario) {
 }
 
 // The history, with this instance's withdrawals applied, plus the consents given here.
-async function recordsVan(scenario) {
+async function recordsVan(scenario, ruimte) {
   const historie = await registers.getToestemmingHistorie(scenario, vandaag());
   const eerder = historie.map((record) => {
-    const intrekking = intrekkingen.get(`${scenario}|${record.kenmerk}`);
+    const intrekking = intrekkingen.get(`${ruimte}|${record.kenmerk}`);
     return intrekking ? { ...record, ingetrokkenOp: intrekking.ingetrokkenOp } : record;
   });
   const hier = [...store.values()]
-    .filter((entry) => entry.scenario === scenario)
+    .filter((entry) => entry.ruimte === ruimte)
     .map((entry) => entry.record);
   return [...eerder, ...hier];
 }
 
-async function zoek(scenario, kenmerk) {
-  const record = (await recordsVan(scenario)).find((r) => r.kenmerk === kenmerk);
-  // A consent of another simulated citizen is treated as unknown.
+async function zoek(scenario, ruimte, kenmerk) {
+  const record = (await recordsVan(scenario, ruimte)).find((r) => r.kenmerk === kenmerk);
+  // A consent of another simulated citizen, or of another session, is treated as unknown.
   if (!record) throw nietGevonden();
   return record;
 }
@@ -258,7 +272,8 @@ export async function createToestemming(request) {
     gegevenssets: GEGEVENSSETS.filter((set) => gekozen.includes(set.id)).map((set) => set.id),
     opgehaald: [],
   };
-  store.set(record.kenmerk, { scenario, datum, record });
+  store.set(record.kenmerk, { ruimte: ruimteVan(request), datum, record });
+  begrens(store);
 
   return json(201, await toestemmingVan(record, scenario), {
     Location: `${OVERZICHT_HREF}/${record.kenmerk}`,
@@ -268,7 +283,7 @@ export async function createToestemming(request) {
 export async function getToestemming(request) {
   ruimOp();
   const scenario = scenarioOf(request);
-  const record = await zoek(scenario, request.params.kenmerk);
+  const record = await zoek(scenario, ruimteVan(request), request.params.kenmerk);
   return json(200, await toestemmingVan(record, scenario));
 }
 
@@ -290,7 +305,9 @@ const CSV_KOP = [
 export async function listToestemmingen(request) {
   ruimOp();
   const scenario = scenarioOf(request);
-  const records = (await recordsVan(scenario)).sort((a, b) => opMoment(a.gegevenOp, b.gegevenOp));
+  const records = (await recordsVan(scenario, ruimteVan(request))).sort((a, b) =>
+    opMoment(a.gegevenOp, b.gegevenOp)
+  );
   const vandaagDatum = vandaag();
 
   const lijst = await Promise.all(
@@ -347,7 +364,8 @@ export async function createIntrekking(request) {
   ruimOp();
   const scenario = scenarioOf(request);
   const { kenmerk } = request.params;
-  const record = await zoek(scenario, kenmerk);
+  const ruimte = ruimteVan(request);
+  const record = await zoek(scenario, ruimte, kenmerk);
   const status = statusVan(record, vandaag());
   if (status === 'ingetrokken' || status === 'verlopen') {
     throw new ProblemError(409, 'Toestemming niet in te trekken', undefined, AL_INGETROKKEN);
@@ -355,10 +373,11 @@ export async function createIntrekking(request) {
 
   const ingetrokkenOp = nu();
   const eigen = store.get(kenmerk);
-  if (eigen?.scenario === scenario) {
+  if (eigen?.ruimte === ruimte) {
     eigen.record = { ...eigen.record, ingetrokkenOp };
   } else {
-    intrekkingen.set(`${scenario}|${kenmerk}`, { datum: vandaag(), ingetrokkenOp });
+    intrekkingen.set(`${ruimte}|${kenmerk}`, { datum: vandaag(), ingetrokkenOp });
+    begrens(intrekkingen);
   }
 
   return json(201, await toestemmingVan({ ...record, ingetrokkenOp }, scenario), {

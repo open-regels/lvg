@@ -1129,6 +1129,74 @@ ingetrokken` with the AVG box; back to the overview, the row now says `Ingetrokk
       tests wait for the H1 to take focus, which `PageTitle` does in an effect. `ToestemmingPage.test.tsx` (keeps the choices open after a refused request) failed in 3 of 6 full runs and passed in isolation (15/15): the page opens the choices in an effect after the alert renders, and the test now waits for the group (256/256 in 3 full runs after).
 - [ ] **Step 7:** After owner go-ahead, commit `feat: add Beheer gegevens: consent overview, detail and withdrawal`.
 
+### Task 30a: A sandbox per browser tab
+
+Added with the owner on 1 December 2026, after Part 4 reached `acc`: the API kept given and
+withdrawn consents per scenario, shared by every visitor of an instance, so one visitor's
+withdrawal showed for all. Each browser tab now gets its own sandbox, with a button to start
+over (spec, "Stand-in frame and scenario switch", "Citizen identity", open question 13). Built
+on `feat/sandbox-per-sessie` from `acc`, and deployed to `acc` before the promotion of
+2026.12.0.
+
+**Files:**
+
+- Create: `api/src/core/session.js` and its test.
+- Modify: `api/openapi.yaml` (parameter `Sessie`, header `X-LVG-Sessie`, on the four consent
+  operations; version 1.7.0), `api/src/resources/shared.js` (`sessieOf`),
+  `api/src/resources/toestemmingen.js` (state per session and scenario, the cap),
+  `api/src/resources/toestemmingen.test.js`, `api/CHANGELOG.md`, `api/package.json` and its
+  lockfile; `src/api/client.ts` and its test; `src/frame/StandInFrame.tsx`, a new
+  `src/frame/OpnieuwBeginnen.tsx`, the frame's styles and test; `e2e/beheer-gegevens.spec.ts`,
+  `e2e/frame.spec.ts`.
+
+**Interfaces:**
+
+- `resolveSessie(headers): string`: the `X-LVG-Sessie` value in lower case when it is a UUID,
+  otherwise `'gedeeld'` (one shared sandbox). Honoured in every environment.
+- `src/api/client.ts`: `SESSIE_SLEUTEL = 'lvg-sessie'`; `huidigeSessie(): string` reads the id
+  or creates one with `crypto.randomUUID()`; `nieuweSessie(): string` replaces it. If storage is
+  blocked, the id lives in the module for the life of the page.
+- The frame's `OpnieuwBeginnen` button calls `nieuweSessie()` and navigates to `/nl/wonen`.
+
+- [x] **Step 1: Write failing tests.**
+  - API: two sessions in one scenario do not see each other's new consents or withdrawals
+    (overview, detail as 404, CSV); the same session sees its own across requests; a request
+    without the header, or with a value that is not a UUID, uses the shared sandbox; the
+    history is unchanged for a new session after another session withdrew 9003; at 1,000
+    given consents the oldest goes first.
+  - Client: every request carries `X-LVG-Sessie` with a UUID that stays the same across
+    requests; `nieuweSessie()` returns and then sends another one; with storage blocked the
+    requests still carry one id.
+  - Frame: the band shows `Opnieuw beginnen` next to the scenario switch; pressing it gives a
+    new session id and goes to Wonen; no axe violations.
+- [x] **Step 2:** Run `npm test` and `npm run test:api`. Expected: FAIL.
+- [x] **Step 3:** The contract first (1.7.0: the header as an optional parameter on
+      `createToestemming`, `getToestemming`, `listToestemmingen` and `createIntrekking`), then
+      the API and the front end.
+- [x] **Step 4:** Walkthroughs. Each Playwright test has its own browser context, so its own
+      session: Task 30's walkthrough goes back to the plan's first version (withdraw
+      `TS-…-9003` by keyboard and see the AVG box; five rows after giving a consent, four
+      without; the CSV with a header and five lines). Add: `Opnieuw beginnen` after giving a
+      consent shows the four history rows again; two browser contexts do not see each other's
+      consent.
+- [x] **Step 5:** Run all checks: `npm run lint`, `npm run typecheck`, `npm test`,
+      `npm run test:api`, `npm run lint:contract`, `npm run check-format`, `npm run build`,
+      `npm run check-bundle`, `npm run test:e2e`. Expected: all pass.
+- [x] **Step 6:** `api/CHANGELOG.md` 1.7.0, and the runbook's scenario section.
+      Done on 1 December 2026: 318 API tests, the front-end suite and 51 walkthroughs (one
+      mobile-only walkthrough skipped on desktop). Decided and found: the owner named the module
+      `api/src/core/session.js` (its function stays `resolveSessie`, its fallback `gedeeld`).
+      A sandbox is a `ruimte`, the session and the scenario together; the scenario still
+      chooses the sources. A new session is a new id, so the API needs no reset operation; the
+      old session's entries go with the daily clean-up or the cap. If storage is blocked, the
+      client keeps the id in memory for the life of the page. `Opnieuw beginnen` sits next to
+      the scenario switch and is hidden with it. Task 30's agreed deviation in the walkthroughs
+      no longer applies: they count exactly again and withdraw `TS-…-9003` with the AVG box.
+      In one full walkthrough run Dakisolatie and the consent flow timed out on desktop while
+      waiting for local Operaton; both passed in isolation (5/5) and in two further full runs
+      (51/51), the contention recorded under Task 28.
+- [ ] **Step 7:** After owner go-ahead, commit `feat: a sandbox per browser tab, with Opnieuw beginnen`, push and open a pull request into `acc`.
+
 ### Task 31: Ship Part 4
 
 - [ ] **Step 1:** Push and open a pull request into `acc`. CI runs every check and the

@@ -161,6 +161,17 @@ to `false`.
 To add a scenario, add it to `api/src/mock/scenarios.js`, list it in the switch, and add a
 row here.
 
+### A sandbox per browser tab
+
+Each browser tab has its own sandbox (Task 30a): the API client creates a random id on the
+first request, keeps it in `sessionStorage` (`lvg-sessie`) and sends it as `X-LVG-Sessie`. The
+API keeps the consents given and withdrawn per session and scenario, so testers and demo
+visitors never see each other's changes. `Opnieuw beginnen` in the band starts a new session:
+the four history consents are back as delivered, the tab's own consents are gone, and the page
+goes to Wonen. A new tab, or a private window, starts its own session. Every Playwright test
+has its own browser context, so its own session. Requests without the header (`curl`,
+contract tests) share one sandbox.
+
 ## Checks
 
 | Command                 | What it checks                                                                  |

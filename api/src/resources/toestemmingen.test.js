@@ -407,3 +407,83 @@ describe('Part 4: the overview, the detail and withdrawing (API 1.6.0)', () => {
     });
   });
 });
+
+describe('Task 30a: a sandbox per browser tab (API 1.7.0)', () => {
+  const A = '3f2b8c1e-5d4a-4b7e-9c2f-0a1b2c3d4e5f';
+  const B = '7c9d0e1f-2a3b-4c5d-8e6f-1a2b3c4d5e6f';
+  const kop = (sessie) => ({
+    'X-LVG-Scenario': 'een-woning',
+    ...(sessie ? { 'X-LVG-Sessie': sessie } : {}),
+  });
+  const lijst = (sessie, extra = {}) =>
+    handle({ method: 'GET', path: '/api/v1/toestemmingen', headers: { ...kop(sessie), ...extra } });
+  const kenmerken = async (sessie) =>
+    (await lijst(sessie)).body.toestemmingen.map((t) => t.kenmerk);
+  const trekIn = (kenmerk, sessie) =>
+    handle({
+      method: 'POST',
+      path: `/api/v1/toestemmingen/${kenmerk}/intrekking`,
+      headers: kop(sessie),
+    });
+
+  beforeEach(() => {
+    vi.stubEnv('LVG_SCENARIOS', 'on');
+    vi.setSystemTime(new Date('2026-12-01T12:00:00Z'));
+  });
+
+  it('shows a consent only to the session that gave it', async () => {
+    const gegeven = await geef(aanvraag(), 'w-7f3a', kop(A));
+    const { kenmerk } = gegeven.body;
+
+    expect(await kenmerken(A)).toContain(kenmerk);
+    expect(await kenmerken(B)).not.toContain(kenmerk);
+    expect(await kenmerken(undefined)).not.toContain(kenmerk);
+    expect((await bekijk(kenmerk, kop(A))).status).toBe(200);
+    const elders = await bekijk(kenmerk, kop(B));
+    expect(elders.status).toBe(404);
+    expectValidResponse('getToestemming', elders);
+    const csv = await lijst(B, { Accept: 'text/csv' });
+    expect(csv.body).not.toContain(kenmerk);
+  });
+
+  it('keeps a withdrawal of a history consent to the session that made it', async () => {
+    expect((await trekIn('TS-2026-1126-9003', A)).status).toBe(201);
+
+    const status = async (sessie) =>
+      (await lijst(sessie)).body.toestemmingen.find((t) => t.kenmerk === 'TS-2026-1126-9003')
+        .status;
+    expect(await status(A)).toBe('ingetrokken');
+    expect(await status(B)).toBe('opgehaald');
+    expect(await status(undefined)).toBe('opgehaald');
+    expect((await trekIn('TS-2026-1126-9003', B)).status).toBe(201);
+  });
+
+  it('withdraws a consent of its own session only', async () => {
+    const { kenmerk } = (await geef(aanvraag(), 'w-7f3a', kop(A))).body;
+
+    const elders = await trekIn(kenmerk, B);
+
+    expect(elders.status).toBe(404);
+    expectValidResponse('createIntrekking', elders);
+    expect((await bekijk(kenmerk, kop(A))).body.status).toBe('actief');
+  });
+
+  it('shares one sandbox between requests without a valid session id', async () => {
+    const { kenmerk } = (await geef(aanvraag(), 'w-7f3a', kop(undefined))).body;
+
+    expect(await kenmerken(undefined)).toContain(kenmerk);
+    expect(await kenmerken('geen-uuid')).toContain(kenmerk);
+    expect(await kenmerken(A)).not.toContain(kenmerk);
+  });
+
+  it('keeps at most 1,000 given consents, dropping the oldest', async () => {
+    const eerste = (await geef(aanvraag(), 'w-7f3a', kop(A))).body.kenmerk;
+    for (let i = 0; i < 999; i += 1) await geef(aanvraag(), 'w-7f3a', kop(B));
+    expect(await kenmerken(A)).toContain(eerste);
+
+    await geef(aanvraag(), 'w-7f3a', kop(B));
+
+    expect(await kenmerken(A)).not.toContain(eerste);
+    expect((await kenmerken(B)).length).toBe(4 + 1000);
+  });
+});
