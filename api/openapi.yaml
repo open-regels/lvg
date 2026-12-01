@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LVG Wonen API
-  version: 1.5.0
+  version: 1.6.0
   description: |-
     The API behind the MijnOverheid Wonen pages built by LVG. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -69,7 +69,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: LVG Wonen API
-                      version: 1.5.0
+                      version: 1.6.0
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -124,6 +124,14 @@ paths:
                           type: bekijk-huurwoningen
                           href: '#nog-niet-beschikbaar'
                           tekst: Bekijk huurwoningen
+                      - id: toestemmingen
+                        titel: Uw toestemmingen
+                        bron: LVG
+                        tekst: Bekijk aan welke bedrijven u toestemming hebt gegeven om gegevens over uw woning op te halen. U kunt een toestemming hier ook intrekken.
+                        actie:
+                          type: beheer-gegevens
+                          href: /api/v1/toestemmingen
+                          tekst: Beheer gegevens
         '400':
           $ref: '#/components/responses/BadRequest'
         '406':
@@ -286,6 +294,10 @@ paths:
                       adresKort: Voorbeeldlaan 73 B
                       adres: Voorbeeldlaan 73 B, 3000 SS Rotterdam
                       overzicht: lijst
+                    acties:
+                      - type: beheer-gegevens
+                        href: /api/v1/toestemmingen
+                        tekst: Beheer gegevens
                     bag:
                       status: beschikbaar
                       adres: Voorbeeldlaan 73 B, Rotterdam
@@ -1301,13 +1313,25 @@ paths:
                       - Energiegegevens
                     geldigTot: '2026-12-03'
                     termijnDagen: 14
+                    status: actief
+                    statusTekst: Actief · nog niet opgehaald
+                    datum:
+                      label: Geldig tot
+                      waarde: '2026-12-03'
+                    gegevenOp: '2026-11-19T12:00:00+01:00'
+                    logboek:
+                      - moment: '2026-11-19T12:00:00+01:00'
+                        tekst: Toestemming gegeven
                     acties:
                       - type: terug-naar-woning
                         href: /api/v1/woningen/w-7f3a
                         tekst: Terug naar uw woning
                       - type: beheer-gegevens
-                        href: '#nog-niet-beschikbaar'
+                        href: /api/v1/toestemmingen
                         tekst: Beheer gegevens
+                      - type: trek-in
+                        href: /api/v1/toestemmingen/TS-2026-1119-0001/intrekking
+                        tekst: Trek toestemming in
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1351,7 +1375,7 @@ paths:
                 toestemming:
                   summary: Een eerder gegeven toestemming
                   value:
-                    kenmerk: TS-2026-1119-0001
+                    kenmerk: TS-2026-1114-9003
                     woning:
                       id: w-7f3a
                       adresKort: Voorbeeldlaan 73 B
@@ -1363,15 +1387,35 @@ paths:
                       - Woning en dak
                       - Huidige isolatie
                       - Energiegegevens
-                    geldigTot: '2026-12-03'
+                    geldigTot: '2026-11-28'
                     termijnDagen: 14
+                    status: opgehaald
+                    statusTekst: Opgehaald · nog geldig
+                    datum:
+                      label: Geldig tot
+                      waarde: '2026-11-28'
+                    gegevenOp: '2026-11-14T10:12:00+01:00'
+                    logboek:
+                      - moment: '2026-11-14T10:14:00+01:00'
+                        tekst: Gegevens opgehaald door IsolatieGroep Rotterdam
+                      - moment: '2026-11-14T10:12:00+01:00'
+                        tekst: Toestemming gegeven
+                    opgehaaldeGegevens:
+                      opgehaaldOp: '2026-11-14T10:14:00+01:00'
+                      uitleg: Op 14 november 2026 heeft IsolatieGroep Rotterdam al gegevens opgehaald. Die gegevens staan nu bij het bedrijf. Wilt u dat het bedrijf ze verwijdert? Dat vraagt u zelf aan het bedrijf. Dat is uw recht volgens de privacywet (AVG).
+                      contact:
+                        naam: Privacyfunctionaris
+                        email: privacy@isolatiegroep-rotterdam.example
                     acties:
                       - type: terug-naar-woning
                         href: /api/v1/woningen/w-7f3a
                         tekst: Terug naar uw woning
                       - type: beheer-gegevens
-                        href: '#nog-niet-beschikbaar'
+                        href: /api/v1/toestemmingen
                         tekst: Beheer gegevens
+                      - type: trek-in
+                        href: /api/v1/toestemmingen/TS-2026-1114-9003/intrekking
+                        tekst: Trek toestemming in
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1382,6 +1426,208 @@ paths:
           $ref: '#/components/responses/InternalServerError'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /toestemmingen:
+    get:
+      tags: [Toestemming]
+      operationId: listToestemmingen
+      summary: Alle toestemmingen van de burger
+      description: >-
+        Geeft alle toestemmingen die de burger aan bedrijven heeft gegeven, voor al zijn woningen,
+        de nieuwste bovenaan. In deze proefomgeving zijn dat een vaste nagebootste geschiedenis en
+        de toestemmingen die in deze instantie van de API zijn gegeven. Met `Accept: text/csv`
+        geeft dezelfde operatie het overzicht als CSV-bestand.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/Scenario'
+        - name: Accept
+          in: header
+          required: false
+          description: >-
+            `application/json` (standaard) of `text/csv`. Een waarde die geen van beide toestaat,
+            geeft 406.
+          schema:
+            type: string
+            example: text/csv
+      responses:
+        '200':
+          description: Het overzicht van de toestemmingen.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+            Content-Disposition:
+              description: Alleen bij CSV, zodat de browser het bestand bewaart.
+              required: false
+              schema:
+                type: string
+                example: attachment; filename="toestemmingen.csv"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ToestemmingenOverzicht'
+              examples:
+                overzicht:
+                  summary: De toestemmingen van de burger
+                  value:
+                    toestemmingen:
+                      - kenmerk: TS-2026-1117-9004
+                        woning:
+                          id: w-7f3a
+                          adresKort: Voorbeeldlaan 73 B
+                          adres: Voorbeeldlaan 73 B, 3000 SS Rotterdam
+                          overzicht: lijst
+                        gedeeldMet: EcoTherm Isolatie
+                        doel: Offerte voor dakisolatie maken
+                        aantalGegevenssets: 2
+                        status: actief
+                        statusTekst: Actief · nog niet opgehaald
+                        datum:
+                          label: Geldig tot
+                          waarde: '2026-12-01'
+                      - kenmerk: TS-2026-1114-9003
+                        woning:
+                          id: w-7f3a
+                          adresKort: Voorbeeldlaan 73 B
+                          adres: Voorbeeldlaan 73 B, 3000 SS Rotterdam
+                          overzicht: lijst
+                        gedeeldMet: IsolatieGroep Rotterdam
+                        doel: Offerte voor dakisolatie maken
+                        aantalGegevenssets: 3
+                        status: opgehaald
+                        statusTekst: Opgehaald · nog geldig
+                        datum:
+                          label: Geldig tot
+                          waarde: '2026-11-28'
+                      - kenmerk: TS-2026-1025-9001
+                        woning:
+                          id: w-b04e
+                          adresKort: Regenboogweg 9
+                          adres: Regenboogweg 9, 6961 LL Nintendorp
+                          overzicht: lijst
+                        gedeeldMet: DakTotaal B.V.
+                        doel: Offerte voor dakisolatie maken
+                        aantalGegevenssets: 2
+                        status: ingetrokken
+                        statusTekst: Ingetrokken
+                        datum:
+                          label: Ingetrokken op
+                          waarde: '2026-10-30'
+                      - kenmerk: TS-2026-1010-9002
+                        woning:
+                          id: w-2c91
+                          adresKort: Straatnaam 23
+                          adres: Straatnaam 23, 3311 AB Drechtstad
+                          overzicht: lijst
+                        gedeeldMet: WarmteWerken
+                        doel: Offerte voor dakisolatie maken
+                        aantalGegevenssets: 3
+                        status: verlopen
+                        statusTekst: Verlopen
+                        datum:
+                          label: Verlopen op
+                          waarde: '2026-11-09'
+                    acties:
+                      - type: download-overzicht
+                        href: /api/v1/toestemmingen
+                        tekst: Download overzicht (CSV)
+            text/csv:
+              schema:
+                type: string
+                description: >-
+                  UTF-8 met een byte order mark, `;` als scheidingsteken, een kopregel, datums als
+                  jjjj-mm-dd en de status als zijn tekst.
+              examples:
+                csv:
+                  summary: Het overzicht als CSV-bestand
+                  value: "\uFEFFKenmerk;Bedrijf;Doel;Woning;Status;Gegeven op;Geldig tot;Ingetrokken op\r\nTS-2026-1117-9004;EcoTherm Isolatie;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Actief · nog niet opgehaald;2026-11-17;2026-12-01;\r\nTS-2026-1114-9003;IsolatieGroep Rotterdam;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Opgehaald · nog geldig;2026-11-14;2026-11-28;\r\nTS-2026-1025-9001;DakTotaal B.V.;Offerte voor dakisolatie maken;Regenboogweg 9, 6961 LL Nintendorp;Ingetrokken;2026-10-25;2026-11-24;2026-10-30\r\nTS-2026-1010-9002;WarmteWerken;Offerte voor dakisolatie maken;Straatnaam 23, 3311 AB Drechtstad;Verlopen;2026-10-10;2026-11-09;\r\n"
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /toestemmingen/{kenmerk}/intrekking:
+    post:
+      tags: [Toestemming]
+      operationId: createIntrekking
+      summary: Een toestemming intrekken
+      description: >-
+        Trekt een toestemming in: het bedrijf kan vanaf nu geen gegevens meer ophalen. Heeft geen
+        body. Een toestemming die al is ingetrokken of verlopen is, kan niet worden ingetrokken
+        (409).
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - $ref: '#/components/parameters/Scenario'
+        - $ref: '#/components/parameters/Kenmerk'
+      responses:
+        '201':
+          description: De toestemming is ingetrokken.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+            Location:
+              description: Het adres van de toestemming.
+              schema:
+                type: string
+                example: /api/v1/toestemmingen/TS-2026-1114-9003
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Toestemming'
+              examples:
+                ingetrokken:
+                  summary: De ingetrokken toestemming
+                  value:
+                    kenmerk: TS-2026-1114-9003
+                    woning:
+                      id: w-7f3a
+                      adresKort: Voorbeeldlaan 73 B
+                      adres: Voorbeeldlaan 73 B, 3000 SS Rotterdam
+                      overzicht: lijst
+                    gedeeldMet: IsolatieGroep Rotterdam
+                    doel: Offerte voor dakisolatie maken
+                    gegevenssets:
+                      - Woning en dak
+                      - Huidige isolatie
+                      - Energiegegevens
+                    geldigTot: '2026-11-28'
+                    termijnDagen: 14
+                    status: ingetrokken
+                    statusTekst: Ingetrokken
+                    datum:
+                      label: Ingetrokken op
+                      waarde: '2026-11-19'
+                    gegevenOp: '2026-11-14T10:12:00+01:00'
+                    ingetrokkenOp: '2026-11-19T12:00:00+01:00'
+                    logboek:
+                      - moment: '2026-11-19T12:00:00+01:00'
+                        tekst: Toestemming ingetrokken
+                      - moment: '2026-11-14T10:14:00+01:00'
+                        tekst: Gegevens opgehaald door IsolatieGroep Rotterdam
+                      - moment: '2026-11-14T10:12:00+01:00'
+                        tekst: Toestemming gegeven
+                    opgehaaldeGegevens:
+                      opgehaaldOp: '2026-11-14T10:14:00+01:00'
+                      uitleg: Op 14 november 2026 heeft IsolatieGroep Rotterdam al gegevens opgehaald. Die gegevens staan nu bij het bedrijf. Wilt u dat het bedrijf ze verwijdert? Dat vraagt u zelf aan het bedrijf. Dat is uw recht volgens de privacywet (AVG).
+                      contact:
+                        naam: Privacyfunctionaris
+                        email: privacy@isolatiegroep-rotterdam.example
+                    acties:
+                      - type: terug-naar-woning
+                        href: /api/v1/woningen/w-7f3a
+                        tekst: Terug naar uw woning
+                      - type: beheer-gegevens
+                        href: /api/v1/toestemmingen
+                        tekst: Beheer gegevens
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 components:
   parameters:
     AcceptLanguage:
@@ -1411,6 +1657,14 @@ components:
         type: string
         enum: [geen-woning, een-woning, drie-woningen]
         default: een-woning
+    Kenmerk:
+      name: kenmerk
+      in: path
+      required: true
+      description: Het kenmerk van de toestemming.
+      schema:
+        type: string
+        example: TS-2026-1117-9004
     WoningId:
       name: woningId
       in: path
@@ -1424,7 +1678,7 @@ components:
       description: De volledige versie van deze API.
       schema:
         type: string
-        example: 1.5.0
+        example: 1.6.0
     ContentLanguage:
       description: De taal van de teksten in het antwoord.
       schema:
@@ -1492,8 +1746,29 @@ components:
                 status: 404
                 burgerActie: Ga naar de pagina Wonen in MijnOverheid.
                 detail: Deze pagina bestaat niet (meer).
+    Conflict:
+      description: De actie past niet bij de huidige status van de toestemming.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            al-ingetrokken:
+              summary: De toestemming is al ingetrokken of verlopen
+              value:
+                type: about:blank
+                title: Toestemming niet in te trekken
+                status: 409
+                burgerActie: Deze toestemming is al ingetrokken of verlopen. Bekijk het overzicht.
     NotAcceptable:
-      description: De gevraagde taal wordt niet ondersteund.
+      description: >-
+        De gevraagde taal wordt niet ondersteund, of (bij het overzicht van toestemmingen) geen
+        van de gevraagde vormen.
       headers:
         API-Version:
           $ref: '#/components/headers/ApiVersion'
@@ -1753,10 +2028,15 @@ components:
       enum: [beschikbaar, niet-beschikbaar]
     Woning:
       type: object
-      required: [woning, bag, kadaster, woz, energielabel]
+      required: [woning, bag, kadaster, woz, energielabel, acties]
       properties:
         woning:
           $ref: '#/components/schemas/WoningVerwijzing'
+        acties:
+          type: array
+          description: Acties voor de hele woning, zoals `beheer-gegevens` (vanaf 1.6.0).
+          items:
+            $ref: '#/components/schemas/Actie'
         bag:
           type: object
           required: [status]
@@ -2260,7 +2540,20 @@ components:
           example: 14
     Toestemming:
       type: object
-      required: [kenmerk, woning, gedeeldMet, doel, gegevenssets, geldigTot, termijnDagen, acties]
+      required:
+        - kenmerk
+        - woning
+        - gedeeldMet
+        - doel
+        - gegevenssets
+        - geldigTot
+        - termijnDagen
+        - status
+        - statusTekst
+        - datum
+        - gegevenOp
+        - logboek
+        - acties
       properties:
         kenmerk:
           type: string
@@ -2283,7 +2576,132 @@ components:
           format: date
         termijnDagen:
           type: integer
+        status:
+          $ref: '#/components/schemas/ToestemmingStatus'
+        statusTekst:
+          type: string
+          example: Actief · nog niet opgehaald
+        datum:
+          $ref: '#/components/schemas/ToestemmingDatum'
+        gegevenOp:
+          type: string
+          format: date-time
+          description: Wanneer de burger de toestemming gaf.
+        ingetrokkenOp:
+          type: string
+          format: date-time
+          description: Alleen als de toestemming is ingetrokken.
+        logboek:
+          type: array
+          description: Wat er met de toestemming is gebeurd, de nieuwste bovenaan (FR-31).
+          items:
+            $ref: '#/components/schemas/Logregel'
+        opgehaaldeGegevens:
+          $ref: '#/components/schemas/OpgehaaldeGegevens'
         acties:
           type: array
+          description: >-
+            `terug-naar-woning`, `beheer-gegevens` (het overzicht) en, zolang de toestemming
+            actief of opgehaald is, `trek-in`.
+          items:
+            $ref: '#/components/schemas/Actie'
+    ToestemmingStatus:
+      type: string
+      enum: [actief, opgehaald, verlopen, ingetrokken]
+      description: >-
+        Bepaald door de API, in deze volgorde: `ingetrokken` als de burger de toestemming heeft
+        ingetrokken; `verlopen` als de einddatum voorbij is; `opgehaald` als het bedrijf al
+        gegevens heeft opgehaald; anders `actief`. De pagina leidt geen status af uit datums.
+      example: actief
+    ToestemmingDatum:
+      type: object
+      description: De datum die bij de status hoort, met zijn label.
+      required: [label, waarde]
+      properties:
+        label:
+          type: string
+          description: '`Geldig tot`, `Verlopen op` of `Ingetrokken op`.'
+          example: Geldig tot
+        waarde:
+          type: string
+          format: date
+          example: '2026-12-01'
+    Logregel:
+      type: object
+      description: Een gebeurtenis rond de toestemming (FR-31).
+      required: [moment, tekst]
+      properties:
+        moment:
+          type: string
+          format: date-time
+          example: '2026-11-17T09:12:00+01:00'
+        tekst:
+          type: string
+          example: Toestemming gegeven
+    OpgehaaldeGegevens:
+      type: object
+      description: >-
+        Alleen als het bedrijf al gegevens heeft opgehaald: wat de burger dan kan doen, en bij wie
+        (de rechten onder de AVG).
+      required: [opgehaaldOp, uitleg, contact]
+      properties:
+        opgehaaldOp:
+          type: string
+          format: date-time
+          example: '2026-11-14T10:14:00+01:00'
+        uitleg:
+          type: string
+          description: Uitleg in B1, met de datum en de naam van het bedrijf al ingevuld.
+        contact:
+          type: object
+          required: [naam, email]
+          properties:
+            naam:
+              type: string
+              example: Privacyfunctionaris
+            email:
+              type: string
+              format: email
+              description: Een nagebootst adres op het gereserveerde domein `.example`.
+              example: privacy@isolatiegroep-rotterdam.example
+    ToestemmingInLijst:
+      type: object
+      required: [kenmerk, woning, gedeeldMet, doel, aantalGegevenssets, status, statusTekst, datum]
+      properties:
+        kenmerk:
+          type: string
+          example: TS-2026-1117-9004
+        woning:
+          $ref: '#/components/schemas/WoningVerwijzing'
+        gedeeldMet:
+          type: string
+          example: EcoTherm Isolatie
+        doel:
+          type: string
+          example: Offerte voor dakisolatie maken
+        aantalGegevenssets:
+          type: integer
+          minimum: 1
+          example: 2
+        status:
+          $ref: '#/components/schemas/ToestemmingStatus'
+        statusTekst:
+          type: string
+          description: De tekst van de status, zoals de pagina en het CSV-bestand die tonen.
+          example: Actief · nog niet opgehaald
+        datum:
+          $ref: '#/components/schemas/ToestemmingDatum'
+    ToestemmingenOverzicht:
+      type: object
+      required: [toestemmingen, acties]
+      properties:
+        toestemmingen:
+          type: array
+          description: De nieuwste bovenaan, op het moment van geven.
+          items:
+            $ref: '#/components/schemas/ToestemmingInLijst'
+        acties:
+          type: array
+          description: '`download-overzicht` als er toestemmingen zijn.'
           items:
             $ref: '#/components/schemas/Actie'

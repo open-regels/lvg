@@ -34,7 +34,9 @@ export function Advies({ advies }: { advies: AdviesData }) {
             {`Wij adviseren isolatie tot R ${formatRWaarde(aanbevolen.doelRWaarde)}.`}
           </h3>
           {aanbevolen.toelichting && <LuxParagraph>{aanbevolen.toelichting}</LuxParagraph>}
-          <DataList items={optieWaarden(aanbevolen)} />
+          <div className={styles.waarden}>
+            <DataList items={optieWaarden(aanbevolen)} />
+          </div>
         </Melding>
       ) : (
         <LuxParagraph>{GEEN_AANBEVELING}</LuxParagraph>

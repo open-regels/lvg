@@ -113,7 +113,7 @@ describe('ToestemmingPage', () => {
     ).toBeInTheDocument();
     expect(screen.getAllByText('Verplicht — staat vast')).toHaveLength(2);
     const woningEnDak = screen.getByRole('heading', { name: 'Woning en dak' }).closest('section')!;
-    expect(woningEnDak).toHaveTextContent('· bron: LVG (Kadaster, BAG)');
+    expect(woningEnDak).toHaveTextContent('bron: LVG (Kadaster, BAG)');
     expect(within(woningEnDak).queryByRole('checkbox')).not.toBeInTheDocument();
     expect(
       within(woningEnDak)
@@ -124,17 +124,79 @@ describe('ToestemmingPage', () => {
     expect(screen.getByRole('checkbox', { name: 'Delen Advies dakisolatie' })).not.toBeChecked();
   });
 
-  it('offers the durations with their end dates, the default chosen', async () => {
+  it('shows the default duration on one line, with the choices behind Aanpassen', async () => {
     toon();
 
-    const groep = await screen.findByRole('radiogroup', { name: 'Termijn' });
+    const stap = (
+      await screen.findByRole('heading', {
+        name: '2. Hoe lang mag het bedrijf de gegevens ophalen?',
+      })
+    ).closest('section')!;
+    expect(stap).toHaveTextContent('14 dagen (standaard) · verloopt op 3 december 2026');
+    const aanpassen = within(stap).getByRole('button', { name: 'Aanpassen' });
+    expect(aanpassen).toHaveAttribute('aria-expanded', 'false');
+    expect(within(stap).queryByText('Termijn')).not.toBeInTheDocument();
+
+    // Closed, the group stays in the form (hidden), so the duration is always sent.
+    const groep = within(stap).getByRole('radiogroup', { hidden: true });
+    expect(groep.closest('[hidden]')).not.toBeNull();
+    expect(aanpassen).toHaveAttribute('aria-controls', groep.closest('[hidden]')!.id);
     expect(
       within(groep)
-        .getAllByRole('radio')
+        .getAllByRole('radio', { hidden: true })
         .map((r) => r.getAttribute('value'))
     ).toEqual(['7', '14', '30']);
+    expect(within(groep).getByRole('radio', { name: '14 dagen', hidden: true })).toBeChecked();
+  });
+
+  it('opens the choices, named by the step heading, and shows the one chosen', async () => {
+    const user = userEvent.setup();
+    toon();
+
+    await user.click(await screen.findByRole('button', { name: 'Aanpassen' }));
+
+    expect(screen.getByRole('button', { name: 'Aanpassen' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    const groep = screen.getByRole('radiogroup', {
+      name: '2. Hoe lang mag het bedrijf de gegevens ophalen?',
+    });
+    expect(groep).toHaveTextContent('verloopt op 19 december 2026');
+    await user.click(within(groep).getByRole('radio', { name: '30 dagen' }));
+
+    const stap = groep.closest('section')!;
+    expect(stap).toHaveTextContent('30 dagen · verloopt op 19 december 2026');
+    expect(stap).not.toHaveTextContent('(standaard)');
+  });
+
+  it('keeps the choices open after a refused request', async () => {
+    const user = userEvent.setup();
+    toon(
+      vi.fn(() =>
+        Promise.reject(
+          new ApiError({
+            status: 400,
+            title: 'Ongeldige aanvraag',
+            burgerActie: 'Probeer het opnieuw.',
+          })
+        )
+      )
+    );
+
+    await user.click(await screen.findByRole('checkbox', { name: /Ik heb gelezen/ }));
+    await user.click(screen.getByRole('button', { name: 'Toestemming geven' }));
+    await screen.findByRole('alert');
+
+    // The page opens the choices in an effect after the alert renders, so wait for the group.
+    const groep = await screen.findByRole('radiogroup', {
+      name: '2. Hoe lang mag het bedrijf de gegevens ophalen?',
+    });
     expect(within(groep).getByRole('radio', { name: '14 dagen' })).toBeChecked();
-    expect(groep).toHaveTextContent('verloopt op 3 december 2026');
+    expect(screen.getByRole('button', { name: 'Aanpassen' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
   });
 
   it('shows the summary, with the legal text in a closed accordion', async () => {
@@ -207,6 +269,7 @@ describe('ToestemmingPage', () => {
     const router = toon(geef);
 
     await user.click(await screen.findByRole('checkbox', { name: 'Delen Energiegegevens' }));
+    await user.click(screen.getByRole('button', { name: 'Aanpassen' }));
     await user.click(screen.getByRole('radio', { name: '30 dagen' }));
     await user.click(screen.getByRole('checkbox', { name: /Ik heb gelezen/ }));
     await user.click(screen.getByRole('button', { name: 'Toestemming geven' }));

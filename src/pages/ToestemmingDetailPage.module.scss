@@ -1,0 +1,21 @@
+// More air between the parts of the card, as in reference design 10b.
+.onderdeel {
+  display: grid;
+  gap: var(--lux-space-100);
+  margin-block-start: var(--lux-space-200);
+}
+
+.kop {
+  margin: 0;
+  font-size: var(--lux-font-size-body-large);
+  font-weight: var(--lux-font-weight-bold);
+}
+
+.uitleg {
+  margin: 0;
+  color: var(--lux-color-foreground-subdued);
+}
+
+.terug {
+  margin: 0;
+}

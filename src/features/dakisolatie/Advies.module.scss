@@ -8,3 +8,13 @@
 .berekening {
   margin-block-start: var(--lux-space-300);
 }
+
+// The recommended option's values in the green box: a line of space under the explanation, and
+// the labels in the box's own text colour, so they keep their contrast on green.
+.waarden {
+  margin-block-start: var(--lux-space-200);
+
+  dt {
+    color: inherit;
+  }
+}

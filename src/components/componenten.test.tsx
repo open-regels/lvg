@@ -21,7 +21,9 @@ import { LabelTegel } from './LabelTegel';
 import { KnopLink } from './KnopLink';
 import { LoadState } from './LoadState';
 import { Melding } from './Melding';
+import { GegevensChips } from './GegevensChips';
 import { PageTitle } from './PageTitle';
+import { StatusLabel } from './StatusLabel';
 import { Tabel } from './Tabel';
 
 beforeEach(() => {
@@ -48,6 +50,27 @@ describe('ContentCard', () => {
 });
 
 describe('DataList', () => {
+  it('can place an info button right after the value instead of at the end of the row', () => {
+    const { container } = render(
+      <DataList
+        infoNaWaarde
+        items={[{ label: 'R-waarde', waarde: '2,8', info: <button type="button">i</button> }]}
+      />
+    );
+
+    const waarde = container.querySelector('dd')!;
+    expect(waarde.className).toMatch(/naWaarde/);
+    expect(waarde.querySelector('button')).not.toBeNull();
+  });
+
+  it('has a compact variant with label and value on one line', () => {
+    const { container } = render(
+      <DataList compact items={[{ label: 'Kosten', waarde: '€ 277' }]} />
+    );
+
+    expect(container.querySelector('dl')!.className).toMatch(/compact/);
+  });
+
   it('leaves out a row whose value the API did not send', () => {
     const { container } = render(
       <DataList
@@ -310,6 +333,26 @@ describe('Tabel', () => {
     ).toEqual(['Doel', 'Kosten']);
     await expectNoAxeViolations(container);
   });
+
+  it('can hide its caption visually, and keep amounts on one line, right-aligned', async () => {
+    const { container } = render(
+      <Tabel
+        caption="Alle opties"
+        verborgenBijschrift
+        getallen
+        kolommen={['Doel', 'Kosten na subsidie']}
+        rijen={[{ sleutel: 'r3', kop: 'R 3', cellen: ['€ 277'] }]}
+      />
+    );
+
+    const tabel = screen.getByRole('table', { name: 'Alle opties' });
+    expect(tabel.querySelector('caption')?.className).toMatch(/verborgen/);
+    expect(within(tabel).getByRole('cell').className).toMatch(/getal/);
+    const [eerste, tweede] = within(tabel).getAllByRole('columnheader');
+    expect(eerste?.className).not.toMatch(/getal/);
+    expect(tweede?.className).toMatch(/getal/);
+    await expectNoAxeViolations(container);
+  });
 });
 
 describe('LoadState', () => {
@@ -392,6 +435,31 @@ describe('KnopLink', () => {
     expect(screen.getByRole('link', { name: 'Terug' })).toHaveClass(
       'utrecht-button--secondary-action'
     );
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe('StatusLabel', () => {
+  it.each(['actief', 'opgehaald', 'verlopen', 'ingetrokken'] as const)(
+    "shows the API's text for %s, with a colour per status",
+    async (status) => {
+      const { container } = render(<StatusLabel status={status} tekst={`Tekst ${status}`} />);
+
+      const label = screen.getByText(`Tekst ${status}`);
+      expect(label.className).toMatch(new RegExp(status));
+      await expectNoAxeViolations(container);
+    }
+  );
+});
+
+describe('GegevensChips', () => {
+  it('lists the items as chips', async () => {
+    const { container } = render(<GegevensChips items={['Woning en dak', 'Huidige isolatie']} />);
+
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'Woning en dak',
+      'Huidige isolatie',
+    ]);
     await expectNoAxeViolations(container);
   });
 });

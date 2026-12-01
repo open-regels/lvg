@@ -1,0 +1,22 @@
+// A light yellow box (wireframe 1c), with the contact in a white box inside it.
+.kader {
+  display: grid;
+  gap: var(--lux-space-150);
+  padding: var(--lux-space-200) var(--lux-space-300);
+  background-color: var(--lux-color-feedback-warning-subdued);
+  border: var(--lux-border-width-default, 1px) solid var(--lux-color-donkergeel-200);
+  border-radius: var(--lux-border-radius-default);
+}
+
+.kop {
+  margin: 0;
+  font-size: var(--lux-font-size-heading-level-3);
+  font-weight: var(--lux-font-weight-bold);
+}
+
+.contact {
+  padding: var(--lux-space-150) var(--lux-space-200);
+  background-color: var(--lux-color-background-default);
+  border: var(--lux-border-width-default, 1px) solid var(--lux-color-donkergeel-200);
+  border-radius: var(--lux-border-radius-default);
+}

@@ -18,6 +18,22 @@ export function json(status, body, headers = {}) {
 }
 
 /**
+ * A CSV file the browser saves: UTF-8 with a byte order mark (so a spreadsheet reads the
+ * accents), and a file name. The body is the text as it is; the hosts send it unchanged.
+ */
+export function csv(status, tekst, bestandsnaam) {
+  return {
+    status,
+    headers: {
+      ...standardHeaders(),
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="${bestandsnaam}"`,
+    },
+    body: '\uFEFF' + tekst,
+  };
+}
+
+/**
  * An RFC 9457 problem with the text the citizen sees about what to do next.
  *
  * @param {number} status

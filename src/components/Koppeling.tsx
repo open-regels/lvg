@@ -17,12 +17,27 @@ type Props = {
   pijl?: boolean;
   /** A file on our own site: the browser saves it instead of opening it. */
   download?: boolean;
+  /**
+   * On the grey page background instead of a white card: the brand blue reaches 4.5:1 only on
+   * white, so the link takes LUX's dark blue (as in the reference design of 10b).
+   */
+  opAchtergrond?: boolean;
 };
 
-export function Koppeling({ doel, children, icon, pijl = false, download = false }: Props) {
+export function Koppeling({
+  doel,
+  children,
+  icon,
+  pijl = false,
+  download = false,
+  opAchtergrond = false,
+}: Props) {
+  const klasse =
+    [pijl && styles.pijl, opAchtergrond && styles.opAchtergrond].filter(Boolean).join(' ') ||
+    undefined;
   const opmaak = pijl
-    ? { icon: <ChevronRechts />, iconPosition: 'end' as const, className: styles.pijl }
-    : { icon: icon ? <>{icon}</> : undefined, iconPosition: 'start' as const };
+    ? { icon: <ChevronRechts />, iconPosition: 'end' as const, className: klasse }
+    : { icon: icon ? <>{icon}</> : undefined, iconPosition: 'start' as const, className: klasse };
 
   if ('naar' in doel) {
     return (

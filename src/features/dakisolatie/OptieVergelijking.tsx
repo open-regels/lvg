@@ -1,4 +1,5 @@
-// All options side by side: a table from 768 px, a list of small cards below it. Both are
+// All options side by side: a table from 768 px, a list of small cards below it, one compact
+// data list each with the recommended card bordered and tagged. Both are
 // rendered; CSS hides one with display: none, so a screen reader meets only the other. Every
 // figure is the API's; this only formats.
 import type { Isolatieoptie } from '../../api/schemas';
@@ -45,6 +46,9 @@ export function OptieVergelijking({ opties }: { opties: Isolatieoptie[] }) {
       <div className={styles.tabel}>
         <Tabel
           caption="Vergelijking van isolatie-opties voor uw dak"
+          // "Alle mogelijkheden" names the table on screen; the caption stays for a screen reader.
+          verborgenBijschrift
+          getallen
           kolommen={KOLOMMEN}
           rijen={opties.map((optie) => ({
             sleutel: String(optie.doelRWaarde),
@@ -58,9 +62,29 @@ export function OptieVergelijking({ opties }: { opties: Isolatieoptie[] }) {
       </div>
       <ul className={styles.lijst}>
         {opties.map((optie) => (
-          <li key={optie.doelRWaarde} className={styles.optie}>
-            <h4 className={styles.kop}>{optieKop(optie)}</h4>
-            <DataList items={optieWaarden(optie)} />
+          <li
+            key={optie.doelRWaarde}
+            className={optie.aanbevolen ? `${styles.optie} ${styles.aanbevolen}` : styles.optie}
+          >
+            <div className={styles.kopregel}>
+              {/* The heading says "(aanbevolen)" to a screen reader; the tag shows it on screen,
+                  so the recommendation never rests on the border alone. */}
+              <h4 className={styles.kop}>
+                {`R ${formatRWaarde(optie.doelRWaarde)}`}
+                {optie.aanbevolen && (
+                  <>
+                    {' '}
+                    <span className={styles.verborgen}>(aanbevolen)</span>
+                  </>
+                )}
+              </h4>
+              {optie.aanbevolen && (
+                <span className={styles.tag} aria-hidden="true">
+                  Aanbevolen
+                </span>
+              )}
+            </div>
+            <DataList compact items={optieWaarden(optie)} />
           </li>
         ))}
       </ul>

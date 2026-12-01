@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>LVG Part 4 — reference designs</title>
+<!--
+  Reference designs for plan Part 4 (spec sections 7, 8, "Design fixes" and 10).
+  Static mock-ups in the look of the deployed pages (LUX tokens approximated); not production
+  code. The spec's text is leading where this file differs. Each screen has an id that matches
+  its PNG in this folder (render-png.py).
+-->
+<style>
+  :root {
+    --tekst: #282828; --gedempt: #696969; --link: #01689b; --primair: #007bc7;
+    --primair-donker: #005a91; --rand: #d8d8d8; --licht: #f3f3f3; --wit: #fff;
+    --ok-bg: #e1eddb; --ok: #39870c; --info-bg: #e5f0f9; --fout-bg: #f9dfdd;
+    --geel-bg: #fdf6e3; --geel-rand: #e9d8a6;
+    --tag-blauw: #dbe9f6; --tag-blauw-t: #154273; --tag-groen: #dcefd3; --tag-groen-t: #275e09;
+    --tag-grijs: #e6e6e6; --tag-grijs-t: #3d3d3d; --tag-rood: #f6d8d5; --tag-rood-t: #8b1d12;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e6e0; font: 16px/1.5 Arial, Helvetica, sans-serif; color: var(--tekst); }
+  .uitleg { max-width: 1200px; margin: 32px auto 8px; padding: 0 24px; }
+  .uitleg h1 { font-size: 26px; margin: 0 0 6px; }
+  .uitleg p { margin: 0 0 6px; color: #444; font-size: 14px; }
+  .rij { display: flex; flex-wrap: wrap; gap: 32px; max-width: 1400px; margin: 0 auto; padding: 16px 24px 40px; align-items: flex-start; }
+  .label { font: 700 12px/1 Arial; letter-spacing: .04em; text-transform: uppercase; color: #7a5b1e; margin: 0 0 8px; }
+  .noot { font: italic 13px/1.4 Arial; color: #7a5b1e; background: #fff7e8; border: 1px dashed #e0b96a; border-radius: 6px; padding: 8px 10px; margin-top: 10px; }
+  .noot b { font-style: normal; }
+
+  /* A screen: the content column of MijnOverheid on its grey background. */
+  .scherm { background: var(--licht); padding: 24px 32px 32px; border: 1px solid #cfcac0; }
+  .desktop { width: 820px; }
+  .mobiel { width: 375px; padding: 16px 16px 24px; }
+  .kruimel { font-size: 13px; margin: 0 0 12px; color: var(--tekst); }
+  .kruimel a { color: var(--link); }
+  .kruimel span.sep { margin: 0 6px; color: var(--gedempt); }
+  .terug { font-size: 15px; margin: 0 0 12px; }
+  .terug a { color: var(--link); }
+  h1.titel { font: 400 36px/1.2 Arial; margin: 0 0 24px; }
+  .mobiel h1.titel { font-size: 30px; }
+  .kaart { background: var(--wit); border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.12); padding: 24px; margin-bottom: 16px; }
+  .mobiel .kaart { padding: 20px 16px; }
+  .kaart h2 { font: 400 24px/1.25 Arial; margin: 0 0 16px; }
+  .kaart h3 { font: 700 16px/1.3 Arial; margin: 20px 0 8px; }
+  .kaart h3:first-child { margin-top: 0; }
+  p { margin: 0 0 12px; }
+  .klein { font-size: 14px; }
+  .gedempt { color: var(--gedempt); }
+  a { color: var(--link); }
+  .meer { font-weight: 700; color: var(--link); text-decoration: none; }
+  .meer::after { content: " ›"; }
+
+  dl.lijst { display: grid; grid-template-columns: 200px 1fr; gap: 6px 16px; margin: 0 0 12px; font-size: 15px; }
+  dl.lijst dt { color: var(--gedempt); font-size: 14px; }
+  dl.lijst dd { margin: 0; }
+  .mobiel dl.lijst { grid-template-columns: 1fr; gap: 0; }
+  .mobiel dl.lijst dt { margin-top: 8px; }
+  dl.compact { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; font-size: 15px; }
+  dl.compact dt { color: var(--gedempt); font-size: 14px; }
+  dl.compact dd { margin: 0; text-align: right; white-space: nowrap; }
+
+  .infoknop { display: inline-flex; width: 22px; height: 22px; border: 2px solid var(--primair); color: var(--primair); border-radius: 3px; font: 700 13px/1 Georgia; align-items: center; justify-content: center; margin-left: 10px; vertical-align: -4px; }
+  .melding { border-radius: 4px; padding: 16px 16px 16px 48px; position: relative; margin-bottom: 16px; }
+  .melding .ikoon { position: absolute; left: 16px; top: 16px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--ok); }
+  .melding .ikoon::after { content: ""; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--ok); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .melding.ok { background: var(--ok-bg); }
+  .melding.info { background: var(--info-bg); }
+  .melding.fout { background: var(--fout-bg); }
+  .melding h3 { margin: 0 0 4px; }
+  .melding .ruimte { height: 12px; }
+  .melding dl.lijst dt { color: var(--tekst); }
+
+  .verborgen-noot { font: italic 12px Arial; color: #7a5b1e; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--rand); vertical-align: top; }
+  thead th { border-bottom: 2px solid var(--tekst); font-size: 14px; }
+  td.bedrag, th.bedrag { text-align: right; white-space: nowrap; }
+  tr.aanbevolen th, tr.aanbevolen td { font-weight: 700; }
+  .accordeon { background: #f1f1f1; border-radius: 4px; padding: 10px 12px; font-weight: 700; margin-top: 16px; }
+  .accordeon::before { content: "⌄ "; }
+
+  .optiekaart { border: 1px solid var(--rand); border-radius: 4px; padding: 12px; margin-bottom: 12px; }
+  .optiekaart.aanbevolen { border: 2px solid var(--primair); }
+  .optiekaart h4 { margin: 0 0 8px; font-size: 18px; display: flex; gap: 8px; align-items: center; }
+
+  .tag { display: inline-block; font: 700 12.5px/1 Arial; padding: 5px 9px; border-radius: 12px; white-space: nowrap; }
+  .tag.blauw { background: var(--tag-blauw); color: var(--tag-blauw-t); }
+  .tag.groen { background: var(--tag-groen); color: var(--tag-groen-t); }
+  .tag.grijs { background: var(--tag-grijs); color: var(--tag-grijs-t); }
+  .tag.rood { background: var(--tag-rood); color: var(--tag-rood-t); }
+  .tag.vast { background: #e8e5df; color: #3d3d3d; }
+  .tag.aanb { background: var(--primair); color: #fff; }
+
+  .knop { display: inline-block; font: 700 18px/1 Arial; padding: 12px 18px; border-radius: 4px; border: 2px solid var(--primair); text-decoration: none; text-align: center; }
+  .knop.primair { background: var(--primair); color: #fff; }
+  .knop.secundair { background: #fff; color: var(--primair); }
+  .knop.uit { background: #e9e9e9; border-color: #e9e9e9; color: #7a7a7a; }
+  .knoppen { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .mobiel .knoppen { flex-direction: column; align-items: stretch; }
+  .mobiel .knoppen .knop { width: 100%; }
+  .hint { font: italic 13px Arial; color: var(--gedempt); }
+
+  /* 8b */
+  .samenvatting { background: #eef4fa; border: 1px solid #cfdeec; border-radius: 4px; padding: 12px 16px; margin-bottom: 20px; }
+  .samenvatting dl.lijst { margin: 0; grid-template-columns: 110px 1fr; }
+  .stap h2 { font: 700 20px/1.3 Arial; margin: 20px 0 6px; display: flex; gap: 10px; align-items: center; }
+  .nr { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; background: #154273; color: #fff; font: 700 13px Arial; align-items: center; justify-content: center; flex: none; }
+  .stap .inhoud { margin-left: 34px; }
+  .mobiel .stap .inhoud { margin-left: 0; }
+  .set { border: 1px solid var(--rand); border-radius: 6px; padding: 10px 12px; margin: 8px 0; background: #fff; }
+  .mobiel .set { padding: 10px; }
+  .set.aan { background: #edf5e8; border-color: #b9d6a8; }
+  .set.uit { color: var(--gedempt); border-style: dashed; }
+  .set .kop { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .set .kop strong { font-size: 15px; }
+  .set .bron { font-size: 12.5px; color: var(--gedempt); }
+  .set .rechts { margin-left: auto; }
+  .mobiel .set .kop { display: block; }
+  .mobiel .set .bron { display: block; }
+  .mobiel .set .rechts { display: block; margin: 6px 0 0; }
+  .mobiel .set .rechts.vink { display: flex; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+  .chips li { border: 1px solid var(--rand); border-radius: 4px; padding: 2px 8px; font-size: 13px; background: #fff; }
+  .vink { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; font-size: 15px; }
+  .vakje { width: 22px; height: 22px; border: 2px solid #555; border-radius: 3px; background: #fff; display: inline-block; flex: none; }
+  .vakje.aan { background: var(--primair); border-color: var(--primair); position: relative; }
+  .vakje.aan::after { content: ""; position: absolute; left: 6px; top: 1px; width: 5px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .optioneel { font: italic 12.5px Arial; color: var(--gedempt); margin: 6px 0 0; }
+  .knoplink { background: none; border: 0; color: var(--link); text-decoration: underline; font: 700 15px Arial; padding: 0; }
+  .stippel { border-top: 1px dashed #bbb; margin: 20px 0 16px; }
+  .radio { display: flex; gap: 10px; margin: 6px 0; }
+  .rondje { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #555; flex: none; margin-top: 2px; }
+  .rondje.aan { box-shadow: inset 0 0 0 4px #fff; background: #222; }
+
+  /* 8c */
+  .midden { text-align: center; }
+  .vinkcirkel { width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--ok); margin: 4px auto 12px; position: relative; }
+  .vinkcirkel::after { content: ""; position: absolute; left: 18px; top: 8px; width: 12px; height: 22px; border: solid var(--ok); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+  .lead { font-size: 19px; line-height: 1.45; }
+  .overzichtbox { background: #f7f7f7; border: 1px solid #e2e2e2; border-radius: 6px; padding: 14px 16px; margin: 16px 0; text-align: left; }
+  .overzichtbox dl.lijst { margin: 0; grid-template-columns: 150px 1fr; }
+  .platte { list-style: none; margin: 0; padding: 0; }
+  .volle { display: block; width: 100%; }
+
+  /* Wonen */
+  .raster { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .raster .kaart { margin: 0; }
+  .bronregel { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+  .nieuw { outline: 3px solid #e0b96a; outline-offset: 2px; }
+
+  /* 10a */
+  .tlijst { list-style: none; margin: 8px 0 16px; padding: 0; }
+  .tlijst li { border-top: 1px solid #ececec; }
+  .tlijst li:last-child { border-bottom: 1px solid #ececec; }
+  .tlijst a { display: grid; grid-template-columns: 1fr 210px 230px 14px; gap: 12px; align-items: center; padding: 14px 4px; text-decoration: none; color: var(--tekst); }
+  .tlijst .naam { font-weight: 700; color: var(--link); }
+  .tlijst .meta { font-size: 13.5px; color: var(--gedempt); }
+  .tlijst .datum { font-size: 14px; white-space: nowrap; }
+  .tlijst .chev { color: var(--primair); font-weight: 700; font-size: 20px; }
+  .mobiel .tlijst a { grid-template-columns: 1fr 14px; gap: 4px 8px; }
+  .mobiel .tlijst .status, .mobiel .tlijst .datum { grid-column: 1; }
+  .mobiel .tlijst .chev { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+
+  /* 10b */
+  .kopregel { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .logboek { list-style: none; margin: 8px 0 0; padding: 0 0 0 14px; border-left: 3px solid var(--rand); font-size: 15px; }
+  .logboek li { margin: 0 0 6px; }
+  .avg { background: var(--geel-bg); border: 1px solid var(--geel-rand); border-radius: 6px; padding: 16px; margin: 16px 0; }
+  .avg h2 { font: 700 19px/1.3 Arial; margin: 0 0 8px; color: #5c4510; }
+  .avg dl.lijst { background: #fff; border: 1px solid var(--geel-rand); border-radius: 4px; padding: 10px 12px; grid-template-columns: 140px 1fr; margin: 12px 0 0; }
+  ul.gevolgen { margin: 0 0 16px; padding-left: 20px; }
+  ul.gevolgen li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<div class="uitleg">
+  <h1>LVG Part 4 — reference designs</h1>
+  <p>Design fixes to the Part 3 pages (Task 28) and the new Beheer gegevens pages (Task 30). Spec: <code>docs/superpowers/specs/2026-11-19-mijnoverheid-wonen-ux-design.md</code>, sections 7, 8, "Design fixes" and 10. The spec's text is leading.</p>
+  <p>Only the content column is drawn; the stand-in frame (header, side menu, footer) stays as built. Mock data as of 1 December 2026, scenario <code>een-woning</code>. Notes in English, interface copy in Dutch.</p>
+</div>
+
+<!-- ============ Task 28: Dakisolatie ============ -->
+<div class="uitleg"><h1>Task 28 — Dakisolatie</h1></div>
+<div class="rij">
+  <div>
+    <p class="label">dakisolatie-desktop</p>
+    <section class="scherm desktop" id="dakisolatie-desktop">
+      <p class="kruimel"><a href="#">Home</a><span class="sep">›</span><a href="#">Wonen</a><span class="sep">›</span><a href="#">Voorbeeldlaan 73 B</a><span class="sep">›</span><a href="#">Energielabel</a><span class="sep">›</span>Dakisolatie</p>
+      <h1 class="titel">Dakisolatie</h1>
+      <div class="kaart">
+        <h2>Voorbeeldlaan 73 B, 3000 SS Rotterdam</h2>
+        <h3>Uw dak nu</h3>
+        <p>Dit zijn de gegevens over uw dak die wij voor de berekening gebruiken.</p>
+        <dl class="lijst">
+          <dt>Huidige isolatie</dt><dd>Glaswol, 100 mm</dd>
+          <dt>Huidige R-waarde</dt><dd>2,8 m²·K/W<span class="infoknop">i</span></dd>
+          <dt>Dakoppervlakte</dt><dd>120 m²</dd>
+          <dt>Daktype</dt><dd>Zadeldak</dd>
+        </dl>
+        <p class="klein gedempt">Bron: Kadaster, BAG, LVG</p>
+        <p class="klein"><a href="#">Klopt dit niet?</a></p>
+      </div>
+      <div class="kaart">
+        <h2>Ons advies</h2>
+        <div class="melding ok"><span class="ikoon"></span>
+          <h3>Wij adviseren isolatie tot R 8,0.</h3>
+          <p style="margin:0">Dit is de goedkoopste keuze waarmee u subsidie kunt krijgen.</p>
+          <div class="ruimte"></div>
+          <dl class="lijst" style="margin:0">
+            <dt>Extra isolatie</dt><dd>182 mm</dd>
+            <dt>Kosten</dt><dd>€ 7.207</dd>
+            <dt>Subsidie</dt><dd>€ 1.950</dd>
+            <dt>Kosten na subsidie</dt><dd>€ 5.257</dd>
+            <dt>Besparing per jaar</dt><dd>€ 308</dd>
+            <dt>Terugverdientijd</dt><dd>17,1 jaar</dd>
+          </dl>
+        </div>
+        <h3>Alle mogelijkheden</h3>
+        <table>
+          <caption class="verborgen-noot" style="caption-side:bottom;text-align:left;padding-top:6px">(caption „Vergelijking van isolatie-opties voor uw dak” — visually hidden)</caption>
+          <thead><tr><th>Isoleren tot</th><th class="bedrag">Extra<br>isolatie</th><th class="bedrag">Kosten</th><th class="bedrag">Subsidie</th><th class="bedrag">Kosten na<br>subsidie</th><th class="bedrag">Besparing<br>per jaar</th><th class="bedrag">Terugver-<br>dientijd</th></tr></thead>
+          <tbody>
+            <tr><th>R 3,0</th><td class="bedrag">7 mm</td><td class="bedrag">€ 277</td><td class="bedrag">€ 0</td><td class="bedrag">€ 277</td><td class="bedrag">€ 32</td><td class="bedrag">8,7 jaar</td></tr>
+            <tr><th>R 4,0</th><td class="bedrag">42 mm</td><td class="bedrag">€ 1.663</td><td class="bedrag">€ 0</td><td class="bedrag">€ 1.663</td><td class="bedrag">€ 142</td><td class="bedrag">11,7 jaar</td></tr>
+            <tr><th>R 6,0</th><td class="bedrag">112 mm</td><td class="bedrag">€ 4.435</td><td class="bedrag">€ 0</td><td class="bedrag">€ 4.435</td><td class="bedrag">€ 253</td><td class="bedrag">17,5 jaar</td></tr>
+            <tr class="aanbevolen"><th>R 8,0 (aanbevolen)</th><td class="bedrag">182 mm</td><td class="bedrag">€ 7.207</td><td class="bedrag">€ 1.950</td><td class="bedrag">€ 5.257</td><td class="bedrag">€ 308</td><td class="bedrag">17,1 jaar</td></tr>
+          </tbody>
+        </table>
+        <div class="accordeon">Hoe hebben we dit berekend?</div>
+      </div>
+    </section>
+    <div class="noot"><b>Fixes:</b> info button right after the value · a line of space between the DMN text and the data, labels in the box's text colour · the caption is visually hidden · amounts right-aligned on one line, headers at most two lines (the header „Terugverdientijd” may hyphenate or wrap once).</div>
+  </div>
+
+  <div>
+    <p class="label">dakisolatie-mobiel</p>
+    <section class="scherm mobiel" id="dakisolatie-mobiel">
+      <p class="terug"><a href="#">‹ Energielabel</a></p>
+      <h1 class="titel">Dakisolatie</h1>
+      <div class="kaart">
+        <h2>Ons advies</h2>
+        <p class="verborgen-noot">(advice box as on desktop, labels above values)</p>
+        <h3>Alle mogelijkheden</h3>
+        <div class="optiekaart"><h4>R 3,0</h4>
+          <dl class="compact"><dt>Extra isolatie</dt><dd>7 mm</dd><dt>Kosten</dt><dd>€ 277</dd><dt>Subsidie</dt><dd>€ 0</dd><dt>Kosten na subsidie</dt><dd>€ 277</dd><dt>Besparing per jaar</dt><dd>€ 32</dd><dt>Terugverdientijd</dt><dd>8,7 jaar</dd></dl></div>
+        <div class="optiekaart"><h4>R 4,0</h4>
+          <dl class="compact"><dt>Extra isolatie</dt><dd>42 mm</dd><dt>Kosten</dt><dd>€ 1.663</dd><dt>Subsidie</dt><dd>€ 0</dd><dt>Kosten na subsidie</dt><dd>€ 1.663</dd><dt>Besparing per jaar</dt><dd>€ 142</dd><dt>Terugverdientijd</dt><dd>11,7 jaar</dd></dl></div>
+        <div class="optiekaart"><h4>R 6,0</h4>
+          <dl class="compact"><dt>Extra isolatie</dt><dd>112 mm</dd><dt>Kosten</dt><dd>€ 4.435</dd><dt>Subsidie</dt><dd>€ 0</dd><dt>Kosten na subsidie</dt><dd>€ 4.435</dd><dt>Besparing per jaar</dt><dd>€ 253</dd><dt>Terugverdientijd</dt><dd>17,5 jaar</dd></dl></div>
+        <div class="optiekaart aanbevolen"><h4>R 8,0 <span class="tag aanb">Aanbevolen</span></h4>
+          <dl class="compact"><dt>Extra isolatie</dt><dd>182 mm</dd><dt>Kosten</dt><dd>€ 7.207</dd><dt>Subsidie</dt><dd>€ 1.950</dd><dt>Kosten na subsidie</dt><dd>€ 5.257</dd><dt>Besparing per jaar</dt><dd>€ 308</dd><dt>Terugverdientijd</dt><dd>17,1 jaar</dd></dl></div>
+        <div class="accordeon">Hoe hebben we dit berekend?</div>
+      </div>
+    </section>
+    <div class="noot"><b>Fixes:</b> label and value on one line per row · the recommended option has a 2 px brand border and the text tag „Aanbevolen”; the heading stays „R 8,0” for a screen reader with „(aanbevolen)” visually hidden after it.</div>
+  </div>
+</div>
+
+<!-- ============ Task 28: 8b ============ -->
+<div class="uitleg"><h1>Task 28 — 8b Toestemming</h1></div>
+<div class="rij">
+  <div>
+    <p class="label">toestemming-desktop</p>
+    <section class="scherm desktop" id="toestemming-desktop">
+      <p class="kruimel"><a href="#">Home</a><span class="sep">›</span><a href="#">Wonen</a><span class="sep">›</span><a href="#">Voorbeeldlaan 73 B</a><span class="sep">›</span><a href="#">Energielabel</a><span class="sep">›</span><a href="#">Dakisolatie</a><span class="sep">›</span>Toestemming</p>
+      <h1 class="titel">Toestemming voor het delen van uw gegevens</h1>
+      <div class="kaart">
+        <div class="samenvatting"><dl class="lijst"><dt>Aanvrager</dt><dd>IsolatieGroep Rotterdam — het bedrijf ontvangt de gegevens</dd><dt>Doel</dt><dd>Offerte voor dakisolatie maken</dd></dl></div>
+        <div class="stap"><h2><span class="nr">1</span>Welke gegevens worden gedeeld?</h2>
+          <div class="inhoud">
+            <p class="klein gedempt">U ziet hier niet de gegevens zelf, alleen wélke gegevens worden gedeeld. Binnen een set kunt u geen losse gegevens uitzetten.</p>
+            <div class="set"><div class="kop"><strong>Woning en dak</strong><span class="bron">· bron: LVG (Kadaster, BAG)</span><span class="rechts tag vast">Verplicht — staat vast</span></div><ul class="chips"><li>adres</li><li>bouwjaar</li><li>dakoppervlakte</li><li>daktype</li></ul></div>
+            <div class="set"><div class="kop"><strong>Huidige isolatie</strong><span class="bron">· bron: LVG</span><span class="rechts tag vast">Verplicht — staat vast</span></div><ul class="chips"><li>soort</li><li>dikte</li><li>R-waarde</li></ul></div>
+            <div class="set aan"><div class="kop"><strong>Energiegegevens</strong><span class="bron">· bron: RVO (EP-online)</span><span class="rechts vink"><span class="vakje aan"></span>Delen</span></div><ul class="chips"><li>energielabel</li><li>eerder toegekende verduurzamingssubsidies</li></ul><p class="optioneel">Optioneel — u kiest zelf of u dit deelt.</p></div>
+            <div class="set uit"><div class="kop"><strong>Advies dakisolatie</strong><span class="bron">· bron: LVG</span><span class="rechts vink"><span class="vakje"></span>Delen</span></div><ul class="chips"><li>het advies van de vorige pagina</li></ul><p class="optioneel">Optioneel — u kiest zelf of u dit deelt.</p></div>
+          </div>
+        </div>
+        <div class="stap"><h2><span class="nr">2</span>Hoe lang mag het bedrijf de gegevens ophalen?</h2>
+          <div class="inhoud"><p><strong>14 dagen</strong> (standaard) · verloopt op 15 december 2026 &nbsp; <button class="knoplink">Aanpassen</button></p></div>
+        </div>
+        <div class="stap"><h2><span class="nr">3</span>In het kort</h2>
+          <div class="inhoud"><p>U deelt eenmalig gegevens over uw woning en dak, zodat IsolatieGroep Rotterdam een offerte kan maken. U kunt deze toestemming later intrekken.</p><button class="knoplink">Lees de volledige juridische tekst</button></div>
+        </div>
+        <div class="stippel"></div>
+        <p class="vink" style="font-weight:400"><span class="vakje"></span>Ik heb gelezen welke gegevens worden gedeeld, met wie en waarvoor.</p>
+        <div class="knoppen"><span class="knop uit">Toestemming geven</span><span class="knop secundair">Weigeren</span><span class="hint">Vink eerst aan dat u alles hebt gelezen.</span></div>
+        <p class="klein gedempt" style="margin-top:12px">Meedoen is vrijwillig. U kunt ook zelf contact opnemen met een aannemer.</p>
+      </div>
+    </section>
+    <div class="noot"><b>Fixes:</b> step 2 shows the default as one line with „Aanpassen” (see the open state below); no visible legend „Termijn” · step content indented to the heading text, as in wireframe 2b.</div>
+  </div>
+
+  <div>
+    <p class="label">toestemming-termijn-open</p>
+    <section class="scherm desktop" id="toestemming-termijn-open" style="width:560px">
+      <div class="kaart">
+        <div class="stap"><h2 style="margin-top:0"><span class="nr">2</span>Hoe lang mag het bedrijf de gegevens ophalen?</h2>
+          <div class="inhoud">
+            <p><strong>14 dagen</strong> (standaard) · verloopt op 15 december 2026 &nbsp; <button class="knoplink">Aanpassen</button></p>
+            <div class="radio"><span class="rondje"></span><span>7 dagen<br><span class="klein gedempt">verloopt op 8 december 2026</span></span></div>
+            <div class="radio"><span class="rondje aan"></span><span>14 dagen<br><span class="klein gedempt">verloopt op 15 december 2026</span></span></div>
+            <div class="radio"><span class="rondje"></span><span>30 dagen<br><span class="klein gedempt">verloopt op 31 december 2026</span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="noot"><b>Open:</b> „Aanpassen” has <code>aria-expanded="true"</code>; the radio group is labelled by the step heading. Choosing 30 days changes the line to „30 dagen · verloopt op 31 december 2026”. Without script, and after a 400, the group is open.</div>
+
+    <p class="label" style="margin-top:24px">toestemming-mobiel</p>
+    <section class="scherm mobiel" id="toestemming-mobiel">
+      <p class="terug"><a href="#">‹ Aannemer kiezen</a></p>
+      <h1 class="titel">Toestemming voor het delen van uw gegevens</h1>
+      <div class="kaart">
+        <div class="stap"><h2 style="margin-top:0"><span class="nr">1</span>Welke gegevens worden gedeeld?</h2>
+          <div class="inhoud">
+            <div class="set"><div class="kop"><strong>Woning en dak</strong><span class="bron">Bron: LVG (Kadaster, BAG)</span><span class="rechts"><span class="tag vast">Verplicht — staat vast</span></span></div><ul class="chips"><li>adres</li><li>bouwjaar</li><li>dakoppervlakte</li><li>daktype</li></ul></div>
+            <div class="set aan"><div class="kop"><strong>Energiegegevens</strong><span class="bron">Bron: RVO (EP-online)</span><span class="rechts vink"><span class="vakje aan"></span>Delen</span></div><ul class="chips"><li>energielabel</li><li>eerder toegekende verduurzamingssubsidies</li></ul><p class="optioneel">Optioneel — u kiest zelf of u dit deelt.</p></div>
+          </div>
+        </div>
+        <p class="verborgen-noot">(steps 2 and 3 as on desktop, content not indented)</p>
+        <div class="stippel"></div>
+        <p class="vink" style="font-weight:400;align-items:flex-start"><span class="vakje"></span>Ik heb gelezen welke gegevens worden gedeeld, met wie en waarvoor.</p>
+        <p class="hint" style="margin:-4px 0 12px 30px">Vink eerst aan dat u alles hebt gelezen.</p>
+        <div class="knoppen"><span class="knop uit">Toestemming geven</span><span class="knop secundair">Weigeren</span></div>
+        <p class="klein gedempt" style="margin-top:12px">Meedoen is vrijwillig. U kunt ook zelf contact opnemen met een aannemer.</p>
+      </div>
+    </section>
+    <div class="noot"><b>Fixes:</b> card and set padding reduced · source on its own line without „·” · tag or checkbox on a third line · the hint under the read checkbox · full-width buttons, primary first.</div>
+  </div>
+</div>
+
+<!-- ============ Task 28: 8c ============ -->
+<div class="uitleg"><h1>Task 28 — 8c Toestemming gegeven</h1></div>
+<div class="rij">
+  <div>
+    <p class="label">gegeven-desktop</p>
+    <section class="scherm desktop" id="gegeven-desktop">
+      <p class="kruimel"><a href="#">Home</a><span class="sep">›</span><a href="#">Wonen</a><span class="sep">›</span><a href="#">Voorbeeldlaan 73 B</a><span class="sep">›</span><a href="#">Energielabel</a><span class="sep">›</span><a href="#">Dakisolatie</a><span class="sep">›</span>Toestemming gegeven</p>
+      <h1 class="titel">Toestemming gegeven</h1>
+      <div class="kaart">
+        <div class="midden">
+          <div class="vinkcirkel"></div>
+          <p class="lead">IsolatieGroep Rotterdam kan uw gegevens nu ophalen om een offerte te maken.</p>
+        </div>
+        <div class="overzichtbox"><dl class="lijst">
+          <dt>Gedeeld met</dt><dd>IsolatieGroep Rotterdam</dd>
+          <dt>Voor</dt><dd>Offerte voor dakisolatie maken</dd>
+          <dt>Gedeelde gegevens</dt><dd><ul class="platte"><li>Woning en dak</li><li>Huidige isolatie</li><li>Energiegegevens</li></ul></dd>
+          <dt>Geldig tot</dt><dd>15 december 2026 (14 dagen)</dd>
+          <dt>Kenmerk</dt><dd>TS-2026-1201-0001</dd>
+        </dl></div>
+        <a class="knop primair volle" href="#">Terug naar uw woning</a>
+        <p class="klein gedempt midden" style="margin:12px 0 0">U kunt deze toestemming altijd intrekken via <a href="#">Beheer gegevens</a>.</p>
+      </div>
+    </section>
+    <div class="noot"><b>After wireframe 2c:</b> no second heading (the H1 says it) · the lead sentence centred · the summary in a shaded box · „Terug naar uw woning” as the main button · „Beheer gegevens” leads to the overview (Task 30).</div>
+  </div>
+
+  <div>
+    <p class="label">wonen-desktop</p>
+    <section class="scherm desktop" id="wonen-desktop">
+      <p class="kruimel"><a href="#">Home</a><span class="sep">›</span>Wonen</p>
+      <h1 class="titel">Wonen</h1>
+      <div class="raster">
+        <div class="kaart"><h2>Berichten over uw Buurt</h2><p class="bronregel">Bron: Officiële Bekendmakingen</p><p class="klein">U vindt hier berichten over vergunningen in uw buurt, zoals evenementen en bouwplannen. …</p><a class="meer" href="#">Berichten over uw Buurt</a></div>
+        <div class="kaart"><h2>Ik ben woningeigenaar</h2><p class="bronregel">Bron: LVG</p><p class="klein">Bekijk de gegevens van uw koopwoning: de kadastrale gegevens, de WOZ-waarde en het energielabel. …</p><a class="meer" href="#">Bekijk koopwoningen</a></div>
+        <div class="kaart"><h2>Ik ben huurder</h2><p class="bronregel">Bron: LVG</p><p class="klein">Huurt u een woning? Hier vindt u straks de gegevens over uw huurwoning en over huurtoeslag.</p><a class="meer" href="#">Bekijk huurwoningen</a></div>
+        <div class="kaart nieuw"><h2>Uw toestemmingen</h2><p class="bronregel">Bron: LVG</p><p class="klein">Bekijk aan welke bedrijven u toestemming hebt gegeven om gegevens over uw woning op te halen. U kunt een toestemming hier ook intrekken.</p><a class="meer" href="#">Beheer gegevens</a></div>
+      </div>
+    </section>
+    <div class="noot"><b>New (Task 29/30):</b> the fourth card (outlined here) comes from <code>GET /wonen</code>. The property page gets „Beheer gegevens ›” below its main card.</div>
+  </div>
+</div>
+
+<!-- ============ Task 30: Beheer gegevens ============ -->
+<div class="uitleg"><h1>Task 30 — Beheer gegevens</h1><p>Wireframes 1a, 1b and 1c. Statuses as text tags: <span class="tag blauw">Actief · nog niet opgehaald</span> <span class="tag groen">Opgehaald · nog geldig</span> <span class="tag grijs">Verlopen</span> <span class="tag rood">Ingetrokken</span></p></div>
+<div class="rij">
+  <div>
+    <p class="label">beheer-overzicht-desktop (10a)</p>
+    <section class="scherm desktop" id="beheer-overzicht-desktop">
+      <p class="kruimel"><a href="#">Home</a><span class="sep">›</span><a href="#">Wonen</a><span class="sep">›</span>Beheer gegevens</p>
+      <h1 class="titel">Beheer gegevens</h1>
+      <div class="kaart">
+        <h2>Toestemmingen aan bedrijven</h2>
+        <p>Hier ziet u aan welke bedrijven u toestemming hebt gegeven om gegevens over uw woning op te halen. De nieuwste staat bovenaan.</p>
+        <ul class="tlijst">
+          <li><a href="#"><span><span class="naam">IsolatieGroep Rotterdam</span><br><span class="meta">Offerte voor dakisolatie maken · Voorbeeldlaan 73 B · 3 gegevenssets</span></span><span class="status"><span class="tag blauw">Actief · nog niet opgehaald</span></span><span class="datum">Geldig tot 15 december 2026</span><span class="chev">›</span></a></li>
+          <li><a href="#"><span><span class="naam">EcoTherm Isolatie</span><br><span class="meta">Offerte voor dakisolatie maken · Voorbeeldlaan 73 B · 2 gegevenssets</span></span><span class="status"><span class="tag blauw">Actief · nog niet opgehaald</span></span><span class="datum">Geldig tot 13 december 2026</span><span class="chev">›</span></a></li>
+          <li><a href="#"><span><span class="naam">IsolatieGroep Rotterdam</span><br><span class="meta">Offerte voor dakisolatie maken · Voorbeeldlaan 73 B · 3 gegevenssets</span></span><span class="status"><span class="tag groen">Opgehaald · nog geldig</span></span><span class="datum">Geldig tot 10 december 2026</span><span class="chev">›</span></a></li>
+          <li><a href="#"><span><span class="naam">DakTotaal B.V.</span><br><span class="meta">Offerte voor dakisolatie maken · Voorbeeldlaan 73 B · 2 gegevenssets</span></span><span class="status"><span class="tag rood">Ingetrokken</span></span><span class="datum">Ingetrokken op 11 november 2026</span><span class="chev">›</span></a></li>
+          <li><a href="#"><span><span class="naam">WarmteWerken</span><br><span class="meta">Offerte voor dakisolatie maken · Voorbeeldlaan 73 B · 3 gegevenssets</span></span><span class="status"><span class="tag grijs">Verlopen</span></span><span class="datum">Verlopen op 21 november 2026</span><span class="chev">›</span></a></li>
+        </ul>
+        <span class="knop secundair" style="font-size:16px">⤓ Download overzicht (CSV)</span>
+      </div>
+    </section>
+    <div class="noot"><b>10a:</b> newest first as the API sends it; the first row is the consent given today on 8c (in memory), the other four are the mock history. Each row is one link to 10b. No PDF button: print hides the frame and the button.</div>
+  </div>
+
+  <div>
+    <p class="label">beheer-overzicht-mobiel (10a)</p>
+    <section class="scherm mobiel" id="beheer-overzicht-mobiel">
+      <p class="terug"><a href="#">‹ Wonen</a></p>
+      <h1 class="titel">Beheer gegevens</h1>
+      <div class="kaart">
+        <h2>Toestemmingen aan bedrijven</h2>
+        <p class="klein">Hier ziet u aan welke bedrijven u toestemming hebt gegeven om gegevens over uw woning op te halen. De nieuwste staat bovenaan.</p>
+        <ul class="tlijst">
+          <li><a href="#"><span><span class="naam">IsolatieGroep Rotterdam</span><br><span class="meta">Offerte voor dakisolatie maken · Voorbeeldlaan 73 B · 3 gegevenssets</span></span><span class="status"><span class="tag blauw">Actief · nog niet opgehaald</span></span><span class="datum">Geldig tot 15 december 2026</span><span class="chev">›</span></a></li>
+          <li><a href="#"><span><span class="naam">EcoTherm Isolatie</span><br><span class="meta">Offerte voor dakisolatie maken · Voorbeeldlaan 73 B · 2 gegevenssets</span></span><span class="status"><span class="tag blauw">Actief · nog niet opgehaald</span></span><span class="datum">Geldig tot 13 december 2026</span><span class="chev">›</span></a></li>
+          <li><a href="#"><span><span class="naam">DakTotaal B.V.</span><br><span class="meta">Offerte voor dakisolatie maken · Voorbeeldlaan 73 B · 2 gegevenssets</span></span><span class="status"><span class="tag rood">Ingetrokken</span></span><span class="datum">Ingetrokken op 11 november 2026</span><span class="chev">›</span></a></li>
+        </ul>
+        <span class="knop secundair volle" style="font-size:16px">⤓ Download overzicht (CSV)</span>
+      </div>
+    </section>
+    <div class="noot"><b>Mobile:</b> tag above the date, chevron centred on the right; the button full width. (Two rows left out here.)</div>
+  </div>
+</div>
+
+<div class="rij">
+  <div>
+    <p class="label">beheer-detail-desktop (10b)</p>
+    <section class="scherm desktop" id="beheer-detail-desktop">
+      <p class="kruimel"><a href="#">Home</a><span class="sep">›</span><a href="#">Wonen</a><span class="sep">›</span><a href="#">Beheer gegevens</a><span class="sep">›</span>IsolatieGroep Rotterdam</p>
+      <h1 class="titel">IsolatieGroep Rotterdam</h1>
+      <div class="kaart">
+        <div class="kopregel"><h2 style="margin:0">Over deze toestemming</h2><span class="tag groen">Opgehaald · nog geldig</span></div>
+        <dl class="lijst">
+          <dt>Woning</dt><dd>Voorbeeldlaan 73 B, 3000 SS Rotterdam</dd>
+          <dt>Doel</dt><dd>Offerte voor dakisolatie maken</dd>
+          <dt>Gegeven op</dt><dd>26 november 2026, 10:12</dd>
+          <dt>Geldig tot</dt><dd>10 december 2026</dd>
+          <dt>Kenmerk</dt><dd>TS-2026-1126-9003</dd>
+        </dl>
+        <h3>Gedeelde gegevens</h3>
+        <p class="klein gedempt" style="margin:0">U ziet hier niet de gegevens zelf.</p>
+        <ul class="chips"><li>Woning en dak</li><li>Huidige isolatie</li><li>Energiegegevens</li></ul>
+        <h3>Logboek</h3>
+        <p class="klein gedempt" style="margin:0">Wat er met deze toestemming is gebeurd, de nieuwste bovenaan.</p>
+        <ol class="logboek">
+          <li><strong>26 november 2026, 10:14</strong> — Gegevens opgehaald door IsolatieGroep Rotterdam</li>
+          <li><strong>26 november 2026, 10:12</strong> — Toestemming gegeven</li>
+        </ol>
+      </div>
+      <div class="kaart">
+        <h2>Toestemming intrekken</h2>
+        <p>Trekt u deze toestemming in? Dan kan IsolatieGroep Rotterdam geen nieuwe gegevens meer ophalen. Gegevens die het bedrijf al heeft, blijven bij het bedrijf.</p>
+        <a class="knop secundair" href="#">Trek toestemming in</a>
+      </div>
+      <p><a class="meer" href="#">Naar Beheer gegevens</a></p>
+    </section>
+    <div class="noot"><b>10b:</b> card 2 only with the action <code>trek-in</code> (statuses actief and opgehaald). No red block: the confirmation page (10c) carries the weight.</div>
+  </div>
+
+  <div>
+    <p class="label">beheer-intrekken-desktop (10c)</p>
+    <section class="scherm desktop" id="beheer-intrekken-desktop" style="width:640px">
+      <p class="kruimel"><a href="#">Home</a><span class="sep">›</span><a href="#">Wonen</a><span class="sep">›</span><a href="#">Beheer gegevens</a><span class="sep">›</span><a href="#">IsolatieGroep Rotterdam</a><span class="sep">›</span>Intrekken</p>
+      <h1 class="titel">Toestemming intrekken</h1>
+      <div class="kaart">
+        <p class="lead">Weet u zeker dat u uw toestemming voor IsolatieGroep Rotterdam wilt intrekken?</p>
+        <dl class="lijst" style="grid-template-columns:110px 1fr">
+          <dt>Bedrijf</dt><dd>IsolatieGroep Rotterdam</dd>
+          <dt>Doel</dt><dd>Offerte voor dakisolatie maken</dd>
+          <dt>Woning</dt><dd>Voorbeeldlaan 73 B, 3000 SS Rotterdam</dd>
+        </dl>
+        <h2 style="font-size:20px;font-weight:700;margin-top:20px">Wat gebeurt er dan?</h2>
+        <ul class="gevolgen">
+          <li>IsolatieGroep Rotterdam kan vanaf nu geen gegevens meer ophalen.</li>
+          <li>Gegevens die het bedrijf al heeft, blijven bij het bedrijf. U kunt het bedrijf vragen ze te verwijderen.</li>
+          <li>U kunt de toestemming niet terugzetten. Wilt u later toch gegevens delen? Dan geeft u opnieuw toestemming.</li>
+        </ul>
+        <div class="knoppen"><span class="knop primair">Ja, trek mijn toestemming in</span><span class="knop secundair">Annuleren</span></div>
+      </div>
+    </section>
+    <div class="noot"><b>10c:</b> a router form posting to <code>POST /toestemmingen/{kenmerk}/intrekking</code>. On 409 an error box with the API's <code>burgerActie</code> takes focus; the submit button goes and „Annuleren” becomes „Terug”.</div>
+
+    <p class="label" style="margin-top:24px">beheer-ingetrokken-desktop (10d)</p>
+    <section class="scherm desktop" id="beheer-ingetrokken-desktop" style="width:640px">
+      <p class="kruimel"><a href="#">Home</a><span class="sep">›</span><a href="#">Wonen</a><span class="sep">›</span><a href="#">Beheer gegevens</a><span class="sep">›</span><a href="#">IsolatieGroep Rotterdam</a><span class="sep">›</span>Ingetrokken</p>
+      <h1 class="titel">Toestemming ingetrokken</h1>
+      <div class="kaart">
+        <div class="melding ok"><span class="ikoon"></span><p style="margin:0">IsolatieGroep Rotterdam kan geen nieuwe gegevens meer ophalen. Probeert het bedrijf het toch, dan wordt dat geweigerd.</p></div>
+        <dl class="lijst" style="grid-template-columns:150px 1fr">
+          <dt>Ingetrokken op</dt><dd>1 december 2026, 14:52</dd>
+          <dt>Kenmerk</dt><dd>TS-2026-1126-9003</dd>
+        </dl>
+        <section class="avg">
+          <h2>Al opgehaalde gegevens verwijderen?</h2>
+          <p style="margin:0">Op 26 november 2026 heeft IsolatieGroep Rotterdam al gegevens opgehaald. Die gegevens staan nu bij het bedrijf. Wilt u dat het bedrijf ze verwijdert? Dat vraagt u zelf aan het bedrijf. Dat is uw recht volgens de privacywet (AVG).</p>
+          <dl class="lijst">
+            <dt>Contact</dt><dd>Privacyfunctionaris</dd>
+            <dt>E-mail</dt><dd><a href="#">privacy@isolatiegroep-rotterdam.example</a></dd>
+          </dl>
+        </section>
+        <p style="margin:0"><a class="meer" href="#">Naar Beheer gegevens</a></p>
+      </div>
+    </section>
+    <div class="noot"><b>10d (wireframe 1c):</b> the yellow box only with <code>opgehaaldeGegevens</code>; its text and contact come from the API. No warning icon: it is information.</div>
+  </div>
+</div>
+
+</body>
+</html>

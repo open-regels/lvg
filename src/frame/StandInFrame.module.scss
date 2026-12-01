@@ -269,3 +269,10 @@ $menu-regel: 2.5rem;
     gap: var(--lux-space-100) var(--lux-space-200);
   }
 }
+
+// The band belongs to the test environment, not to a printed or saved page.
+@media print {
+  .band {
+    display: none;
+  }
+}

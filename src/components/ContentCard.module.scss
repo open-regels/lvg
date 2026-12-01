@@ -14,3 +14,12 @@
   color: var(--lux-color-foreground-default);
   font-weight: var(--lux-font-weight-regular);
 }
+
+// The title with something beside it (a status tag): side by side from 768 px, stacked below.
+.kopregel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-100) var(--lux-space-200);
+  align-items: center;
+  justify-content: space-between;
+}

@@ -4,6 +4,30 @@
 // meets one of the two (spec, section 7).
 .tabel {
   display: none;
+
+  // Wide enough that the headers keep their words whole (at most two lines, "Kosten na" /
+  // "subsidie"); a narrower card scrolls the table sideways instead of squeezing it.
+  table {
+    min-inline-size: 46rem;
+    table-layout: fixed;
+  }
+
+  // A wider first column for "R 8,0 (aanbevolen)"; the amount columns share the rest equally,
+  // so "Kosten na / subsidie" takes two lines and only "Terugver-dientijd" needs a hyphen.
+  th:first-child {
+    inline-size: 10rem;
+  }
+
+  // Narrower side padding, so the headers fit their columns in the content column at 1280 px.
+  th,
+  td {
+    padding-inline: var(--lux-space-100);
+  }
+
+  // Only the last header is one long word; elsewhere words stay whole.
+  thead th:last-child {
+    hyphens: auto;
+  }
 }
 
 .lijst {
@@ -14,15 +38,43 @@
   list-style: none;
 }
 
+// One small bordered card per option (reference design dakisolatie-mobiel.png).
 .optie {
-  padding-block-end: var(--lux-space-200);
-  border-block-end: var(--lux-border-width-default, 1px) solid var(--lux-color-grijs-300);
+  padding: var(--lux-space-150) var(--lux-space-200);
+  border: var(--lux-border-width-default, 1px) solid var(--lux-color-grijs-300);
+  border-radius: var(--lux-border-radius-default);
+}
+
+// The recommended option: a 2 px border in the brand colour, and the tag in words.
+.aanbevolen {
+  border: 2px solid var(--lux-color-brand-default);
+}
+
+.kopregel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-100);
+  align-items: center;
+  margin-block-end: var(--lux-space-100);
 }
 
 .kop {
-  margin: 0 0 var(--lux-space-100);
+  margin: 0;
   font-size: var(--lux-font-size-body-large);
   font-weight: var(--lux-font-weight-bold);
+}
+
+.tag {
+  padding: var(--lux-space-25) var(--lux-space-100);
+  color: var(--lux-color-foreground-on-emphasis);
+  font-size: var(--lux-font-size-body-small);
+  font-weight: var(--lux-font-weight-bold);
+  background-color: var(--lux-color-brand-default);
+  border-radius: var(--lux-border-radius-circle, 999px);
+}
+
+.verborgen {
+  @include visueel-verborgen;
 }
 
 @media (min-width: $breekpunt-desktop) {

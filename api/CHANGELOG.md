@@ -2,6 +2,28 @@
 
 All notable changes to the LVG Wonen API. Versions follow the policy in `README.md`.
 
+## 1.6.0
+
+- `GET /toestemmingen` lists all of the citizen's consents, across properties, newest first:
+  a mock history of four consents, dated from today so its four statuses hold on any day, plus
+  the consents given in this instance. Each entry has its status (`actief`, `opgehaald`,
+  `verlopen`, `ingetrokken`), the status text and the date that belongs to it. The action
+  `download-overzicht` is there when the list is not empty.
+- The same path with `Accept: text/csv` gives the overview as a CSV file: UTF-8 with a byte
+  order mark, `;` as separator, dates as `jjjj-mm-dd`, and `Content-Disposition` with
+  `toestemmingen.csv`. An `Accept` that allows neither JSON nor CSV gives 406.
+- `POST /toestemmingen/{kenmerk}/intrekking` withdraws a consent (201, with the updated
+  consent). A consent that is already withdrawn or expired gives 409 (`Conflict`), with what the
+  citizen can do. Withdrawals live in memory, like new consents.
+- `Toestemming` gains `status`, `statusTekst`, `datum`, `gegevenOp`, `logboek` (newest first),
+  and, when they apply, `ingetrokkenOp` and `opgehaaldeGegevens` (when the company fetched data:
+  the AVG explanation and a mock privacy contact on the `.example` domain). Its `acties` add
+  `trek-in` for an active or fetched consent; `beheer-gegevens` now leads to the overview.
+- `GET /wonen` adds the card `toestemmingen`; `GET /woningen/{woningId}` adds `acties` with
+  `beheer-gegevens`.
+- The examples of `getWoning`, `listToestemmingen` (JSON and CSV), `getToestemming`,
+  `createToestemming` and `createIntrekking` are generated from the handlers.
+
 ## 1.5.0
 
 - Every contractor in `GET /woningen/{woningId}/aannemers` carries its consent text

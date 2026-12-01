@@ -1,8 +1,10 @@
-// The register sources: BAG, Kadaster, LV WOZ, EP-online, building data and contractors.
+// The register sources: BAG, Kadaster, LV WOZ, EP-online, building data, contractors and the
+// consent history.
 // Mocked for now. Every function is async and returns a copy, so a real source can
 // replace one function without changing its callers.
 import { ProblemError } from '../core/http.js';
 import { mock, scenarios } from '../mock/scenarios.js';
+import { historie } from '../mock/toestemmingen.js';
 
 const copy = (value) => structuredClone(value);
 
@@ -39,3 +41,16 @@ export const getAannemers = async (scenario, id) => {
   findWoning(scenario, id);
   return copy(mock.aannemers);
 };
+
+/** One contractor by id, or undefined. */
+export const getAannemer = async (id) => {
+  const aannemer = mock.aannemers.find((kandidaat) => kandidaat.id === id);
+  return aannemer && copy(aannemer);
+};
+
+/**
+ * The consents a citizen gave before this API instance started (a mock consent registry),
+ * dated from today. Consents given in this instance are kept by the resource itself.
+ */
+export const getToestemmingHistorie = async (scenario, vandaag) =>
+  copy(historie(scenario, vandaag));

@@ -25,3 +25,10 @@ export async function expectAccessible(page: Page): Promise<void> {
     .analyze();
   expect(resultaat.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length}×)`)).toEqual([]);
 }
+
+/**
+ * The wait for Dakisolatie: its loader calls Operaton four times (10 s timeout each, in parallel).
+ * In a full run, with six workers calling the same engine at once, that took longer than the
+ * default 5 s (1 December 2026; serially the pages load well within it).
+ */
+export const ADVIES_BEREKEND = { timeout: 15_000 };

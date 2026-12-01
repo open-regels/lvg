@@ -7,6 +7,7 @@ import { ContentCard } from '../components/ContentCard';
 import { Koppeling } from '../components/Koppeling';
 import { PageTitle } from '../components/PageTitle';
 import {
+  BEHEER_PAD,
   dakisolatiePad,
   HOME,
   KOOPWONINGEN_PAD,
@@ -30,16 +31,22 @@ const SOORTEN = {
   },
 } as const;
 
-type Props = { soort?: keyof typeof SOORTEN } | { soort: 'toestemming'; woningId: string };
+// A consent under Dakisolatie has its property; one under Beheer gegevens has none.
+type Props = { soort?: keyof typeof SOORTEN } | { soort: 'toestemming'; woningId?: string };
 
-/** A consent's not-found page leads back to the Dakisolatie page of its property. */
-const toestemming = (woningId: string) => {
-  const dakisolatie = dakisolatiePad(woningId);
+/**
+ * A consent's not-found page leads back where the citizen came from: the Dakisolatie page of its
+ * property, or Beheer gegevens.
+ */
+const toestemming = (woningId?: string) => {
+  const terug = woningId
+    ? { tekst: 'Dakisolatie', naar: dakisolatiePad(woningId) }
+    : { tekst: 'Beheer gegevens', naar: BEHEER_PAD };
   return {
     titel: 'Deze toestemming is niet gevonden',
     tekst: 'Deze toestemming bestaat niet (meer).',
-    link: { tekst: 'Naar Dakisolatie', naar: dakisolatie },
-    terug: { tekst: 'Dakisolatie', naar: dakisolatie },
+    link: { tekst: `Naar ${terug.tekst}`, naar: terug.naar },
+    terug,
   };
 };
 

@@ -1,0 +1,16 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-100);
+  margin: var(--lux-space-100) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: var(--lux-space-25) var(--lux-space-100);
+  font-size: var(--lux-font-size-body-small);
+  background-color: var(--lux-color-background-default);
+  border: var(--lux-border-width-default, 1px) solid var(--lux-color-grijs-300);
+  border-radius: var(--lux-border-radius-default);
+}

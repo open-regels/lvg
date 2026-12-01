@@ -17,7 +17,13 @@ export async function lvgHandler(request) {
   return {
     status: response.status,
     headers: response.headers,
-    body: response.body === undefined ? undefined : JSON.stringify(response.body),
+    // A text body (the CSV overview) goes as it is; anything else is JSON.
+    body:
+      response.body === undefined
+        ? undefined
+        : typeof response.body === 'string'
+          ? response.body
+          : JSON.stringify(response.body),
   };
 }
 

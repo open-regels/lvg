@@ -89,6 +89,8 @@ export async function getWoning(request) {
 
   return json(200, {
     woning: await woningVerwijzing(scenario, bag),
+    // For the whole property: the consents given to companies (Part 4).
+    acties: [{ type: 'beheer-gegevens', href: '/api/v1/toestemmingen', tekst: 'Beheer gegevens' }],
     bag: {
       status: 'beschikbaar',
       adres: adresMetPlaats(bag),

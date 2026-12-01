@@ -49,21 +49,18 @@ async function leesJson(response: Response): Promise<unknown> {
   }
 }
 
-async function verzoek<T>(
-  method: 'GET' | 'POST',
-  pad: string,
-  schema: z.ZodType<T>,
-  body?: unknown
-): Promise<T> {
+// One request to the API: the language and scenario headers, a time limit, and the same errors
+// for every form of answer.
+async function stuur(method: 'GET' | 'POST', pad: string, accept?: string, body?: unknown) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  let response: Response;
   try {
-    response = await fetch(`${API_BASIS}${pad}`, {
+    return await fetch(`${API_BASIS}${pad}`, {
       method,
       headers: {
         'Accept-Language': 'nl',
         'X-LVG-Scenario': gekozenScenario(),
+        ...(accept ? { Accept: accept } : {}),
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -76,17 +73,27 @@ async function verzoek<T>(
   } finally {
     clearTimeout(timer);
   }
+}
 
-  const data = await leesJson(response);
-  if (!response.ok) {
-    const probleem = Probleem.safeParse(data);
-    throw new ApiError(
-      probleem.success
-        ? probleem.data
-        : { status: response.status, title: 'Er ging iets mis', burgerActie: LATER_OPNIEUW }
-    );
-  }
-  const parsed = schema.safeParse(data);
+// A refused request as an ApiError, with the API's own advice when it sent a problem.
+async function fout(response: Response): Promise<ApiError> {
+  const probleem = Probleem.safeParse(await leesJson(response));
+  return new ApiError(
+    probleem.success
+      ? probleem.data
+      : { status: response.status, title: 'Er ging iets mis', burgerActie: LATER_OPNIEUW }
+  );
+}
+
+async function verzoek<T>(
+  method: 'GET' | 'POST',
+  pad: string,
+  schema: z.ZodType<T>,
+  body?: unknown
+): Promise<T> {
+  const response = await stuur(method, pad, undefined, body);
+  if (!response.ok) throw await fout(response);
+  const parsed = schema.safeParse(await leesJson(response));
   if (!parsed.success) {
     throw new ApiError({
       status: response.status,
@@ -95,6 +102,13 @@ async function verzoek<T>(
     });
   }
   return parsed.data;
+}
+
+/** A file the API offers as CSV (the consent overview), as a Blob to save. */
+export async function apiGetCsv(pad: string): Promise<Blob> {
+  const response = await stuur('GET', pad, 'text/csv');
+  if (!response.ok) throw await fout(response);
+  return response.blob();
 }
 
 export const apiGet = <T>(pad: string, schema: z.ZodType<T>): Promise<T> =>

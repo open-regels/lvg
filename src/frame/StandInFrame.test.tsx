@@ -9,7 +9,9 @@ import { expectNoAxeViolations } from '../test/axe';
 import { kaderRoute } from './kaderRoute';
 import { StandInFrame } from './StandInFrame';
 
-const BAND = 'Nagebootst MijnOverheid-kader. Geen onderdeel van de oplevering.';
+// From Part 4 the band also says that consents are not kept (spec, open question 13).
+const BAND =
+  'Nagebootst MijnOverheid-kader. Geen onderdeel van de oplevering. Toestemmingen die u hier geeft of intrekt, worden niet bewaard.';
 
 const opgeslagen = new Map<string, string>();
 const opslag = {

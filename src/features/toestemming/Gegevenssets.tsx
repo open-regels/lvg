@@ -10,6 +10,7 @@
 import { LuxCheckbox } from '@lux-design-system/components-react';
 
 import type { Gegevensset } from '../../api/schemas';
+import { GegevensChips } from '../../components/GegevensChips';
 import styles from './Gegevenssets.module.scss';
 
 type Props = {
@@ -34,7 +35,7 @@ export function Gegevenssets({ sets, gekozen, onKies }: Props) {
               <h3 id={`set-${set.id}`} className={styles.naam}>
                 {set.naam}
               </h3>
-              <span className={styles.bron}>{`· bron: ${set.bron}`}</span>
+              <span className={styles.bron}>{`bron: ${set.bron}`}</span>
               {set.verplicht ? (
                 <>
                   <input type="hidden" name="gegevenssets" value={set.id} />
@@ -60,13 +61,7 @@ export function Gegevenssets({ sets, gekozen, onKies }: Props) {
                 </span>
               )}
             </div>
-            <ul className={styles.elementen}>
-              {set.elementen.map((element) => (
-                <li key={element} className={styles.chip}>
-                  {element}
-                </li>
-              ))}
-            </ul>
+            <GegevensChips items={set.elementen} />
             {!set.verplicht && (
               <p className={styles.optioneel}>Optioneel — u kiest zelf of u dit deelt.</p>
             )}

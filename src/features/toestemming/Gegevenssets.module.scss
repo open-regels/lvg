@@ -41,9 +41,39 @@
   font-weight: var(--lux-font-weight-bold);
 }
 
+// "· bron: …" on the name line on desktop; "Bron: …" on its own line on mobile. One text, so a
+// screen reader hears it once; the dot is decoration.
 .bron {
   color: var(--lux-color-foreground-subdued);
   font-size: var(--lux-font-size-body-small);
+}
+
+@media (min-width: $breekpunt-desktop) {
+  .bron::before {
+    content: '· ';
+  }
+}
+
+// Mobile (spec 8b, Part 4): the source on its own line, the tag or the checkbox on a third
+// line at the start, and less padding so the blocks use the full width.
+@media (max-width: calc(#{$breekpunt-desktop} - 1px)) {
+  .set {
+    padding: var(--lux-space-150);
+  }
+
+  .bron {
+    flex-basis: 100%;
+  }
+
+  .bron::first-letter {
+    text-transform: uppercase;
+  }
+
+  // Two classes: this must win over the desktop rule that pushes them to the end.
+  .kopregel .vast,
+  .kopregel .delen {
+    margin-inline-start: 0;
+  }
 }
 
 // The tag or the checkbox sits at the end of the name line.
@@ -65,23 +95,6 @@
   gap: var(--lux-space-100);
   align-items: center;
   font-weight: var(--lux-font-weight-bold);
-}
-
-.elementen {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--lux-space-100);
-  margin: var(--lux-space-100) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chip {
-  padding: var(--lux-space-25) var(--lux-space-100);
-  font-size: var(--lux-font-size-body-small);
-  background-color: var(--lux-color-background-default);
-  border: var(--lux-border-width-default, 1px) solid var(--lux-color-grijs-300);
-  border-radius: var(--lux-border-radius-default);
 }
 
 .optioneel {

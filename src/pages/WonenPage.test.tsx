@@ -46,6 +46,7 @@ describe('WonenPage', () => {
       'Berichten over uw Buurt',
       'Ik ben woningeigenaar',
       'Ik ben huurder',
+      'Uw toestemmingen',
     ]);
     expect(within(kaarten[0]!).getByText('Bron: Officiële Bekendmakingen')).toBeInTheDocument();
     expect(

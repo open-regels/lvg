@@ -5,6 +5,8 @@ import { z } from 'zod';
 
 const datum = z.iso.date();
 const geheel = z.number().int();
+// A date and time with its offset, as the API sends it (2026-11-17T09:12:00+01:00).
+const moment = z.iso.datetime({ offset: true });
 
 export const Probleem = z.object({
   type: z.string(),
@@ -105,6 +107,8 @@ export type WoningenOverzicht = z.infer<typeof WoningenOverzicht>;
 // GET /woningen/{id}: every section carries its own status.
 export const Woning = z.object({
   woning: WoningVerwijzing,
+  // From API 1.6.0: actions for the whole property, such as beheer-gegevens.
+  acties: z.array(Actie),
   bag: z.object({
     status: SectieStatus,
     adres: z.string().optional(),
@@ -285,6 +289,23 @@ export type ToestemmingAanvraag = {
   termijnDagen: number;
 };
 
+// Beheer gegevens (API 1.6.0). The API decides the status; the page never derives it.
+export const ToestemmingStatus = z.enum(['actief', 'opgehaald', 'verlopen', 'ingetrokken']);
+export type ToestemmingStatus = z.infer<typeof ToestemmingStatus>;
+
+export const ToestemmingDatum = z.object({ label: z.string(), waarde: datum });
+export type ToestemmingDatum = z.infer<typeof ToestemmingDatum>;
+
+export const Logregel = z.object({ moment, tekst: z.string() });
+export type Logregel = z.infer<typeof Logregel>;
+
+export const OpgehaaldeGegevens = z.object({
+  opgehaaldOp: moment,
+  uitleg: z.string(),
+  contact: z.object({ naam: z.string(), email: z.email() }),
+});
+export type OpgehaaldeGegevens = z.infer<typeof OpgehaaldeGegevens>;
+
 export const Toestemming = z.object({
   kenmerk: z.string(),
   woning: WoningVerwijzing,
@@ -293,6 +314,31 @@ export const Toestemming = z.object({
   gegevenssets: z.array(z.string()),
   geldigTot: datum,
   termijnDagen: geheel,
+  status: ToestemmingStatus,
+  statusTekst: z.string(),
+  datum: ToestemmingDatum,
+  gegevenOp: moment,
+  ingetrokkenOp: moment.optional(),
+  logboek: z.array(Logregel),
+  opgehaaldeGegevens: OpgehaaldeGegevens.optional(),
   acties: z.array(Actie),
 });
+
+export const ToestemmingInLijst = z.object({
+  kenmerk: z.string(),
+  woning: WoningVerwijzing,
+  gedeeldMet: z.string(),
+  doel: z.string(),
+  aantalGegevenssets: geheel,
+  status: ToestemmingStatus,
+  statusTekst: z.string(),
+  datum: ToestemmingDatum,
+});
+export type ToestemmingInLijst = z.infer<typeof ToestemmingInLijst>;
+
+export const ToestemmingenOverzicht = z.object({
+  toestemmingen: z.array(ToestemmingInLijst),
+  acties: z.array(Actie),
+});
+export type ToestemmingenOverzicht = z.infer<typeof ToestemmingenOverzicht>;
 export type Toestemming = z.infer<typeof Toestemming>;

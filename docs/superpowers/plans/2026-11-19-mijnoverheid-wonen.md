@@ -4,13 +4,13 @@
 
 **Goal:** Build the MijnOverheid Wonen content pages on LUX, the NL Design System implementation MijnOverheid uses, in strict TypeScript, backed by a thin LVG API, with roof insulation advice from Operaton and a mocked consent step working from start to finish.
 
-**Architecture:** Part 1 adds the LVG API in `api/`: OpenAPI contract first, plain core handlers, mock sources, the Operaton call moved from the browser, Azure Functions adapters, a Vite plugin for local development, and CI. Part 1b (iteration 2) adds what Logius's conditions of 11 November 2026 ask of the contract and fixes the review findings in #35. Part 2 replaces the single page with a React Router app in TypeScript on LUX: a validated API client, layered pages, the stand-in frame, a strict CSP, Playwright walkthroughs, and the six designed pages. Part 3 adds Dakisolatie and the consent steps and removes the old code. The port to the MijnOverheid codebase is issue #37, not this plan.
+**Architecture:** Part 1 adds the LVG API in `api/`: OpenAPI contract first, plain core handlers, mock sources, the Operaton call moved from the browser, Azure Functions adapters, a Vite plugin for local development, and CI. Part 1b (iteration 2) adds what Logius's conditions of 11 November 2026 ask of the contract and fixes the review findings in #35. Part 2 replaces the single page with a React Router app in TypeScript on LUX: a validated API client, layered pages, the stand-in frame, a strict CSP, Playwright walkthroughs, and the six designed pages. Part 3 adds Dakisolatie and the consent steps and removes the old code. Part 4 adds Beheer gegevens (the consent overview, its log, withdrawal and a CSV export) and fixes the design of the Part 3 pages. The port to the MijnOverheid codebase is issue #37, not this plan.
 
 **Tech Stack:** React 18, TypeScript (strict), React Router 7, LUX components, tokens and font, SCSS modules, zod, Vite 8, Vitest 5 (Node for the API, jsdom for pages), Testing Library, axe, Playwright with `@axe-core/playwright`, Azure Functions v4 on Node 22 as SWA managed functions, Spectral with the ADR ruleset, GitHub Actions.
 
 **Spec:** `docs/superpowers/specs/2026-11-19-mijnoverheid-wonen-ux-design.md`
 
-**Runbook:** `docs/runbook.md` describes the iteration loop. Parts 0 and 1 are iteration 1 and are done; Part 1b, 2 and 3 are iteration 2. Their history is kept as written.
+**Runbook:** `docs/runbook.md` describes the iteration loop. Parts 0 and 1 are iteration 1 and are done; Parts 1b to 4 are iteration 2. Their history is kept as written.
 
 ## Global Constraints
 
@@ -19,7 +19,7 @@
 - **Attribution:** no Claude attribution anywhere: not in commits, pull requests, issues, comments or files. The owner opens pull requests and issues.
 - **Gates:** never `--no-verify`, `HUSKY=0` or `SKIP=`. A failing hook is reported, not bypassed.
 - **Dev server and installs:** never start or stop the dev server, and never run `npm ci`. The owner stops the server before dependency changes and runs `npm ci` (root and `api/`) when asked. New dependencies are added with `npm install`, which respects the 14-day cooldown in `.npmrc`; a version npm refuses under the cooldown is not forced.
-- **Browser checks:** no browser automation. The owner checks the UI and runs `npm run test:e2e` locally; CI runs it on every pull request. The builder writes the Playwright tests but does not run them.
+- **Browser checks:** browser automation is allowed in this repository (owner, 20 November 2026). The builder runs `npm run test:e2e` (its own preview server on port 4173, never the owner's dev server) before asking to commit a UI change, and may check pages in a browser. The owner still does the visual design check; CI runs the walkthroughs on every pull request.
 - **Branches:** each part branches from an up-to-date `acc`, in the main checkout, with no worktree.
 - **Naming:** `main` is the "stable release", never "production".
 - **Language:** code, comments and docs in English. Interface copy in Dutch, exactly as in the spec.
@@ -532,7 +532,8 @@ An addition by the owner on 20 November 2026, between Part 2 and Part 3 (Part 2b
 - [x] **Step 5a:** At the owner's request, the browser tab title in `index.html` (and the favicon's label) becomes `Mijn woning – Wonen in MijnOverheid (prototype)`, the same as the link preview; a test keeps the two equal.
 - [x] **Step 5b:** Found by the owner: each page's title (`[Paginatitel] - MijnOverheid`, spec and WCAG 2.4.2) replaced the tab title and dropped the environment marker, so acceptance and local tabs looked like the stable release once a page had loaded. `PageTitle` now uses `getDocumentTitle` in `src/lib/siteInfo.ts`, which adds the same marker (`ACC · Wonen - MijnOverheid`).
 - [x] **Step 6:** Run every check, the walkthroughs included, and check `dist/index.html` of a local build. Expected: all pass; every tag, the prod card and the `LOCAL · ` title.
-- [ ] **Step 7:** After the merge to `acc`, the owner checks `https://acc.lvg.open-regels.nl/` in the LinkedIn Post Inspector (`og-image-acc.png`); after the promotion to `main`, `https://lvg.open-regels.nl/` (`og-image-prod.png`).
+- [x] **Step 7:** After the merge to `acc`, the owner checks `https://acc.lvg.open-regels.nl/` in the LinkedIn Post Inspector (`og-image-acc.png`); after the promotion to `main`, `https://lvg.open-regels.nl/` (`og-image-prod.png`).
+      Done: the owner checked both link previews; both are correct (reported 1 December 2026).
 
 ---
 
@@ -851,20 +852,293 @@ gedeeld.` above card 1.
       `operaton.open-regels.nl` and confirms with `GET /engine-rest/decision-definition/key/bereken_isolatie_opties`
       that version 23 is the latest. Until then the deployed sites would show version 22's
       numbers next to version 23's assumptions; so this comes before the pull request.
-      Done on 1 December 2026: the owner deployed version 23, and
-      `GET /engine-rest/decision-definition/key/bereken_isolatie_opties` answers version 23
-      (`bereken_isolatie_opties:23:5fe4974c-ed7c-11f1-938d-9ede454954c0`).
 - [x] **Step 2:** Push and open a pull request into `acc`. CI runs every check and the
       walkthroughs. On the preview, the owner completes Woning → Energielabel → Dakisolatie →
       aannemer → toestemming → gegeven on desktop and at 375 px, once by keyboard only and once
       with a screen reader on 8b, checks the console for CSP errors, and checks that the numbers
       match the spec's table.
-      Done on 1 December 2026: #53 opened, CI green (38 walkthroughs against version 23), merged
-      by the owner the same day. No walkthrough findings were reported.
 - [x] **Step 3:** Record the iteration in `docs/runbook.md` (what Part 3 built, what differs from
       the design, the open questions answered), and update #37 with what iteration 2 aligned.
       After the merge, promote `acc` to `main` when the owner says so; then the owner does
       Task 23a's Step 7 (link previews) if it is still open.
-      Done on 1 December 2026: the iteration is recorded in the runbook, and #37 has a comment
-      with what iteration 2 aligned and what the port still needs. The release (2026.12.0) and the
-      promotion wait for a pass on the Beheer gegevens page, from a handoff the owner delivers next.
+      Done on 1 December 2026: version 23 is on `operaton.open-regels.nl` (Task 24's note), and
+      #53 is merged into `acc`. The runbook records Part 3 in the design commit of Part 4; the
+      update of #37 and the promotion to `main` move to Task 31, so iteration 2 ships to the
+      stable release once, with Part 4.
+
+## Part 4: Beheer gegevens and design fixes
+
+Designed with the owner on 1 December 2026 (spec, "Part 4, 1 December 2026", sections 7, 8,
+"Design fixes" and 10; reference designs in `docs/designs/part-4/`). Order: first the fixes to
+the Part 3 pages (they touch 8c, which the new pages link from), then the contract and API, then
+the pages.
+
+Branch: `feat/beheer-gegevens` from an up-to-date `acc`, holding the design commit. One pull
+request for the whole part.
+
+No new dependencies are expected. If one turns out to be needed, stop and ask: it needs an entry
+in `dependency-register.json`.
+
+The reference designs show the content column only, in approximated LUX styling. Where a
+reference design and the spec's text differ, the text is leading; where the text leaves a visual
+detail open, follow the reference design and the existing components (tokens, spacing, the
+card and list patterns already built).
+
+### Task 28: Design fixes to the Part 3 pages
+
+**Files:**
+
+- Modify: `src/features/dakisolatie/HuidigDak.tsx` (with `.module.scss`),
+  `src/features/dakisolatie/Advies.tsx` and `Advies.module.scss`,
+  `src/features/dakisolatie/OptieVergelijking.tsx` and `.module.scss`, `src/components/Tabel.tsx`
+  (an optional visually hidden caption), `src/components/DataList.tsx` (a `compact` variant, if
+  the tests show the list needs it), `src/pages/ToestemmingPage.tsx` and `.module.scss`,
+  `src/features/toestemming/Gegevenssets.module.scss`, `src/features/toestemming/Termijnen.tsx`,
+  `src/pages/ToestemmingGegevenPage.tsx` and `.module.scss`, the matching tests,
+  `e2e/dakisolatie.spec.ts`, `e2e/toestemming.spec.ts`
+- Create: `src/features/toestemming/TermijnKeuze.tsx` (with `.module.scss`), if `Termijnen`
+  does not take the disclosure cleanly
+
+**Interfaces:**
+
+- Produces: `Tabel` with `verborgenBijschrift`; `TermijnKeuze` (the default line, `Aanpassen`,
+  the radio group labelled by the step heading); no API change.
+
+- [x] **Step 1: Write failing tests:**
+  - Dakisolatie: the R-waarde info button is in the value cell (`dd`), after the text; the
+    table's caption exists and is visually hidden (the class), `Alle mogelijkheden` is visible;
+    the amount cells carry the no-wrap class; the mobile list's recommended option has the tag
+    `Aanbevolen` and the heading `R 8,0` with a visually hidden `(aanbevolen)`.
+  - 8b: step 2 shows `14 dagen (standaard) · verloopt op 15 december 2026` (contract example
+    dates) and a button `Aanpassen` with `aria-expanded="false"`; the radio group is in the DOM,
+    `hidden`, and still submits `termijnDagen`; `Aanpassen` opens it; choosing 30 days changes
+    the line to `30 dagen · verloopt op …` without `(standaard)`; after a 400 the group is open
+    with the chosen value; no visible text `Termijn`; the group's accessible name is the step
+    heading.
+  - 8c: the lead sentence, the summary data list in the shaded box, `Terug naar uw woning` as a
+    link with LUX's primary button classes, the line `U kunt deze toestemming altijd intrekken
+via Beheer gegevens.`; no `Melding`; one H1, no second heading with the same text.
+  - Each page: no axe violations, no `<style>`.
+- [x] **Step 2:** Run `npm test`. Expected: FAIL.
+- [x] **Step 3:** Implement as the spec describes, with the layout of the reference designs
+      (`dakisolatie-*.png`, `toestemming-*.png`, `gegeven-desktop.png`). Mobile rules apply below
+      768 px (`_mixins.scss`). The disclosure state is local component state; the page computes
+      no date (the lines use the API's `verlooptOp`).
+- [x] **Step 4:** Update the walkthroughs: 8b by keyboard opens `Aanpassen`, picks 30 days and
+      sees the line change; the mobile project checks the full-width buttons and that the hint
+      follows the checkbox in the DOM.
+- [x] **Step 5:** Run `npm test`, `npm run typecheck`, `npm run lint`, `npm run check-format`,
+      `npm run build`, `npm run check-bundle`, `npm run test:e2e`. Expected: PASS. Open the three
+      pages in the browser at 1280 px and 375 px and compare with the reference designs; report
+      any difference you kept, with its reason, under this task.
+      Done on 1 December 2026: 214 front-end tests; 39 walkthroughs (two full parallel runs),
+      compared in the browser at 1280 and 375 px with the reference designs. Decided and found:
+      the contract examples are dated with the clock at 19 November 2026, so the tests read
+      `14 dagen (standaard) · verloopt op 3 december 2026` and `19 december` for 30 days, not
+      `15 december` (the reference designs use 1 December). `--lux-space-md` and `--lux-space-sm`
+      do not exist in this LUX version; the card on mobile uses `--lux-space-200` and the set
+      blocks `--lux-space-150`. `LuxFormFieldRadioGroup` always names its group by its own
+      legend, so `TermijnKeuze` (which replaces `Termijnen`) uses `LuxFormFieldRadioOption` in
+      LUX's radio-group markup, named by the step heading; LUX leaves each option's description
+      unlinked to its radio. The page is a script application, so the spec's "without script
+      the choices are open" does not apply; after a 400 they open with the choice kept. New
+      props: `DataList` `infoNaWaarde` and `compact`, `Tabel` `verborgenBijschrift` and
+      `getallen`, `ContentCard` `className` (8b's mobile padding). The comparison table has a
+      fixed layout with a 46 rem minimum (it scrolls sideways in a narrower card), a 10 rem first
+      column, narrower cell padding and hyphenation only in the last header, so at 1280 px in
+      the frame the headers match the reference (`Kosten na / subsidie`, `Terugver-dientijd`).
+      LUX's button keeps `max-inline-size: fit-content`; 8b's mobile buttons and 8c's button
+      lift it. 8c's button is full width at every width: the text sets it for mobile and the
+      reference shows it on desktop too. The source in a set block is one text (`bron: …`), with
+      a decorative `· ` on desktop and a capital on mobile, so a screen reader hears it once.
+      The walkthroughs wait up to 15 s for Dakisolatie (`ADVIES_BEREKEND` in `e2e/support.ts`):
+      in a full run six workers call Operaton at once and the default 5 s was too short;
+      serially the pages load well within it. Differences kept: none beyond these.
+- [x] **Step 6:** After owner go-ahead, commit `fix: align Dakisolatie and the consent steps with the design`.
+
+### Task 29: Contract and API 1.6.0
+
+**Files:**
+
+- Modify: `api/openapi.yaml`, `api/CHANGELOG.md`, `api/package.json` and `api/package-lock.json`
+  (version 1.6.0, as before), `api/src/resources/toestemmingen.js` and its test,
+  `api/src/resources/wonen.js` and its test, `api/src/resources/woningen.js` (the `acties` of
+  `getWoning`) and its test, `api/src/mock/teksten.js` (log texts, AVG text, privacy contacts),
+  `api/src/core/router.js` (the two new routes; `Accept` negotiation for the overview, beside
+  the existing language negotiation), `api/src/core/http.js` (a CSV response) and their tests,
+  `api/src/functions/lvg.test.js` (a withdrawal through the adapter), `api/test/inhoud.test.js`, `api/test/examples.test.js`, `src/api/schemas.ts`,
+  `src/api/schemas.test.ts`
+- Create: `api/src/mock/toestemmingen.js` (the history), `api/src/mock/toestemmingen.test.js`
+
+**Interfaces:**
+
+- Produces: `GET /toestemmingen` (JSON and CSV), `POST /toestemmingen/{kenmerk}/intrekking`,
+  the extended `Toestemming`, `ToestemmingInLijst`, `ToestemmingenOverzicht`, the response
+  `Conflict` (409), the Wonen card `toestemmingen`, `Woning.acties`, `info.version: 1.6.0`.
+
+- [x] **Step 1: Contract first.** Add the paths, schemas and the `Conflict` response as the
+      spec's "Contract additions for Part 4" lists, with Dutch descriptions like the rest, and an
+      example for every response (the CSV example as a `text/csv` string of the header and two
+      rows). `Toestemming`'s new fields are required except `ingetrokkenOp` and
+      `opgehaaldeGegevens`. Run `npm run lint:contract`. Expected: no errors. If the ADR ruleset
+      objects to `intrekking` as a sub-resource or to the CSV representation, stop and ask.
+- [x] **Step 2: Write failing tests:**
+  - `toestemmingen.test.js` (mock): with the clock at 1 December 2026, `een-woning` gives the
+    four history consents with the kenmerken `TS-2026-1129-9004`, `TS-2026-1126-9003`,
+    `TS-2026-1022-9002`, `TS-2026-1106-9001`, the statuses `actief`, `opgehaald`, `verlopen`,
+    `ingetrokken`, and the dates of the spec's table; `drie-woningen` puts WarmteWerken on
+    `w-2c91` and DakTotaal on `w-b04e`; `geen-woning` none. With the clock at 19 November 2026
+    (the examples' clock) the statuses are the same.
+  - Overview: newest first; a consent given in this instance (POST) appears first, `actief`;
+    another scenario's consents never appear; `download-overzicht` only when not empty.
+  - CSV: `Accept: text/csv` gives `text/csv; charset=utf-8`, the BOM, the header row, one row per
+    consent in the same order, `;` separator, quotes around fields that hold `;` or `"`, and the
+    `Content-Disposition`; `Accept: application/xml` gives 406.
+  - Detail: `logboek` newest first, `datum` per status, `opgehaaldeGegevens` only for consents
+    with a fetch, `trek-in` only for `actief` and `opgehaald`, `beheer-gegevens` with `href:
+/api/v1/toestemmingen`.
+  - Withdrawal: 201 for `TS-…-9003` with `status: ingetrokken`, `ingetrokkenOp`, a new first log
+    line `Toestemming ingetrokken`, no `trek-in`; a second withdrawal 409 with the spec's
+    `burgerActie`; `TS-…-9002` (expired) 409; unknown 404; another scenario 404. The withdrawal
+    of a history consent holds for later requests in the same instance and scenario.
+  - Wonen: four cards, the last `toestemmingen` with the action `beheer-gegevens`. Woning:
+    `acties` with `beheer-gegevens`.
+  - `inhoud.test.js` finds no `{…}`; `examples.test.js` validates every new example.
+  - `schemas.test.ts`: the new examples parse; a `ToestemmingInLijst` with an unknown `status`
+    fails.
+- [x] **Step 3:** Run `npm run test:api` and `npm test`. Expected: FAIL.
+- [x] **Step 4:** Implement. The status follows the spec's order and is computed only in the API;
+      the mock history is built from `vandaag()` on each request (so it stays consistent across
+      midnight) and withdrawals are kept in a per-scenario map in the same capped memory as new
+      consents. Mock privacy addresses use the `.example` domain.
+- [x] **Step 5:** Run `npm run test:api`, `npm test`, `npm run lint:contract`,
+      `npm run typecheck`. Expected: PASS.
+- [x] **Step 6:** `api/CHANGELOG.md`, 1.6.0: the overview and its CSV, the withdrawal, the new
+      consent fields, the Wonen card and `Woning.acties`.
+      Done on 1 December 2026: 311 API tests, 220 front-end tests, 39 walkthroughs; the ADR
+      linter accepts the `intrekking` sub-resource and the CSV representation. Decided and
+      found: the history reaches the resource through the source layer
+      (`registers.getToestemmingHistorie`, `registers.getAannemer`); the date and time helpers
+      moved to `api/src/core/tijd.js` (re-exported by `shared.js`) to avoid an import cycle;
+      times carry the Amsterdam offset of their own date, so a history date in October gets
+      `+02:00`. An expiry is logged at 23:59 of the last valid day, and `Verlopen op` is that
+      day; WarmteWerken's fetch is at 09:30 on D−39 (the spec gives no time). The mock privacy
+      address is the name made into a slug (`privacy@daktotaal-b-v.example`). A refused
+      representation answers 406 with `Vorm niet beschikbaar`. Both hosts
+      (`api/src/functions/lvg.js` and `vite/lvgApiPlugin.js`, not in the file list) send a text
+      body unchanged instead of as a JSON string. `api/test/contract.js` picks the declared
+      media type that matches the response, and skips a header marked `required: false` (the
+      CSV's `Content-Disposition`). Tests that name a history kenmerk fix the clock. The
+      examples are generated from the handlers (clock at 19 November 2026, `drie-woningen`):
+      `getToestemming` shows the fetched history consent, with its log and the AVG box; the CSV
+      example is a JSON-escaped string, so its CR LF and byte order mark survive. Brought
+      forward from Task 30: `src/api/acties.ts` routes `beheer-gegevens` to
+      `/nl/wonen/beheer-gegevens`, so 8c keeps its link now that the API's href changed (the
+      page follows in Task 30); the 8c test reads the `createToestemming` example, the consent
+      just given.
+- [x] **Step 7:** After owner go-ahead, commit `feat(api): consent overview, log, withdrawal and CSV export`.
+
+### Task 30: Beheer gegevens pages
+
+**Files:**
+
+- Create: `src/pages/BeheerGegevensPage.tsx`, `src/pages/ToestemmingDetailPage.tsx`,
+  `src/pages/ToestemmingIntrekkenPage.tsx`, `src/pages/ToestemmingIngetrokkenPage.tsx`, each
+  with a `.test.tsx` (and `.module.scss` where needed); `src/features/beheer/ToestemmingenLijst.tsx`,
+  `src/features/beheer/Logboek.tsx`, `src/features/beheer/DownloadKnop.tsx`,
+  `src/features/beheer/AvgKader.tsx` (with `.module.scss`); `src/components/StatusLabel.tsx`,
+  `src/components/GegevensChips.tsx` (with `.module.scss`); `e2e/beheer-gegevens.spec.ts`
+- Modify: `src/routes.tsx` (four routes under `/nl/wonen/beheer-gegevens`, the action of 10c),
+  `src/api/wonen.ts` (`haalToestemmingen`, `haalToestemmingenCsv`, `trekToestemmingIn`),
+  `src/api/client.ts` (a CSV request: `Accept: text/csv`, the scenario header, a `Blob`, the same
+  errors), `src/api/acties.ts` (`beheer-gegevens` → `/nl/wonen/beheer-gegevens`; `trek-in` →
+  `…/[kenmerk]/intrekken`, with `kenmerk` in `ActieContext`), `src/pages/paginaKader.ts`
+  (`BEHEER_PAD`, `kruimelsBeheer`), `src/pages/NietGevondenPage.tsx` and `RouteFout.tsx` (the
+  `toestemming` variant links per route), `src/pages/WoningPage.tsx` (the `beheer-gegevens`
+  link), `src/features/toestemming/Gegevenssets.tsx` (use `GegevensChips`),
+  `src/frame/StandInFrame.tsx` and its test (the band's sentence; hidden in print),
+  `src/lib/format.ts` (`formatDatumTijd`, `Intl` only) and its test
+
+**Interfaces:**
+
+- Consumes: Task 29's contract.
+- Produces: the routes of the spec's information architecture; `StatusLabel` (`status`, `tekst`;
+  the colour per status is presentation, the text is the API's).
+
+- [x] **Step 1: Write failing tests**, from the contract's examples:
+  - 10a: the title, breadcrumb and back link; the card title and text; one link per consent in
+    the API's order, its name containing the company, line 2, the tag text and the date line;
+    `1 gegevensset` and `3 gegevenssets`; the download button only with `download-overzicht`;
+    an empty list shows the empty text and no button; a failed download shows the
+    `burgerActie` in an error `Melding` that takes focus (stub `haalToestemmingenCsv`).
+  - 10b: the tag beside the card title; the data list with `Gegeven op` as date and time; the
+    chips; the log in the API's order; card 2 only with `trek-in`, its link to `…/intrekken`;
+    a withdrawn consent with `opgehaaldeGegevens` shows the AVG box instead; a 404 gives
+    `Deze toestemming is niet gevonden` with `Naar Beheer gegevens ›`.
+  - 10c: the loader redirects to 10b without `trek-in`; the question, the data list and the
+    three consequences; the action posts to `trekToestemmingIn` and redirects to `…/ingetrokken`
+    on 201; a 409 shows the `burgerActie`, takes focus, hides the submit button and shows
+    `Terug`.
+  - 10d: the loader redirects to 10b unless `status` is `ingetrokken`; the `ok` message, the
+    data list, the AVG box with the `mailto:` link only with `opgehaaldeGegevens`.
+  - Wonen: four cards. Woning: `Beheer gegevens ›` to the overview. 8c: `Beheer gegevens` now
+    leads to `/nl/wonen/beheer-gegevens`.
+  - The frame band has the new sentence.
+  - Each page: one H1 with focus after navigation, no axe violations, no `<style>`.
+- [x] **Step 2:** Run `npm test`. Expected: FAIL.
+- [x] **Step 3:** Implement with the copy of spec section 10 and the layout of the reference
+      designs (`beheer-*.png`, `wonen-desktop.png`). `DownloadKnop` creates a `blob:` URL, clicks
+      a temporary `a` with `download="toestemmingen.csv"`, and revokes the URL at once; nothing
+      is kept. Check that the CSP allows the download in the walkthrough before relying on it; if
+      it does not, stop and ask (the policy is not changed). Print styles hide the frame and the
+      button.
+- [x] **Step 4:** `e2e/beheer-gegevens.spec.ts`, on both viewports, axe on every page, CSP
+      violations fail the test:
+  - From Wonen to the overview: five rows after giving consent on 8c in the same test (the new
+    one first), four without.
+  - By keyboard only: open `TS-…-9003`, `Trek toestemming in`, confirm, land on `Toestemming
+ingetrokken` with the AVG box; back to the overview, the row now says `Ingetrokken`.
+  - The CSV download (`page.waitForEvent('download')`): file name, header row, five lines.
+  - `geen-woning`: the empty text and no button.
+- [x] **Step 5:** Run all checks: `npm run lint`, `npm run typecheck`, `npm test`,
+      `npm run test:api`, `npm run lint:contract`, `npm run check-format`, `npm run build`,
+      `npm run check-bundle`, `npm run test:e2e`. Expected: all pass. Open the pages in the
+      browser at 1280 px and 375 px and compare with the reference designs.
+- [x] **Step 6:** Update `README.md` (the pages list) and the repository map of `CLAUDE.md` if
+      a path changed.
+      Done on 1 December 2026: 256 front-end tests, 311 API tests, 47 walkthroughs (one
+      mobile-only walkthrough skipped on desktop). Agreed deviation (owner, 1 December 2026):
+      the API keeps given and withdrawn consents in memory per scenario, shared by every
+      walkthrough on the preview server (both viewports in parallel, `toestemming.spec.ts`, and
+      later local runs on a reused server), so withdrawing `TS-…-9003` and counting five rows
+      cannot pass reliably. Each walkthrough therefore gives its own consent through 8b and
+      works only on that one: the overview lists it above the four history consents, it is
+      withdrawn by keyboard, and the CSV has its reference and the four history references,
+      without exact totals. A consent given just now has no fetched data, so the AVG box after a
+      withdrawal is covered by the unit tests of 10b and 10d (the `createIntrekking` example)
+      and not in the browser. Decided and found: `formatDatumTijd` formats a moment in
+      Europe/Amsterdam; the not-found page for a consent leads to Beheer gegevens when the route
+      has no property; `ContentCard` takes `bijTitel` for the status tag; `Koppeling` takes
+      `opAchtergrond` for a link on the grey page background, in LUX's dark blue (#01689b), as
+      the brand blue reaches only 4.35:1 on #fbfbfb (axe found it on the Woning page and 10b);
+      the download button uses LUX's `icon`, and at 375 px its 18 px label wraps to two lines
+      with the icon on the first (the reference design's narrower font fits one line); the
+      overview card has 8b's smaller mobile padding; the desktop rows use fixed column
+      proportions so tags and dates line up, as in the reference design. The AVG box heading
+      stays in the text colour: LUX has no dark yellow with 4.5:1 on its background. The page
+      tests wait for the H1 to take focus, which `PageTitle` does in an effect. `ToestemmingPage.test.tsx` (keeps the choices open after a refused request) failed in 3 of 6 full runs and passed in isolation (15/15): the page opens the choices in an effect after the alert renders, and the test now waits for the group (256/256 in 3 full runs after).
+- [ ] **Step 7:** After owner go-ahead, commit `feat: add Beheer gegevens: consent overview, detail and withdrawal`.
+
+### Task 31: Ship Part 4
+
+- [ ] **Step 1:** Push and open a pull request into `acc`. CI runs every check and the
+      walkthroughs. On the preview, the owner walks Wonen → Beheer gegevens → a consent →
+      intrekken → ingetrokken, and Dakisolatie → aannemer → toestemming → gegeven → Beheer
+      gegevens, on desktop and at 375 px, once by keyboard only and once with a screen reader on
+      10a and 10c; downloads the CSV and opens it in a spreadsheet; checks the console for CSP
+      errors; and compares the fixed pages with the reference designs.
+- [ ] **Step 2:** Record the part in `docs/runbook.md`, and update #37 with what iterations 2
+      aligned (this was Task 27's last step). The persistent consent store is issue #56
+      (filed on 1 December 2026).
+- [ ] **Step 3:** After the merge, promote `acc` to `main` when the owner says so, with a release
+      number and SBOM as the release section of the runbook describes (API 1.6.0).

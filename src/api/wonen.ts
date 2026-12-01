@@ -1,6 +1,6 @@
 // One function per API operation, each returning validated data. Loaders and actions call
 // these; nothing else in the front-end knows API paths.
-import { apiGet, apiPost } from './client';
+import { apiGet, apiGetCsv, apiPost } from './client';
 import {
   AannemersOverzicht,
   Dakisolatie,
@@ -8,6 +8,7 @@ import {
   Kadaster,
   Toestemming,
   type ToestemmingAanvraag,
+  ToestemmingenOverzicht,
   Woning,
   WoningenOverzicht,
   Wonen,
@@ -40,3 +41,10 @@ export const geefToestemming = (woningId: string, aanvraag: ToestemmingAanvraag)
 
 export const haalToestemming = (kenmerk: string) =>
   apiGet(`/toestemmingen/${encodeURIComponent(kenmerk)}`, Toestemming);
+
+export const haalToestemmingen = () => apiGet('/toestemmingen', ToestemmingenOverzicht);
+
+export const haalToestemmingenCsv = () => apiGetCsv('/toestemmingen');
+
+export const trekToestemmingIn = (kenmerk: string) =>
+  apiPost(`/toestemmingen/${encodeURIComponent(kenmerk)}/intrekking`, undefined, Toestemming);

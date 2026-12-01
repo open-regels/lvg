@@ -1,0 +1,9 @@
+// Below the main card: the way to Beheer gegevens, with a line of explanation.
+.beheer {
+  display: grid;
+  gap: var(--lux-space-50);
+
+  p {
+    margin: 0;
+  }
+}

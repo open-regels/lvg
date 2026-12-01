@@ -47,13 +47,20 @@ export function expectValidResponse(operationId, response) {
   const declared = resolveRef(operation.responses[String(response.status)]);
   expect(declared, `${operationId} does not declare status ${response.status}`).toBeDefined();
 
-  for (const name of Object.keys(declared.headers ?? {})) {
+  // A header the contract marks `required: false` (such as the CSV's Content-Disposition) may
+  // be absent; every other declared header must be there.
+  for (const [name, header] of Object.entries(declared.headers ?? {})) {
+    if (resolveRef(header).required === false) continue;
     expect(headerValue(response.headers, name), `missing header ${name}`).toBeDefined();
   }
 
-  const [contentType, media] = Object.entries(declared.content ?? {})[0] ?? [];
-  if (!contentType) return;
-  expect(headerValue(response.headers, 'Content-Type')).toContain(contentType);
+  // The media type the response actually has, among those declared (JSON or CSV).
+  const gekregen = headerValue(response.headers, 'Content-Type') ?? '';
+  const declaredContent = Object.entries(declared.content ?? {});
+  if (declaredContent.length === 0) return;
+  const [contentType, media] =
+    declaredContent.find(([type]) => gekregen.startsWith(type)) ?? declaredContent[0];
+  expect(gekregen).toContain(contentType);
 
   const validate = compileSchema(media.schema);
   const valid = validate(response.body);

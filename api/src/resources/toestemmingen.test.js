@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectValidResponse } from '../../test/contract.js';
 import { handle } from '../core/router.js';
-import { resetToestemmingenForTests } from './toestemmingen.js';
+import { csvVeld, resetToestemmingenForTests } from './toestemmingen.js';
 
 const VERPLICHT = ['woning-en-dak', 'huidige-isolatie'];
 
@@ -63,10 +63,13 @@ describe('POST /woningen/{id}/toestemmingen', () => {
       termijnDagen: 14,
       woning: { id: 'w-7f3a', adresKort: 'Voorbeeldlaan 73 B' },
     });
+    // From 1.6.0 an active consent can be withdrawn.
     expect(response.body.acties.map((a) => a.type)).toEqual([
       'terug-naar-woning',
       'beheer-gegevens',
+      'trek-in',
     ]);
+    expect(response.body.status).toBe('actief');
   });
 
   it('numbers consents per day', async () => {
@@ -159,5 +162,248 @@ describe('GET /toestemmingen/{kenmerk}', () => {
     const response = await bekijk(body.kenmerk, { 'X-LVG-Scenario': 'geen-woning' });
 
     expect(response.status).toBe(404);
+  });
+});
+
+describe('Part 4: the overview, the detail and withdrawing (API 1.6.0)', () => {
+  const met = (scenario) => ({ 'X-LVG-Scenario': scenario });
+  const lijst = (headers = {}) =>
+    handle({
+      method: 'GET',
+      path: '/api/v1/toestemmingen',
+      headers: { ...met('een-woning'), ...headers },
+    });
+  const trekIn = (kenmerk, scenario = 'een-woning') =>
+    handle({
+      method: 'POST',
+      path: `/api/v1/toestemmingen/${kenmerk}/intrekking`,
+      headers: met(scenario),
+    });
+
+  beforeEach(() => {
+    vi.stubEnv('LVG_SCENARIOS', 'on');
+    vi.setSystemTime(new Date('2026-12-01T12:00:00Z'));
+  });
+
+  describe('GET /toestemmingen', () => {
+    it('lists the consents newest first, with a download action', async () => {
+      const response = await lijst();
+
+      expect(response.status).toBe(200);
+      expectValidResponse('listToestemmingen', response);
+      const [eerste] = response.body.toestemmingen;
+      expect(eerste).toEqual({
+        kenmerk: 'TS-2026-1129-9004',
+        woning: expect.objectContaining({ id: 'w-7f3a', adresKort: 'Voorbeeldlaan 73 B' }),
+        gedeeldMet: 'EcoTherm Isolatie',
+        doel: 'Offerte voor dakisolatie maken',
+        aantalGegevenssets: 2,
+        status: 'actief',
+        statusTekst: 'Actief · nog niet opgehaald',
+        datum: { label: 'Geldig tot', waarde: '2026-12-13' },
+      });
+      expect(response.body.toestemmingen.map((t) => t.statusTekst)).toEqual([
+        'Actief · nog niet opgehaald',
+        'Opgehaald · nog geldig',
+        'Ingetrokken',
+        'Verlopen',
+      ]);
+      expect(response.body.acties).toEqual([
+        {
+          type: 'download-overzicht',
+          href: '/api/v1/toestemmingen',
+          tekst: 'Download overzicht (CSV)',
+        },
+      ]);
+    });
+
+    it('puts a consent given in this instance first, as active', async () => {
+      const gegeven = await geef(aanvraag(), 'w-7f3a', met('een-woning'));
+
+      const [eerste] = (await lijst()).body.toestemmingen;
+
+      expect(eerste.kenmerk).toBe(gegeven.body.kenmerk);
+      expect(eerste.status).toBe('actief');
+    });
+
+    it("never shows another scenario's consents, and offers no download without any", async () => {
+      await geef(aanvraag(), 'w-7f3a', met('een-woning'));
+
+      const leeg = await lijst(met('geen-woning'));
+
+      expectValidResponse('listToestemmingen', leeg);
+      expect(leeg.body).toEqual({ toestemmingen: [], acties: [] });
+    });
+
+    it('gives the overview as CSV for Accept: text/csv', async () => {
+      const response = await lijst({ Accept: 'text/csv' });
+
+      expect(response.status).toBe(200);
+      expectValidResponse('listToestemmingen', response);
+      expect(response.headers['Content-Type']).toBe('text/csv; charset=utf-8');
+      expect(response.headers['Content-Disposition']).toBe(
+        'attachment; filename="toestemmingen.csv"'
+      );
+      expect(response.body.startsWith('﻿')).toBe(true);
+      const regels = response.body.slice(1).trimEnd().split('\r\n');
+      expect(regels[0]).toBe(
+        'Kenmerk;Bedrijf;Doel;Woning;Status;Gegeven op;Geldig tot;Ingetrokken op'
+      );
+      expect(regels).toHaveLength(5);
+      expect(regels[1]).toBe(
+        'TS-2026-1129-9004;EcoTherm Isolatie;Offerte voor dakisolatie maken;Voorbeeldlaan 73 B, 3000 SS Rotterdam;Actief · nog niet opgehaald;2026-11-29;2026-12-13;'
+      );
+      expect(regels[3]).toMatch(
+        /^TS-2026-1106-9001;DakTotaal B\.V\.;.*;Ingetrokken;2026-11-06;2026-12-06;2026-11-11$/
+      );
+    });
+
+    it('quotes a CSV field that holds the separator or a quote', () => {
+      expect(csvVeld('A;B')).toBe('"A;B"');
+      expect(csvVeld('Zeg "ja"')).toBe('"Zeg ""ja"""');
+      expect(csvVeld('Gewoon')).toBe('Gewoon');
+    });
+
+    it('answers 406 for a representation it does not offer', async () => {
+      const response = await lijst({ Accept: 'application/xml' });
+
+      expect(response.status).toBe(406);
+      expectValidResponse('listToestemmingen', response);
+    });
+  });
+
+  describe('GET /toestemmingen/{kenmerk}', () => {
+    it('gives the log newest first, the date of its status and what the company fetched', async () => {
+      const response = await bekijk('TS-2026-1126-9003', met('een-woning'));
+
+      expect(response.status).toBe(200);
+      expectValidResponse('getToestemming', response);
+      const t = response.body;
+      expect(t.status).toBe('opgehaald');
+      expect(t.datum).toEqual({ label: 'Geldig tot', waarde: '2026-12-10' });
+      expect(t.gegevenOp).toBe('2026-11-26T10:12:00+01:00');
+      expect(t.logboek).toEqual([
+        {
+          moment: '2026-11-26T10:14:00+01:00',
+          tekst: 'Gegevens opgehaald door IsolatieGroep Rotterdam',
+        },
+        { moment: '2026-11-26T10:12:00+01:00', tekst: 'Toestemming gegeven' },
+      ]);
+      expect(t.opgehaaldeGegevens).toEqual({
+        opgehaaldOp: '2026-11-26T10:14:00+01:00',
+        uitleg:
+          'Op 26 november 2026 heeft IsolatieGroep Rotterdam al gegevens opgehaald. Die gegevens staan nu bij het bedrijf. Wilt u dat het bedrijf ze verwijdert? Dat vraagt u zelf aan het bedrijf. Dat is uw recht volgens de privacywet (AVG).',
+        contact: {
+          naam: 'Privacyfunctionaris',
+          email: 'privacy@isolatiegroep-rotterdam.example',
+        },
+      });
+      expect(t.acties.map((a) => a.type)).toEqual([
+        'terug-naar-woning',
+        'beheer-gegevens',
+        'trek-in',
+      ]);
+      expect(t.acties.find((a) => a.type === 'beheer-gegevens').href).toBe('/api/v1/toestemmingen');
+      expect(t.acties.find((a) => a.type === 'trek-in')).toEqual({
+        type: 'trek-in',
+        href: '/api/v1/toestemmingen/TS-2026-1126-9003/intrekking',
+        tekst: 'Trek toestemming in',
+      });
+    });
+
+    it.each([
+      ['TS-2026-1129-9004', 'actief', true, false],
+      ['TS-2026-1022-9002', 'verlopen', false, true],
+      ['TS-2026-1106-9001', 'ingetrokken', false, false],
+    ])(
+      '%s (%s): offers trek-in %s, shows fetched data %s',
+      async (kenmerk, status, trekInAangeboden, opgehaald) => {
+        const response = await bekijk(kenmerk, met('een-woning'));
+
+        expectValidResponse('getToestemming', response);
+        expect(response.body.status).toBe(status);
+        expect(response.body.acties.some((a) => a.type === 'trek-in')).toBe(trekInAangeboden);
+        expect('opgehaaldeGegevens' in response.body).toBe(opgehaald);
+      }
+    );
+
+    it('logs the expiry and the withdrawal of the history consents', async () => {
+      const verlopen = (await bekijk('TS-2026-1022-9002', met('een-woning'))).body;
+      const ingetrokken = (await bekijk('TS-2026-1106-9001', met('een-woning'))).body;
+
+      expect(verlopen.logboek[0]).toEqual({
+        moment: '2026-11-21T23:59:00+01:00',
+        tekst: 'Toestemming verlopen',
+      });
+      expect(verlopen.datum).toEqual({ label: 'Verlopen op', waarde: '2026-11-21' });
+      expect(ingetrokken.logboek[0]).toEqual({
+        moment: '2026-11-11T08:40:00+01:00',
+        tekst: 'Toestemming ingetrokken',
+      });
+      expect(ingetrokken.ingetrokkenOp).toBe('2026-11-11T08:40:00+01:00');
+    });
+  });
+
+  describe('POST /toestemmingen/{kenmerk}/intrekking', () => {
+    it('withdraws a consent: its status, the moment, a first log line and no trek-in', async () => {
+      const response = await trekIn('TS-2026-1126-9003');
+
+      expect(response.status).toBe(201);
+      expectValidResponse('createIntrekking', response);
+      expect(response.headers.Location).toBe('/api/v1/toestemmingen/TS-2026-1126-9003');
+      expect(response.body.status).toBe('ingetrokken');
+      expect(response.body.ingetrokkenOp).toBe('2026-12-01T13:00:00+01:00');
+      expect(response.body.datum).toEqual({ label: 'Ingetrokken op', waarde: '2026-12-01' });
+      expect(response.body.logboek[0]).toEqual({
+        moment: '2026-12-01T13:00:00+01:00',
+        tekst: 'Toestemming ingetrokken',
+      });
+      expect(response.body.acties.some((a) => a.type === 'trek-in')).toBe(false);
+    });
+
+    it('keeps the withdrawal for later requests in the same scenario only', async () => {
+      await trekIn('TS-2026-1126-9003');
+
+      expect((await bekijk('TS-2026-1126-9003', met('een-woning'))).body.status).toBe(
+        'ingetrokken'
+      );
+      expect((await bekijk('TS-2026-1126-9003', met('drie-woningen'))).body.status).toBe(
+        'opgehaald'
+      );
+    });
+
+    it('withdraws a consent given in this instance', async () => {
+      const { kenmerk } = (await geef(aanvraag(), 'w-7f3a', met('een-woning'))).body;
+
+      const response = await trekIn(kenmerk);
+
+      expect(response.status).toBe(201);
+      expect((await lijst()).body.toestemmingen[0].status).toBe('ingetrokken');
+    });
+
+    it.each([
+      ['a second time', 'TS-2026-1126-9003', true],
+      ['an expired consent', 'TS-2026-1022-9002', false],
+    ])('answers 409 for %s', async (_, kenmerk, eerstIntrekken) => {
+      if (eerstIntrekken) await trekIn(kenmerk);
+
+      const response = await trekIn(kenmerk);
+
+      expect(response.status).toBe(409);
+      expectValidResponse('createIntrekking', response);
+      expect(response.body.burgerActie).toBe(
+        'Deze toestemming is al ingetrokken of verlopen. Bekijk het overzicht.'
+      );
+    });
+
+    it.each([
+      ['an unknown kenmerk', 'TS-2026-1201-0042', 'een-woning'],
+      ["another scenario's consent", 'TS-2026-1126-9003', 'geen-woning'],
+    ])('answers 404 for %s', async (_, kenmerk, scenario) => {
+      const response = await trekIn(kenmerk, scenario);
+
+      expect(response.status).toBe(404);
+      expectValidResponse('createIntrekking', response);
+    });
   });
 });

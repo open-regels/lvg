@@ -42,6 +42,17 @@ export async function getWonen() {
           tekst: 'Bekijk huurwoningen',
         },
       },
+      {
+        id: 'toestemmingen',
+        titel: 'Uw toestemmingen',
+        bron: 'LVG',
+        tekst: WONEN_KAARTEN.toestemmingen,
+        actie: {
+          type: 'beheer-gegevens',
+          href: '/api/v1/toestemmingen',
+          tekst: 'Beheer gegevens',
+        },
+      },
     ],
   });
 }

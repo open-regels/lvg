@@ -1,5 +1,52 @@
-// The shared data sets inside a data list value: a plain list, no extra space.
+// 8c after wireframe 2c (reference design gegeven-desktop.png).
+
+// A green check mark in a circle, then the lead sentence, centred.
+.bevestiging {
+  display: grid;
+  gap: var(--lux-space-200);
+  justify-items: center;
+  text-align: center;
+}
+
+.vinkje {
+  inline-size: 3rem;
+  block-size: 3rem;
+  color: var(--lux-color-groen-500);
+}
+
+.zin {
+  margin: 0;
+}
+
+// The summary in a light grey, rounded box, like 8b's summary.
+.samenvatting {
+  padding: var(--lux-space-150) var(--lux-space-200);
+  background-color: var(--lux-color-grijs-100);
+  border: var(--lux-border-width-default, 1px) solid var(--lux-color-grijs-300);
+  border-radius: var(--lux-border-radius-default);
+}
+
+// The shared data sets inside the data list: a plain list without bullets.
 .sets {
   margin: 0;
-  padding-inline-start: var(--lux-space-300);
+  padding: 0;
+  list-style: none;
+}
+
+// The way back as a full-width primary button, as in wireframe 2c. LUX's button keeps
+// max-inline-size: fit-content; two classes lift it.
+.knop {
+  display: grid;
+}
+
+.knop.knop > a {
+  justify-content: center;
+  max-inline-size: none;
+}
+
+.intrekken {
+  margin: 0;
+  color: var(--lux-color-foreground-subdued);
+  font-size: var(--lux-font-size-body-small);
+  text-align: center;
 }
