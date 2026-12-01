@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { ApiError, apiGet, apiPost, SCENARIO_SLEUTEL } from './client';
+import {
+  ApiError,
+  apiGet,
+  apiPost,
+  nieuweSessie,
+  SCENARIO_SLEUTEL,
+  SESSIE_SLEUTEL,
+} from './client';
 
 const Body = z.object({ ok: z.boolean() });
 
@@ -14,6 +21,7 @@ beforeEach(() => {
   opgeslagen.clear();
   vi.stubGlobal('sessionStorage', {
     getItem: (key: string) => opgeslagen.get(key) ?? null,
+    setItem: (key: string, waarde: string) => opgeslagen.set(key, waarde),
   });
 });
 
@@ -139,5 +147,60 @@ describe('apiPost', () => {
     expect(init.method).toBe('POST');
     expect(init.body).toBe('{"a":1}');
     expect(init.headers).toMatchObject({ 'Content-Type': 'application/json' });
+  });
+});
+
+describe('the sandbox session (Task 30a)', () => {
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  const sessieVan = (fetch: { mock: { calls: unknown[][] } }, i: number) =>
+    ((fetch.mock.calls[i] as [string, RequestInit])[1].headers as Record<string, string>)[
+      'X-LVG-Sessie'
+    ];
+
+  it('sends one random id with every request, kept in sessionStorage', async () => {
+    const fetch = vi.fn(() => Promise.resolve(antwoord(200, { ok: true })));
+    vi.stubGlobal('fetch', fetch);
+
+    await apiGet('/wonen', Body);
+    await apiPost('/iets', {}, Body);
+
+    const id = sessieVan(fetch, 0);
+    expect(id).toMatch(UUID);
+    expect(sessieVan(fetch, 1)).toBe(id);
+    expect(opgeslagen.get(SESSIE_SLEUTEL)).toBe(id);
+  });
+
+  it('starts a new session on request, and sends that from then on', async () => {
+    const fetch = vi.fn(() => Promise.resolve(antwoord(200, { ok: true })));
+    vi.stubGlobal('fetch', fetch);
+    await apiGet('/wonen', Body);
+    const oud = sessieVan(fetch, 0);
+
+    const nieuw = nieuweSessie();
+    await apiGet('/wonen', Body);
+
+    expect(nieuw).toMatch(UUID);
+    expect(nieuw).not.toBe(oud);
+    expect(sessieVan(fetch, 1)).toBe(nieuw);
+    expect(opgeslagen.get(SESSIE_SLEUTEL)).toBe(nieuw);
+  });
+
+  it('keeps one id for the page when storage is blocked', async () => {
+    vi.stubGlobal('sessionStorage', {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    });
+    const fetch = vi.fn(() => Promise.resolve(antwoord(200, { ok: true })));
+    vi.stubGlobal('fetch', fetch);
+
+    await apiGet('/wonen', Body);
+    await apiGet('/wonen', Body);
+
+    expect(sessieVan(fetch, 0)).toMatch(UUID);
+    expect(sessieVan(fetch, 1)).toBe(sessieVan(fetch, 0));
   });
 });

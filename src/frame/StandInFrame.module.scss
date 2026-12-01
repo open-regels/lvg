@@ -41,6 +41,22 @@ $inhoud-breedte: 70rem;
   align-items: center;
 }
 
+// A plain test-tool button next to the native scenario select (Task 30a).
+.opnieuw {
+  padding: 0 var(--lux-space-100);
+  font: inherit;
+  color: var(--lux-color-foreground-default);
+  background-color: var(--lux-color-background-default);
+  border: 1px solid var(--lux-color-grijs-500);
+  border-radius: var(--lux-border-radius-default);
+  cursor: pointer;
+}
+
+.opnieuw:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .build {
   margin-inline-start: auto;
   font-family: monospace;

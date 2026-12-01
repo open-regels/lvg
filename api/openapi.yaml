@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LVG Wonen API
-  version: 1.6.0
+  version: 1.7.0
   description: |-
     The API behind the MijnOverheid Wonen pages built by LVG. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -69,7 +69,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: LVG Wonen API
-                      version: 1.6.0
+                      version: 1.7.0
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -1261,6 +1261,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
         - $ref: '#/components/parameters/Scenario'
+        - $ref: '#/components/parameters/Sessie'
         - $ref: '#/components/parameters/WoningId'
       requestBody:
         required: true
@@ -1352,6 +1353,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
         - $ref: '#/components/parameters/Scenario'
+        - $ref: '#/components/parameters/Sessie'
         - name: kenmerk
           in: path
           required: true
@@ -1439,6 +1441,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
         - $ref: '#/components/parameters/Scenario'
+        - $ref: '#/components/parameters/Sessie'
         - name: Accept
           in: header
           required: false
@@ -1557,6 +1560,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
         - $ref: '#/components/parameters/Scenario'
+        - $ref: '#/components/parameters/Sessie'
         - $ref: '#/components/parameters/Kenmerk'
       responses:
         '201':
@@ -1657,6 +1661,19 @@ components:
         type: string
         enum: [geen-woning, een-woning, drie-woningen]
         default: een-woning
+    Sessie:
+      name: X-LVG-Sessie
+      in: header
+      required: false
+      description: >-
+        Alleen voor de sandbox (vanaf 1.7.0): een willekeurige UUID per browsertabblad. De API
+        bewaart gegeven en ingetrokken toestemmingen per sessie en scenario, zodat bezoekers
+        elkaars toestemmingen niet zien. De UUID zegt niets over de burger. Zonder geldige
+        UUID gelden de toestemmingen van een gedeelde sandbox.
+      schema:
+        type: string
+        format: uuid
+      example: 3f2b8c1e-5d4a-4b7e-9c2f-0a1b2c3d4e5f
     Kenmerk:
       name: kenmerk
       in: path
@@ -1678,7 +1695,7 @@ components:
       description: De volledige versie van deze API.
       schema:
         type: string
-        example: 1.6.0
+        example: 1.7.0
     ContentLanguage:
       description: De taal van de teksten in het antwoord.
       schema:

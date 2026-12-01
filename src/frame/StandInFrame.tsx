@@ -8,6 +8,7 @@ import { useSearchParams } from 'react-router';
 import { LinkNaar } from '../components/LinkNaar';
 import { BuildLine } from './BuildLine';
 import { Extern, KaderIconen, Persoon, Pijl, Uitloggen } from './kaderIconen';
+import { OpnieuwBeginnen } from './OpnieuwBeginnen';
 import { ScenarioSwitch } from './ScenarioSwitch';
 import styles from './StandInFrame.module.scss';
 
@@ -77,7 +78,12 @@ export function StandInFrame({ scenario, scenarioKeuze = TOON_SCENARIO_KEUZE, ch
           Nagebootst MijnOverheid-kader. Geen onderdeel van de oplevering. Toestemmingen die u hier
           geeft of intrekt, worden niet bewaard.
         </p>
-        {scenarioKeuze && <ScenarioSwitch scenario={scenario} />}
+        {scenarioKeuze && (
+          <>
+            <ScenarioSwitch scenario={scenario} />
+            <OpnieuwBeginnen />
+          </>
+        )}
         <BuildLine />
       </aside>
 

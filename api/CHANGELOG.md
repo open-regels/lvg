@@ -2,6 +2,17 @@
 
 All notable changes to the LVG Wonen API. Versions follow the policy in `README.md`.
 
+## 1.7.0
+
+- A sandbox per browser tab: the consent operations (`createToestemming`, `getToestemming`,
+  `listToestemmingen`, `createIntrekking`) read the optional header `X-LVG-Sessie`, a random
+  UUID that the front end creates per tab. Consents given and withdrawn are kept per session
+  and scenario, so visitors of one instance no longer see each other's changes; a consent of
+  another session answers 404. The id says nothing about the citizen, so the header is
+  honoured in every environment. Without a valid UUID a request uses one shared sandbox.
+- The store keeps at most 1,000 given consents and 1,000 withdrawals per instance; beyond
+  that the oldest entry goes.
+
 ## 1.6.0
 
 - `GET /toestemmingen` lists all of the citizen's consents, across properties, newest first:
