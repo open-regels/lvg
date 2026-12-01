@@ -1,6 +1,5 @@
 // The route table of the spec ("Information architecture"). Loaders fetch through src/api/;
-// pages only present what they get. Routes whose page comes in a later task show
-// "Nog niet beschikbaar" for now.
+// pages only present what they get.
 import { type LoaderFunctionArgs, redirect, type RouteObject } from 'react-router';
 
 import { NIET_BESCHIKBAAR_PAD } from './api/acties';
@@ -15,6 +14,7 @@ import {
   haalWoz,
 } from './api/wonen';
 import { LoadState } from './components/LoadState';
+import { AannemerKiezenPage } from './pages/AannemerKiezenPage';
 import { DakisolatiePage } from './pages/DakisolatiePage';
 import { EnergielabelPage } from './pages/EnergielabelPage';
 import { Hoofdinhoud } from './pages/Hoofdinhoud';
@@ -23,6 +23,8 @@ import { KoopwoningenPage, koopwoningenLoader } from './pages/KoopwoningenPage';
 import { NietBeschikbaarPage } from './pages/NietBeschikbaarPage';
 import { NietGevondenPage } from './pages/NietGevondenPage';
 import { RouteFout } from './pages/RouteFout';
+import { ToestemmingGegevenPage } from './pages/ToestemmingGegevenPage';
+import { ToestemmingPage, toestemmingAction, toestemmingLoader } from './pages/ToestemmingPage';
 import { WoningPage } from './pages/WoningPage';
 import { WonenPage, wonenLoader } from './pages/WonenPage';
 import { WozPage } from './pages/WozPage';
@@ -37,8 +39,6 @@ function parameter(params: LoaderFunctionArgs['params'], naam: string): string {
 }
 
 const woning = ({ params }: LoaderFunctionArgs) => parameter(params, 'woningId');
-
-const placeholder = <NietBeschikbaarPage />;
 
 /** Shown while the first page's data loads, before anything else can render. */
 export const eersteLaden = (
@@ -90,17 +90,18 @@ export const routes: RouteObject[] = [
           {
             path: '/nl/wonen/koopwoningen/:woningId/energielabel/dakisolatie/aannemer',
             loader: (args) => haalAannemers(woning(args)),
-            element: placeholder,
+            element: <AannemerKiezenPage />,
           },
           {
             path: '/nl/wonen/koopwoningen/:woningId/energielabel/dakisolatie/toestemming',
-            loader: (args) => haalAannemers(woning(args)),
-            element: placeholder,
+            loader: (args) => toestemmingLoader(woning(args), new URL(args.request.url)),
+            action: async (args) => toestemmingAction(woning(args), await args.request.formData()),
+            element: <ToestemmingPage />,
           },
           {
             path: '/nl/wonen/koopwoningen/:woningId/energielabel/dakisolatie/toestemming/:kenmerk',
             loader: ({ params }) => haalToestemming(parameter(params, 'kenmerk')),
-            element: placeholder,
+            element: <ToestemmingGegevenPage />,
           },
           { path: NIET_BESCHIKBAAR_PAD, element: <NietBeschikbaarPage /> },
           { path: '*', element: <NietGevondenPage /> },

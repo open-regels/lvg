@@ -1,11 +1,19 @@
-// "Pagina niet gevonden" for an unknown path, or "Deze woning is niet gevonden" when the API
-// does not know the property (or it is not the citizen's).
+// "Pagina niet gevonden" for an unknown path, "Deze woning is niet gevonden" when the API does
+// not know the property (or it is not the citizen's), or "Deze toestemming is niet gevonden"
+// for a consent reference the API does not know (spec, 8c; open question 13).
 import { LuxParagraph } from '@lux-design-system/components-react';
 
 import { ContentCard } from '../components/ContentCard';
 import { Koppeling } from '../components/Koppeling';
 import { PageTitle } from '../components/PageTitle';
-import { HOME, KOOPWONINGEN_PAD, KRUIMELPAD_LABEL, WONEN, WONEN_PAD } from './paginaKader';
+import {
+  dakisolatiePad,
+  HOME,
+  KOOPWONINGEN_PAD,
+  KRUIMELPAD_LABEL,
+  WONEN,
+  WONEN_PAD,
+} from './paginaKader';
 
 const SOORTEN = {
   pagina: {
@@ -22,12 +30,31 @@ const SOORTEN = {
   },
 } as const;
 
-export function NietGevondenPage({ soort = 'pagina' }: { soort?: keyof typeof SOORTEN }) {
-  const pagina = SOORTEN[soort];
+type Props = { soort?: keyof typeof SOORTEN } | { soort: 'toestemming'; woningId: string };
+
+/** A consent's not-found page leads back to the Dakisolatie page of its property. */
+const toestemming = (woningId: string) => {
+  const dakisolatie = dakisolatiePad(woningId);
+  return {
+    titel: 'Deze toestemming is niet gevonden',
+    tekst: 'Deze toestemming bestaat niet (meer).',
+    link: { tekst: 'Naar Dakisolatie', naar: dakisolatie },
+    terug: { tekst: 'Dakisolatie', naar: dakisolatie },
+  };
+};
+
+export function NietGevondenPage(props: Props) {
+  const soort = props.soort ?? 'pagina';
+  const pagina =
+    props.soort === 'toestemming'
+      ? toestemming(props.woningId)
+      : SOORTEN[soort as keyof typeof SOORTEN];
   const kruimels =
     soort === 'woning'
       ? [HOME, WONEN, { tekst: 'Koopwoningen', naar: KOOPWONINGEN_PAD }, { tekst: pagina.titel }]
-      : [HOME, { tekst: pagina.titel }];
+      : soort === 'toestemming'
+        ? [HOME, WONEN, { tekst: pagina.titel }]
+        : [HOME, { tekst: pagina.titel }];
   return (
     <>
       <PageTitle

@@ -1,0 +1,25 @@
+// A button that looks like a link (wireframe 2b), with a visible focus ring.
+.knop {
+  padding: 0;
+  color: var(--lux-color-brand-default);
+  text-align: start;
+  font: inherit;
+  font-weight: var(--lux-font-weight-bold);
+  text-decoration-line: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.knop:focus-visible {
+  outline: var(--lux-focus-outline-width, 2px) var(--lux-focus-outline-style, solid) currentColor;
+  outline-offset: var(--lux-focus-outline-offset, 2px);
+}
+
+.tekst {
+  margin-block-start: var(--lux-space-100);
+  padding: var(--lux-space-150) var(--lux-space-200);
+  font-size: var(--lux-font-size-body-small);
+  background-color: var(--lux-color-grijs-100);
+  border-radius: var(--lux-border-radius-default);
+}

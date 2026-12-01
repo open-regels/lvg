@@ -756,7 +756,7 @@ gedeeld.` above card 1.
 - Produces: `toestemmingAction` (posts, redirects on 201, returns the API's `burgerActie` on
   400); `toestemmingLoader` (redirects to 8a without a known `aannemer`).
 
-- [ ] **Step 1: Write failing tests:**
+- [x] **Step 1: Write failing tests:**
   - 8a: one radio option per contractor with its specialism; no preselection; submitting
     without a choice shows `Kies een aannemer.` and moves focus to the group; with a choice the
     form goes to `…/toestemming?aannemer=a-91d2`; `Annuleren` leads to Dakisolatie.
@@ -774,16 +774,42 @@ gedeeld.` above card 1.
   - 8c: the `ok` box, the five data-list rows, `Beheer gegevens` to "Nog niet beschikbaar",
     `Terug naar uw woning ›` to the property; a 404 gives `Deze toestemming is niet gevonden`.
   - Each page: breadcrumb, back link, title, no axe violations, no `<style>`.
-- [ ] **Step 2:** Run `npm test`. Expected: FAIL.
-- [ ] **Step 3:** Implement with the copy of spec section 8. The form is a React Router `Form`
+- [x] **Step 2:** Run `npm test`. Expected: FAIL.
+- [x] **Step 3:** Implement with the copy of spec section 8. The form is a React Router `Form`
       (`method="post"` on 8b, `method="get"` on 8a); controlled state only for the read-checkbox
       and the choices that must survive a 400. No business rule in the page: which sets are
       required, which duration is the default and what the expiry dates are all come from the API.
-- [ ] **Step 4:** `e2e/toestemming.spec.ts`: the whole flow with the real API, by keyboard only
+- [x] **Step 4:** `e2e/toestemming.spec.ts`: the whole flow with the real API, by keyboard only
       (Tab, Space, Enter), from Dakisolatie to 8c with a `TS-` reference, on both viewports; axe on
       each step; `Weigeren` returns to Dakisolatie with the message.
-- [ ] **Step 5:** Run every check from Task 24, Step 5. Expected: PASS.
-- [ ] **Step 6:** After owner go-ahead, commit `feat: add the contractor choice and consent steps`.
+- [x] **Step 5:** Run every check from Task 24, Step 5. Expected: PASS.
+      Done on 1 December 2026: 220 front-end tests, 38 walkthroughs. The four LUX components
+      new here render no `<style>` of their own (the CSS LUX injects when it loads is moved
+      into the stylesheet by the build). `LuxFormFieldCheckbox` puts `name` on its wrapper, not
+      on the input, and leaves a label that is not plain text unconnected, so the optional
+      sets' `Delen` boxes are `LuxCheckbox` inside LUX's form-field markup
+      (`Gegevenssets.tsx`); the read checkbox, with a plain label and nothing to send, keeps
+      `LuxFormFieldCheckbox`. Each `Delen` box's accessible name adds the set's name, hidden on
+      screen (`Delen Energiegegevens`), so a screen reader hears them apart. The duration
+      group has the legend `Termijn` under the section heading, which the spec does not name.
+      The breadcrumbs run through Energielabel and Dakisolatie (`kruimelsDakisolatie` and
+      `dakisolatiePad` in `paginaKader.ts`); the last step of 8b is `Toestemming`. A consent
+      the API does not know shows the new `toestemming` variant of `NietGevondenPage`, chosen
+      in `RouteFout` when the route has a `kenmerk`. `src/api/acties.ts` needed no change: both
+      actions were routed already. Extra files: `Formulier.module.scss` (buttons, hint, the
+      focus ring of the error box) and `ToestemmingGegevenPage.module.scss`. The walkthrough
+      gives focus to a control and operates it with Space and Enter (Tab between the read
+      checkbox and the button), on both viewports.
+      The first build followed the spec's text but not the wireframe's layout, which the owner
+      pointed out; 8b was then restyled after wireframe 2b: one form card with a shaded summary,
+      numbered steps, compact data-set blocks (name and source on one line, the tag or the
+      checkbox on the right, the elements as chips, an optional set shaded green when shared and
+      dimmed when not), the legal text behind a link-style button (`JuridischeTekst.tsx`), and the
+      read checkbox with the buttons below a dashed line, the hint beside them. The spec's
+      decisions stay: a checkbox instead of the switch, the data sets and purpose from the API,
+      and the durations as radio options. Copy not in the spec, under an optional set (open for
+      G&B): `Optioneel — u kiest zelf of u dit deelt.`
+- [x] **Step 6:** After owner go-ahead, commit `feat: add the contractor choice and consent steps`.
 
 ### Task 26: Remove the old page
 
