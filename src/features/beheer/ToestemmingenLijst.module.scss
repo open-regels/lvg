@@ -1,0 +1,74 @@
+@use '../../styles/mixins' as *;
+
+// Like the rows of Koopwoningen: very light lines between them, a blue chevron at the right.
+.lijst {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: var(--lux-border-width-default, 1px) solid var(--lux-color-grijs-300);
+}
+
+.rij {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'wie pijl'
+    'status pijl'
+    'datum pijl';
+  gap: var(--lux-space-100) var(--lux-space-200);
+  align-items: center;
+  padding: var(--lux-space-200) var(--lux-space-100);
+  color: var(--lux-color-foreground-default);
+  text-decoration: none;
+  border-block-end: var(--lux-border-width-default, 1px) solid var(--lux-color-grijs-300);
+}
+
+.rij:hover .naam {
+  text-decoration-line: underline;
+}
+
+.rij:focus-visible {
+  outline: var(--lux-focus-outline-width, 2px) var(--lux-focus-outline-style, solid) currentColor;
+  outline-offset: var(--lux-focus-outline-offset, 2px);
+}
+
+.wie {
+  display: grid;
+  grid-area: wie;
+  gap: var(--lux-space-50);
+}
+
+.naam {
+  color: var(--lux-color-brand-default);
+  font-size: var(--lux-font-size-body-large);
+  font-weight: var(--lux-font-weight-bold);
+}
+
+.regel {
+  color: var(--lux-color-foreground-subdued);
+  font-size: var(--lux-font-size-body-small);
+}
+
+.status {
+  grid-area: status;
+  justify-self: start;
+}
+
+.datum {
+  grid-area: datum;
+}
+
+.pijl {
+  grid-area: pijl;
+  flex-shrink: 0;
+  color: var(--lux-color-brand-default);
+  font-size: 1.25rem;
+}
+
+@media (min-width: $breekpunt-desktop) {
+  .rij {
+    // Fixed proportions, so the tags and dates line up from row to row (reference design 10a).
+    grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 3fr) auto;
+    grid-template-areas: 'wie status datum pijl';
+  }
+}

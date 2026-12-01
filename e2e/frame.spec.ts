@@ -1,7 +1,9 @@
 // The stand-in frame on the built site, under the deployed CSP.
 import { expect, expectAccessible, test } from './support';
 
-const BAND = 'Nagebootst MijnOverheid-kader. Geen onderdeel van de oplevering.';
+// From Part 4 the band also says that consents are not kept (spec, open question 13).
+const BAND =
+  'Nagebootst MijnOverheid-kader. Geen onderdeel van de oplevering. Toestemmingen die u hier geeft of intrekt, worden niet bewaard.';
 
 test('Wonen shows the stand-in band and a page title, accessibly', async ({ page }) => {
   await page.goto('/nl/wonen');

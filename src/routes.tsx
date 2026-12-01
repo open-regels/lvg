@@ -10,11 +10,13 @@ import {
   haalEnergielabel,
   haalKadaster,
   haalToestemming,
+  haalToestemmingen,
   haalWoning,
   haalWoz,
 } from './api/wonen';
 import { LoadState } from './components/LoadState';
 import { AannemerKiezenPage } from './pages/AannemerKiezenPage';
+import { BeheerGegevensPage } from './pages/BeheerGegevensPage';
 import { DakisolatiePage } from './pages/DakisolatiePage';
 import { EnergielabelPage } from './pages/EnergielabelPage';
 import { Hoofdinhoud } from './pages/Hoofdinhoud';
@@ -22,8 +24,16 @@ import { KadasterPage } from './pages/KadasterPage';
 import { KoopwoningenPage, koopwoningenLoader } from './pages/KoopwoningenPage';
 import { NietBeschikbaarPage } from './pages/NietBeschikbaarPage';
 import { NietGevondenPage } from './pages/NietGevondenPage';
+import { BEHEER_PAD } from './pages/paginaKader';
 import { RouteFout } from './pages/RouteFout';
+import { ToestemmingDetailPage } from './pages/ToestemmingDetailPage';
 import { ToestemmingGegevenPage } from './pages/ToestemmingGegevenPage';
+import { ToestemmingIngetrokkenPage, ingetrokkenLoader } from './pages/ToestemmingIngetrokkenPage';
+import {
+  ToestemmingIntrekkenPage,
+  intrekkenAction,
+  intrekkenLoader,
+} from './pages/ToestemmingIntrekkenPage';
 import { ToestemmingPage, toestemmingAction, toestemmingLoader } from './pages/ToestemmingPage';
 import { WoningPage } from './pages/WoningPage';
 import { WonenPage, wonenLoader } from './pages/WonenPage';
@@ -102,6 +112,27 @@ export const routes: RouteObject[] = [
             path: '/nl/wonen/koopwoningen/:woningId/energielabel/dakisolatie/toestemming/:kenmerk',
             loader: ({ params }) => haalToestemming(parameter(params, 'kenmerk')),
             element: <ToestemmingGegevenPage />,
+          },
+          {
+            path: BEHEER_PAD,
+            loader: () => haalToestemmingen(),
+            element: <BeheerGegevensPage />,
+          },
+          {
+            path: `${BEHEER_PAD}/:kenmerk`,
+            loader: ({ params }) => haalToestemming(parameter(params, 'kenmerk')),
+            element: <ToestemmingDetailPage />,
+          },
+          {
+            path: `${BEHEER_PAD}/:kenmerk/intrekken`,
+            loader: ({ params }) => intrekkenLoader(parameter(params, 'kenmerk')),
+            action: ({ params }) => intrekkenAction(parameter(params, 'kenmerk')),
+            element: <ToestemmingIntrekkenPage />,
+          },
+          {
+            path: `${BEHEER_PAD}/:kenmerk/ingetrokken`,
+            loader: ({ params }) => ingetrokkenLoader(parameter(params, 'kenmerk')),
+            element: <ToestemmingIngetrokkenPage />,
           },
           { path: NIET_BESCHIKBAAR_PAD, element: <NietBeschikbaarPage /> },
           { path: '*', element: <NietGevondenPage /> },

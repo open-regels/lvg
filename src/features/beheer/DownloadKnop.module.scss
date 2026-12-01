@@ -1,0 +1,45 @@
+@use '../../styles/mixins' as *;
+
+.download {
+  display: grid;
+  gap: var(--lux-space-200);
+  justify-items: start;
+  margin-block-start: var(--lux-space-200);
+}
+
+.fout {
+  justify-self: stretch;
+}
+
+.fout:focus-visible {
+  outline: var(--lux-focus-outline-width, 2px) var(--lux-focus-outline-style, solid) currentColor;
+  outline-offset: var(--lux-focus-outline-offset, 2px);
+}
+
+// Full width on a phone, as in the reference design.
+@media (max-width: calc(#{$breekpunt-desktop} - 1px)) {
+  .download {
+    justify-items: stretch;
+  }
+
+  // At 375 px the 18 px label does not fit on one line (the reference design's narrower font
+  // does). When it wraps, the icon flows with the first line instead of standing apart.
+  .knop.knop {
+    display: block;
+    max-inline-size: none;
+    text-align: center;
+  }
+
+  .knop.knop svg {
+    display: inline;
+    margin-inline-end: var(--lux-space-100);
+    vertical-align: -0.125em;
+  }
+}
+
+// The printed overview (the browser's print to PDF) has no button.
+@media print {
+  .download {
+    display: none;
+  }
+}

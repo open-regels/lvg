@@ -1065,7 +1065,7 @@ via Beheer gegevens.`; no `Melding`; one H1, no second heading with the same tex
 - Produces: the routes of the spec's information architecture; `StatusLabel` (`status`, `tekst`;
   the colour per status is presentation, the text is the API's).
 
-- [ ] **Step 1: Write failing tests**, from the contract's examples:
+- [x] **Step 1: Write failing tests**, from the contract's examples:
   - 10a: the title, breadcrumb and back link; the card title and text; one link per consent in
     the API's order, its name containing the company, line 2, the tag text and the date line;
     `1 gegevensset` and `3 gegevenssets`; the download button only with `download-overzicht`;
@@ -1085,14 +1085,14 @@ via Beheer gegevens.`; no `Melding`; one H1, no second heading with the same tex
     leads to `/nl/wonen/beheer-gegevens`.
   - The frame band has the new sentence.
   - Each page: one H1 with focus after navigation, no axe violations, no `<style>`.
-- [ ] **Step 2:** Run `npm test`. Expected: FAIL.
-- [ ] **Step 3:** Implement with the copy of spec section 10 and the layout of the reference
+- [x] **Step 2:** Run `npm test`. Expected: FAIL.
+- [x] **Step 3:** Implement with the copy of spec section 10 and the layout of the reference
       designs (`beheer-*.png`, `wonen-desktop.png`). `DownloadKnop` creates a `blob:` URL, clicks
       a temporary `a` with `download="toestemmingen.csv"`, and revokes the URL at once; nothing
       is kept. Check that the CSP allows the download in the walkthrough before relying on it; if
       it does not, stop and ask (the policy is not changed). Print styles hide the frame and the
       button.
-- [ ] **Step 4:** `e2e/beheer-gegevens.spec.ts`, on both viewports, axe on every page, CSP
+- [x] **Step 4:** `e2e/beheer-gegevens.spec.ts`, on both viewports, axe on every page, CSP
       violations fail the test:
   - From Wonen to the overview: five rows after giving consent on 8c in the same test (the new
     one first), four without.
@@ -1100,12 +1100,33 @@ via Beheer gegevens.`; no `Melding`; one H1, no second heading with the same tex
 ingetrokken` with the AVG box; back to the overview, the row now says `Ingetrokken`.
   - The CSV download (`page.waitForEvent('download')`): file name, header row, five lines.
   - `geen-woning`: the empty text and no button.
-- [ ] **Step 5:** Run all checks: `npm run lint`, `npm run typecheck`, `npm test`,
+- [x] **Step 5:** Run all checks: `npm run lint`, `npm run typecheck`, `npm test`,
       `npm run test:api`, `npm run lint:contract`, `npm run check-format`, `npm run build`,
       `npm run check-bundle`, `npm run test:e2e`. Expected: all pass. Open the pages in the
       browser at 1280 px and 375 px and compare with the reference designs.
-- [ ] **Step 6:** Update `README.md` (the pages list) and the repository map of `CLAUDE.md` if
+- [x] **Step 6:** Update `README.md` (the pages list) and the repository map of `CLAUDE.md` if
       a path changed.
+      Done on 1 December 2026: 256 front-end tests, 311 API tests, 47 walkthroughs (one
+      mobile-only walkthrough skipped on desktop). Agreed deviation (owner, 1 December 2026):
+      the API keeps given and withdrawn consents in memory per scenario, shared by every
+      walkthrough on the preview server (both viewports in parallel, `toestemming.spec.ts`, and
+      later local runs on a reused server), so withdrawing `TS-…-9003` and counting five rows
+      cannot pass reliably. Each walkthrough therefore gives its own consent through 8b and
+      works only on that one: the overview lists it above the four history consents, it is
+      withdrawn by keyboard, and the CSV has its reference and the four history references,
+      without exact totals. A consent given just now has no fetched data, so the AVG box after a
+      withdrawal is covered by the unit tests of 10b and 10d (the `createIntrekking` example)
+      and not in the browser. Decided and found: `formatDatumTijd` formats a moment in
+      Europe/Amsterdam; the not-found page for a consent leads to Beheer gegevens when the route
+      has no property; `ContentCard` takes `bijTitel` for the status tag; `Koppeling` takes
+      `opAchtergrond` for a link on the grey page background, in LUX's dark blue (#01689b), as
+      the brand blue reaches only 4.35:1 on #fbfbfb (axe found it on the Woning page and 10b);
+      the download button uses LUX's `icon`, and at 375 px its 18 px label wraps to two lines
+      with the icon on the first (the reference design's narrower font fits one line); the
+      overview card has 8b's smaller mobile padding; the desktop rows use fixed column
+      proportions so tags and dates line up, as in the reference design. The AVG box heading
+      stays in the text colour: LUX has no dark yellow with 4.5:1 on its background. The page
+      tests wait for the H1 to take focus, which `PageTitle` does in an effect. `ToestemmingPage.test.tsx` (keeps the choices open after a refused request) failed in 3 of 6 full runs and passed in isolation (15/15): the page opens the choices in an effect after the alert renders, and the test now waits for the group (256/256 in 3 full runs after).
 - [ ] **Step 7:** After owner go-ahead, commit `feat: add Beheer gegevens: consent overview, detail and withdrawal`.
 
 ### Task 31: Ship Part 4

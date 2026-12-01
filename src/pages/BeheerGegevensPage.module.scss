@@ -1,0 +1,13 @@
+@use '../styles/mixins' as *;
+
+.leeg {
+  color: var(--lux-color-foreground-subdued);
+}
+
+// Mobile: less padding in the card, as on 8b, so the rows and the full-width download button
+// have the room of reference design 10a.
+@media (max-width: calc(#{$breekpunt-desktop} - 1px)) {
+  .kaart.kaart {
+    padding-inline: var(--lux-space-200);
+  }
+}

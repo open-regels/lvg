@@ -9,7 +9,7 @@ const PLACEHOLDER_HREF = '#nog-niet-beschikbaar';
 const KOOPWONINGEN = '/nl/wonen/koopwoningen';
 
 export type Bestemming = { naar: string } | { extern: string };
-export type ActieContext = { woningId?: string };
+export type ActieContext = { woningId?: string; kenmerk?: string };
 
 // Routes per action type; those that need a property get its id from the page's context.
 const ROUTES: Record<string, (woning: string) => string> = {
@@ -32,6 +32,12 @@ export function routeVoorActie(actie: Actie, context: ActieContext = {}): Bestem
   if (actie.type === 'bekijk-koopwoningen') return { naar: KOOPWONINGEN };
   const algemeen = ALGEMEEN[actie.type];
   if (algemeen) return { naar: algemeen };
+  // Withdrawing goes through a confirmation page first (spec, 10c).
+  if (actie.type === 'trek-in') {
+    return context.kenmerk
+      ? { naar: `${ALGEMEEN['beheer-gegevens']}/${encodeURIComponent(context.kenmerk)}/intrekken` }
+      : null;
+  }
 
   const route = ROUTES[actie.type];
   if (!route || !context.woningId) return null;

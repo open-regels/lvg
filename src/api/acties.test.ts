@@ -43,6 +43,15 @@ describe('routeVoorActie', () => {
     expect(routeVoorActie({ type: 'iets-nieuws', href: '/api/v1/iets' }, context)).toBeNull();
   });
 
+  it('leads trek-in to the confirmation page of that consent', () => {
+    const actie = { type: 'trek-in', href: '/api/v1/toestemmingen/TS-2026-1114-9003/intrekking' };
+
+    expect(routeVoorActie(actie, { kenmerk: 'TS-2026-1114-9003' })).toEqual({
+      naar: '/nl/wonen/beheer-gegevens/TS-2026-1114-9003/intrekken',
+    });
+    expect(routeVoorActie(actie, {})).toBeNull();
+  });
+
   it('shows no property action without a property', () => {
     expect(routeVoorActie({ type: 'bekijk-woz', href: '/api/v1/woningen/w-7f3a/woz' })).toBeNull();
   });

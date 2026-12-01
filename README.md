@@ -3,7 +3,8 @@
 The "Wonen" content pages that Logius will publish in MijnOverheid. A homeowner sees their
 properties with Kadaster, WOZ and energy label data, and gets roof insulation advice from the
 Operaton decision `bereken_isolatie_opties`, followed by a consent step to share data with a
-contractor.
+contractor. Beheer gegevens lists every consent given to a company, with its status and log, and
+lets the homeowner withdraw one or download the overview as CSV.
 
 LVG is a **sandbox**: data, login and consent are mocked, and copy that the designs still mark
 as a placeholder is filled with mock content. `main` is the stable release, not a production

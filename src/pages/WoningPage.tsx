@@ -1,21 +1,30 @@
 // The property summary: four sections, each with its own status from the API, and the FAQ.
+import { LuxParagraph } from '@lux-design-system/components-react';
 import { useLoaderData } from 'react-router';
+
+import { routeVoorActie } from '../api/acties';
 
 import type { Woning } from '../api/schemas';
 import { ContentCard } from '../components/ContentCard';
 import { DataList } from '../components/DataList';
 import { EnergielabelSchaal } from '../components/EnergielabelSchaal';
 import { InfoToggle } from '../components/InfoToggle';
+import { Koppeling } from '../components/Koppeling';
 import { PageTitle } from '../components/PageTitle';
 import { Sectie } from '../features/woning/Sectie';
 import { formatDatum, formatEuro } from '../lib/format';
 import { KRUIMELPAD_LABEL, kruimelsWoning, terugVanWoning } from './paginaKader';
 import { MeerLink, NIET_BESCHIKBAAR, Vragenkaart, vierkanteMeters } from './paginaOnderdelen';
+import styles from './WoningPage.module.scss';
 
 const beschikbaar = (status: string) => (status === 'beschikbaar' ? undefined : NIET_BESCHIKBAAR);
 
 export function WoningPage() {
-  const { woning, bag, kadaster, woz, energielabel, veelgesteldeVragen } = useLoaderData<Woning>();
+  const { woning, bag, kadaster, woz, energielabel, veelgesteldeVragen, acties } =
+    useLoaderData<Woning>();
+  // Beheer gegevens covers all properties; the API offers it from the property (spec, 10).
+  const beheerActie = acties.find((actie) => actie.type === 'beheer-gegevens');
+  const beheer = beheerActie && routeVoorActie(beheerActie, { woningId: woning.id });
 
   return (
     <>
@@ -104,6 +113,18 @@ export function WoningPage() {
           <MeerLink actie={energielabel.actie} woningId={woning.id} tekst="Bekijk energielabel" />
         </Sectie>
       </ContentCard>
+      {beheer && (
+        <div className={styles.beheer}>
+          <LuxParagraph>
+            Bekijk aan welke bedrijven u gegevens over uw woningen hebt gegeven.
+          </LuxParagraph>
+          <LuxParagraph>
+            <Koppeling doel={beheer} pijl opAchtergrond>
+              Beheer gegevens
+            </Koppeling>
+          </LuxParagraph>
+        </div>
+      )}
       <Vragenkaart vragen={veelgesteldeVragen} />
     </>
   );

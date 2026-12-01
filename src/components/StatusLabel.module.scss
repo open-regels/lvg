@@ -1,0 +1,29 @@
+// A rounded tag in a light background with dark text; every pair is well above 4.5:1.
+.label {
+  display: inline-block;
+  padding: var(--lux-space-25) var(--lux-space-150);
+  font-size: var(--lux-font-size-body-small);
+  font-weight: var(--lux-font-weight-bold);
+  white-space: nowrap;
+  border-radius: var(--lux-border-radius-circle, 999px);
+}
+
+.actief {
+  color: var(--lux-color-donkerblauw-700);
+  background-color: var(--lux-color-lichtblauw-100);
+}
+
+.opgehaald {
+  color: var(--lux-color-groen-700);
+  background-color: var(--lux-color-groen-50);
+}
+
+.verlopen {
+  color: var(--lux-color-grijs-600);
+  background-color: var(--lux-color-grijs-200);
+}
+
+.ingetrokken {
+  color: var(--lux-color-rood-700);
+  background-color: var(--lux-color-rood-50);
+}

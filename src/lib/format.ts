@@ -30,3 +30,21 @@ export const formatGetal = (waarde: number): string => getal.format(waarde);
 export const formatRWaarde = (waarde: number): string => rWaarde.format(waarde);
 
 export const formatDatum = (iso: string): string => datum.format(new Date(`${iso}T00:00:00Z`));
+
+// A moment from the API (a date-time with its offset), shown as the time in the Netherlands.
+const momentDatum = new Intl.DateTimeFormat('nl-NL', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Europe/Amsterdam',
+});
+const momentTijd = new Intl.DateTimeFormat('nl-NL', {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Amsterdam',
+});
+
+export const formatDatumTijd = (iso: string): string => {
+  const moment = new Date(iso);
+  return `${momentDatum.format(moment)}, ${momentTijd.format(moment)}`;
+};

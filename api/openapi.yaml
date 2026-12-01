@@ -124,6 +124,14 @@ paths:
                           type: bekijk-huurwoningen
                           href: '#nog-niet-beschikbaar'
                           tekst: Bekijk huurwoningen
+                      - id: toestemmingen
+                        titel: Uw toestemmingen
+                        bron: LVG
+                        tekst: Bekijk aan welke bedrijven u toestemming hebt gegeven om gegevens over uw woning op te halen. U kunt een toestemming hier ook intrekken.
+                        actie:
+                          type: beheer-gegevens
+                          href: /api/v1/toestemmingen
+                          tekst: Beheer gegevens
         '400':
           $ref: '#/components/responses/BadRequest'
         '406':

@@ -30,6 +30,16 @@ afterEach(() => {
 });
 
 describe('WoningPage', () => {
+  it('leads to Beheer gegevens below the main card', async () => {
+    toon();
+
+    const link = await screen.findByRole('link', { name: /Beheer gegevens/ });
+    expect(link).toHaveAttribute('href', '/nl/wonen/beheer-gegevens');
+    expect(
+      screen.getByText('Bekijk aan welke bedrijven u gegevens over uw woningen hebt gegeven.')
+    ).toBeInTheDocument();
+  });
+
   it('is titled with the short address, under the list', async () => {
     toon();
 

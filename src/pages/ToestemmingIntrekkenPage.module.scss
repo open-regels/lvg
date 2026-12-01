@@ -1,0 +1,29 @@
+@use '../styles/mixins' as *;
+
+.kop {
+  margin: var(--lux-space-100) 0 0;
+  font-size: var(--lux-font-size-heading-level-3);
+  font-weight: var(--lux-font-weight-bold);
+}
+
+.gevolgen {
+  display: grid;
+  gap: var(--lux-space-100);
+  margin: 0;
+  padding-inline-start: var(--lux-space-300);
+}
+
+.fout:focus-visible {
+  outline: var(--lux-focus-outline-width, 2px) var(--lux-focus-outline-style, solid) currentColor;
+  outline-offset: var(--lux-focus-outline-offset, 2px);
+}
+
+// Mobile: both buttons full width, the primary first (spec, 10c). LUX's button keeps
+// max-inline-size: fit-content; two classes lift it.
+@media (max-width: calc(#{$breekpunt-desktop} - 1px)) {
+  .knoppen.knoppen > * {
+    flex: 1 1 100%;
+    justify-content: center;
+    max-inline-size: none;
+  }
+}

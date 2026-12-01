@@ -74,7 +74,8 @@ export function StandInFrame({ scenario, scenarioKeuze = TOON_SCENARIO_KEUZE, ch
     <div className={styles.kader}>
       <aside aria-label="Testomgeving" className={styles.band}>
         <p className={styles.bandTekst}>
-          Nagebootst MijnOverheid-kader. Geen onderdeel van de oplevering.
+          Nagebootst MijnOverheid-kader. Geen onderdeel van de oplevering. Toestemmingen die u hier
+          geeft of intrekt, worden niet bewaard.
         </p>
         {scenarioKeuze && <ScenarioSwitch scenario={scenario} />}
         <BuildLine />

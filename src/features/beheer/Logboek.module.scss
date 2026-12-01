@@ -1,0 +1,8 @@
+.logboek {
+  display: grid;
+  gap: var(--lux-space-150);
+  margin: var(--lux-space-100) 0 0;
+  padding: var(--lux-space-50) 0 var(--lux-space-50) var(--lux-space-200);
+  list-style: none;
+  border-inline-start: 3px solid var(--lux-color-grijs-300);
+}

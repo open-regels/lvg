@@ -188,7 +188,8 @@ describe('ToestemmingPage', () => {
     await user.click(screen.getByRole('button', { name: 'Toestemming geven' }));
     await screen.findByRole('alert');
 
-    const groep = screen.getByRole('radiogroup', {
+    // The page opens the choices in an effect after the alert renders, so wait for the group.
+    const groep = await screen.findByRole('radiogroup', {
       name: '2. Hoe lang mag het bedrijf de gegevens ophalen?',
     });
     expect(within(groep).getByRole('radio', { name: '14 dagen' })).toBeChecked();

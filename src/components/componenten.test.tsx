@@ -21,7 +21,9 @@ import { LabelTegel } from './LabelTegel';
 import { KnopLink } from './KnopLink';
 import { LoadState } from './LoadState';
 import { Melding } from './Melding';
+import { GegevensChips } from './GegevensChips';
 import { PageTitle } from './PageTitle';
+import { StatusLabel } from './StatusLabel';
 import { Tabel } from './Tabel';
 
 beforeEach(() => {
@@ -433,6 +435,31 @@ describe('KnopLink', () => {
     expect(screen.getByRole('link', { name: 'Terug' })).toHaveClass(
       'utrecht-button--secondary-action'
     );
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe('StatusLabel', () => {
+  it.each(['actief', 'opgehaald', 'verlopen', 'ingetrokken'] as const)(
+    "shows the API's text for %s, with a colour per status",
+    async (status) => {
+      const { container } = render(<StatusLabel status={status} tekst={`Tekst ${status}`} />);
+
+      const label = screen.getByText(`Tekst ${status}`);
+      expect(label.className).toMatch(new RegExp(status));
+      await expectNoAxeViolations(container);
+    }
+  );
+});
+
+describe('GegevensChips', () => {
+  it('lists the items as chips', async () => {
+    const { container } = render(<GegevensChips items={['Woning en dak', 'Huidige isolatie']} />);
+
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      'Woning en dak',
+      'Huidige isolatie',
+    ]);
     await expectNoAxeViolations(container);
   });
 });

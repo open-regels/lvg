@@ -16,3 +16,9 @@
 .pijl.pijl:any-link:hover {
   text-decoration-line: underline;
 }
+
+// On the page background (#fbfbfb) the brand blue gives 4.35:1; the dark blue about 6:1.
+.opAchtergrond.opAchtergrond {
+  --utrecht-link-color: var(--lux-color-donkerblauw-500);
+  --utrecht-link-visited-color: var(--lux-color-donkerblauw-500);
+}

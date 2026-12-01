@@ -14,6 +14,27 @@ export const WONEN: Kruimel = { tekst: 'Wonen', naar: WONEN_PAD };
 export const woningPad = (woningId: string) =>
   `${KOOPWONINGEN_PAD}/${encodeURIComponent(woningId)}`;
 
+/** Beheer gegevens: all of the citizen's consents, across properties (spec, section 10). */
+export const BEHEER_PAD = '/nl/wonen/beheer-gegevens';
+export const BEHEER: Kruimel = { tekst: 'Beheer gegevens', naar: BEHEER_PAD };
+
+export const toestemmingPad = (kenmerk: string) => `${BEHEER_PAD}/${encodeURIComponent(kenmerk)}`;
+
+/**
+ * The breadcrumb under Beheer gegevens: Home › Wonen › Beheer gegevens, then the company of a
+ * consent (a link when a page follows it) and the page itself.
+ */
+export function kruimelsBeheer(
+  toestemming?: { kenmerk: string; gedeeldMet: string },
+  pagina?: string
+): Kruimel[] {
+  if (!toestemming) return [HOME, WONEN, { tekst: 'Beheer gegevens' }];
+  const bedrijf = pagina
+    ? { tekst: toestemming.gedeeldMet, naar: toestemmingPad(toestemming.kenmerk) }
+    : { tekst: toestemming.gedeeldMet };
+  return [HOME, WONEN, BEHEER, bedrijf, ...(pagina ? [{ tekst: pagina }] : [])];
+}
+
 export const dakisolatiePad = (woningId: string) =>
   `${woningPad(woningId)}/energielabel/dakisolatie`;
 
