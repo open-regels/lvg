@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LVG Wonen API
-  version: 1.4.0
+  version: 1.5.0
   description: |-
     The API behind the MijnOverheid Wonen pages built by LVG. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -69,7 +69,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: LVG Wonen API
-                      version: 1.4.0
+                      version: 1.5.0
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -685,38 +685,38 @@ paths:
                           extraDikteMm: 7
                           kostenEur: 277
                           kostenPerM2Eur: 2
-                          subsidieEur: 249
-                          nettoKostenEur: 28
-                          besparingPerJaarEur: 80
-                          terugverdientijdJaar: 0.4
+                          subsidieEur: 0
+                          nettoKostenEur: 277
+                          besparingPerJaarEur: 32
+                          terugverdientijdJaar: 8.7
                         - doelRWaarde: 4
                           aanbevolen: false
                           extraDikteMm: 42
                           kostenEur: 1663
                           kostenPerM2Eur: 14
-                          subsidieEur: 1552
-                          nettoKostenEur: 111
-                          besparingPerJaarEur: 320
-                          terugverdientijdJaar: 0.3
+                          subsidieEur: 0
+                          nettoKostenEur: 1663
+                          besparingPerJaarEur: 142
+                          terugverdientijdJaar: 11.7
                         - doelRWaarde: 6
-                          aanbevolen: true
+                          aanbevolen: false
                           extraDikteMm: 112
                           kostenEur: 4435
                           kostenPerM2Eur: 37
-                          subsidieEur: 2185
-                          nettoKostenEur: 2250
-                          besparingPerJaarEur: 640
-                          terugverdientijdJaar: 3.5
-                          toelichting: 'Aanbevolen: R-waarde 6.0 m²K/W (gemarkeerd in groen) biedt de beste balans tussen investering, subsidie en terugverdientijd.'
+                          subsidieEur: 0
+                          nettoKostenEur: 4435
+                          besparingPerJaarEur: 253
+                          terugverdientijdJaar: 17.5
                         - doelRWaarde: 8
-                          aanbevolen: false
+                          aanbevolen: true
                           extraDikteMm: 182
                           kostenEur: 7207
                           kostenPerM2Eur: 60
-                          subsidieEur: 3604
-                          nettoKostenEur: 3603
-                          besparingPerJaarEur: 780
-                          terugverdientijdJaar: 4.6
+                          subsidieEur: 1950
+                          nettoKostenEur: 5257
+                          besparingPerJaarEur: 308
+                          terugverdientijdJaar: 17.1
+                          toelichting: Dit is de goedkoopste keuze waarmee u subsidie kunt krijgen.
                       uitgangspunten:
                         - label: Warmtegeleiding isolatiemateriaal
                           waarde: 0,035 W/m·K
@@ -724,6 +724,16 @@ paths:
                           waarde: € 80 per m³
                         - label: Arbeidsprijs
                           waarde: € 25 per m² per 100 mm
+                        - label: Subsidie ISDE
+                          waarde: € 16,25 per m²
+                        - label: Voorwaarde subsidie
+                          waarde: Extra isolatie minstens Rd 3,5; dak 20 tot 200 m²
+                        - label: Graaddagen per jaar
+                          waarde: '2.900'
+                        - label: Warmte per m³ gas
+                          waarde: 8,8 kWh
+                        - label: Gasprijs
+                          waarde: € 1,40 per m³
                       toelichting: Dit is een indicatie. De echte kosten hoort u van een aannemer.
                     contact:
                       organisatie: LVG
@@ -893,6 +903,20 @@ paths:
                           - dagen: 30
                             verlooptOp: '2026-12-19'
                             standaard: false
+                        toestemmingstekst:
+                          kort: U deelt eenmalig gegevens over uw woning en dak, zodat IsolatieGroep Rotterdam een offerte kan maken. U kunt deze toestemming later intrekken.
+                          juridisch: |-
+                            Voorbeeldtekst. Deze tekst is gemaakt voor deze proefomgeving en is niet juridisch gecontroleerd.
+
+                            Met deze toestemming mag IsolatieGroep Rotterdam de gegevens ophalen die u hierboven ziet. Het bedrijf gebruikt ze alleen om een offerte voor dakisolatie te maken. Het mag de gegevens niet voor iets anders gebruiken en niet aan anderen geven.
+
+                            U kiest zelf hoe lang het bedrijf de gegevens mag ophalen: 7, 14 of 30 dagen. Daarna kan het bedrijf de gegevens niet meer ophalen. Gegevens die het al heeft, bewaart het niet langer dan nodig is voor de offerte.
+
+                            Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
+
+                            U kunt deze toestemming altijd intrekken via Beheer gegevens. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+
+                            Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij IsolatieGroep Rotterdam. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
                       - id: a-4e07
                         naam: EcoTherm Isolatie
                         specialisme: Duurzame isolatie
@@ -941,6 +965,20 @@ paths:
                           - dagen: 30
                             verlooptOp: '2026-12-19'
                             standaard: false
+                        toestemmingstekst:
+                          kort: U deelt eenmalig gegevens over uw woning en dak, zodat EcoTherm Isolatie een offerte kan maken. U kunt deze toestemming later intrekken.
+                          juridisch: |-
+                            Voorbeeldtekst. Deze tekst is gemaakt voor deze proefomgeving en is niet juridisch gecontroleerd.
+
+                            Met deze toestemming mag EcoTherm Isolatie de gegevens ophalen die u hierboven ziet. Het bedrijf gebruikt ze alleen om een offerte voor dakisolatie te maken. Het mag de gegevens niet voor iets anders gebruiken en niet aan anderen geven.
+
+                            U kiest zelf hoe lang het bedrijf de gegevens mag ophalen: 7, 14 of 30 dagen. Daarna kan het bedrijf de gegevens niet meer ophalen. Gegevens die het al heeft, bewaart het niet langer dan nodig is voor de offerte.
+
+                            Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
+
+                            U kunt deze toestemming altijd intrekken via Beheer gegevens. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+
+                            Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij EcoTherm Isolatie. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
                       - id: a-c3b8
                         naam: DakTotaal B.V.
                         specialisme: Complete dakoplossingen
@@ -989,6 +1027,20 @@ paths:
                           - dagen: 30
                             verlooptOp: '2026-12-19'
                             standaard: false
+                        toestemmingstekst:
+                          kort: U deelt eenmalig gegevens over uw woning en dak, zodat DakTotaal B.V. een offerte kan maken. U kunt deze toestemming later intrekken.
+                          juridisch: |-
+                            Voorbeeldtekst. Deze tekst is gemaakt voor deze proefomgeving en is niet juridisch gecontroleerd.
+
+                            Met deze toestemming mag DakTotaal B.V. de gegevens ophalen die u hierboven ziet. Het bedrijf gebruikt ze alleen om een offerte voor dakisolatie te maken. Het mag de gegevens niet voor iets anders gebruiken en niet aan anderen geven.
+
+                            U kiest zelf hoe lang het bedrijf de gegevens mag ophalen: 7, 14 of 30 dagen. Daarna kan het bedrijf de gegevens niet meer ophalen. Gegevens die het al heeft, bewaart het niet langer dan nodig is voor de offerte.
+
+                            Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
+
+                            U kunt deze toestemming altijd intrekken via Beheer gegevens. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+
+                            Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij DakTotaal B.V.. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
                       - id: a-17fa
                         naam: WarmteWerken
                         specialisme: Energiebesparing
@@ -1037,6 +1089,20 @@ paths:
                           - dagen: 30
                             verlooptOp: '2026-12-19'
                             standaard: false
+                        toestemmingstekst:
+                          kort: U deelt eenmalig gegevens over uw woning en dak, zodat WarmteWerken een offerte kan maken. U kunt deze toestemming later intrekken.
+                          juridisch: |-
+                            Voorbeeldtekst. Deze tekst is gemaakt voor deze proefomgeving en is niet juridisch gecontroleerd.
+
+                            Met deze toestemming mag WarmteWerken de gegevens ophalen die u hierboven ziet. Het bedrijf gebruikt ze alleen om een offerte voor dakisolatie te maken. Het mag de gegevens niet voor iets anders gebruiken en niet aan anderen geven.
+
+                            U kiest zelf hoe lang het bedrijf de gegevens mag ophalen: 7, 14 of 30 dagen. Daarna kan het bedrijf de gegevens niet meer ophalen. Gegevens die het al heeft, bewaart het niet langer dan nodig is voor de offerte.
+
+                            Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
+
+                            U kunt deze toestemming altijd intrekken via Beheer gegevens. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+
+                            Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij WarmteWerken. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
                       - id: a-6d53
                         naam: IsolatieXpert
                         specialisme: Snelle service
@@ -1085,6 +1151,20 @@ paths:
                           - dagen: 30
                             verlooptOp: '2026-12-19'
                             standaard: false
+                        toestemmingstekst:
+                          kort: U deelt eenmalig gegevens over uw woning en dak, zodat IsolatieXpert een offerte kan maken. U kunt deze toestemming later intrekken.
+                          juridisch: |-
+                            Voorbeeldtekst. Deze tekst is gemaakt voor deze proefomgeving en is niet juridisch gecontroleerd.
+
+                            Met deze toestemming mag IsolatieXpert de gegevens ophalen die u hierboven ziet. Het bedrijf gebruikt ze alleen om een offerte voor dakisolatie te maken. Het mag de gegevens niet voor iets anders gebruiken en niet aan anderen geven.
+
+                            U kiest zelf hoe lang het bedrijf de gegevens mag ophalen: 7, 14 of 30 dagen. Daarna kan het bedrijf de gegevens niet meer ophalen. Gegevens die het al heeft, bewaart het niet langer dan nodig is voor de offerte.
+
+                            Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
+
+                            U kunt deze toestemming altijd intrekken via Beheer gegevens. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+
+                            Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij IsolatieXpert. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
                       - id: a-a820
                         naam: GreenRoof Solutions
                         specialisme: Groene daken & isolatie
@@ -1133,6 +1213,20 @@ paths:
                           - dagen: 30
                             verlooptOp: '2026-12-19'
                             standaard: false
+                        toestemmingstekst:
+                          kort: U deelt eenmalig gegevens over uw woning en dak, zodat GreenRoof Solutions een offerte kan maken. U kunt deze toestemming later intrekken.
+                          juridisch: |-
+                            Voorbeeldtekst. Deze tekst is gemaakt voor deze proefomgeving en is niet juridisch gecontroleerd.
+
+                            Met deze toestemming mag GreenRoof Solutions de gegevens ophalen die u hierboven ziet. Het bedrijf gebruikt ze alleen om een offerte voor dakisolatie te maken. Het mag de gegevens niet voor iets anders gebruiken en niet aan anderen geven.
+
+                            U kiest zelf hoe lang het bedrijf de gegevens mag ophalen: 7, 14 of 30 dagen. Daarna kan het bedrijf de gegevens niet meer ophalen. Gegevens die het al heeft, bewaart het niet langer dan nodig is voor de offerte.
+
+                            Meedoen is vrijwillig. Geeft u geen toestemming, dan heeft dat geen gevolgen voor u. U kunt ook zelf contact opnemen met een aannemer.
+
+                            U kunt deze toestemming altijd intrekken via Beheer gegevens. Vanaf dat moment kan het bedrijf de gegevens niet meer ophalen.
+
+                            Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij GreenRoof Solutions. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -1330,7 +1424,7 @@ components:
       description: De volledige versie van deze API.
       schema:
         type: string
-        example: 1.4.0
+        example: 1.5.0
     ContentLanguage:
       description: De taal van de teksten in het antwoord.
       schema:
@@ -2051,7 +2145,11 @@ components:
           example: 350
         terugverdientijdJaar:
           type: number
-          example: 8.8
+          nullable: true
+          description: >-
+            Kosten na subsidie gedeeld door de besparing per jaar, op één decimaal. Leeg (`null`)
+            als de keuze niets bespaart (vanaf 1.5.0).
+          example: 8.7
         toelichting:
           type: string
           description: De aanbeveling uit de beslissing, als die er is.
@@ -2070,7 +2168,7 @@ components:
             $ref: '#/components/schemas/Aannemer'
     Aannemer:
       type: object
-      required: [id, naam, specialisme, gegevenssets, termijnen]
+      required: [id, naam, specialisme, gegevenssets, termijnen, toestemmingstekst]
       properties:
         id:
           type: string
@@ -2089,6 +2187,27 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Termijn'
+        toestemmingstekst:
+          $ref: '#/components/schemas/Toestemmingstekst'
+    Toestemmingstekst:
+      type: object
+      description: >-
+        De tekst waarmee de burger toestemming geeft om gegevens met deze aannemer te delen, met
+        de naam van de aannemer al ingevuld.
+      required: [kort, juridisch]
+      properties:
+        kort:
+          type: string
+          description: Een samenvatting in één of twee zinnen, boven de knop.
+          example: >-
+            U deelt eenmalig gegevens over uw woning en dak, zodat IsolatieGroep Rotterdam een
+            offerte kan maken. U kunt deze toestemming later intrekken.
+        juridisch:
+          type: string
+          description: >-
+            De volledige tekst: wie welke gegevens ontvangt en waarom, hoe lang, dat delen
+            vrijwillig is, hoe de burger de toestemming intrekt, en de rechten van de burger
+            onder de AVG. Alinea's zijn gescheiden door een lege regel.
     Gegevensset:
       type: object
       required: [id, naam, bron, elementen, verplicht, standaardAan]

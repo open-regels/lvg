@@ -2,6 +2,23 @@
 
 All notable changes to the LVG Wonen API. Versions follow the policy in `README.md`.
 
+## 1.5.0
+
+- Every contractor in `GET /woningen/{woningId}/aannemers` carries its consent text
+  (`toestemmingstekst`, required): `kort`, a one-line summary, and `juridisch`, the full text
+  in paragraphs separated by a blank line, with the contractor's name filled in. Both are
+  sample text for this sandbox, not reviewed by a lawyer, G&B or Logius.
+- The roof insulation advice follows version 23 of the decision `bereken_isolatie_opties`. The
+  API sends seven more inputs (the ISDE subsidy per m², its minimum Rd and roof area limits,
+  heating degree days, useful heat per m³ of gas and the gas price), and `uitgangspunten`
+  lists them. Subsidy and yearly saving now follow the roof instead of fixed amounts per
+  option, and the recommended option is the cheapest one that qualifies for subsidy; when none
+  does, no option is recommended.
+- `terugverdientijdJaar` may be `null`: version 23 gives no payback time for an option that
+  saves nothing. Clients that read it show no payback time in that case.
+- The examples of `getDakisolatie`, `listAannemers`, `createToestemming` and `getToestemming`
+  are generated from the handlers, with the values of decision version 23.
+
 ## 1.4.0
 
 - Every `woning` reference (`WoningVerwijzing`) says how the citizen's list of koopwoningen

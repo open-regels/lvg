@@ -12,15 +12,24 @@ const REQUIRED_OUTPUTS = [
   'subsidie',
   'netto_kosten',
   'besparing_jaar',
-  'terugverdientijd',
 ];
+// Version 23 gives no payback time when an option saves nothing, so null is an answer too.
+const NULLABLE_OUTPUTS = ['terugverdientijd'];
 
+// Amounts and factors are Double, areas and degree days Integer (spec, "DMN").
 const VARIABLE_TYPES = {
   huidige_r_waarde: 'Double',
   dak_oppervlakte_m2: 'Double',
   lambda_w_mk: 'Double',
   materiaal_cost_per_m3: 'Integer',
   install_cost_per_m2_per_100mm: 'Integer',
+  subsidie_per_m2: 'Double',
+  subsidie_min_rd: 'Double',
+  subsidie_min_m2: 'Integer',
+  subsidie_max_m2: 'Integer',
+  graaddagen: 'Integer',
+  kwh_per_m3_gas: 'Double',
+  gasprijs_per_m3: 'Double',
   doel_r_waarde: 'Double',
 };
 
@@ -51,7 +60,12 @@ export async function evaluateIsolatie(params, { baseUrl, user, password, fetch 
   const result = Array.isArray(results) ? results[0] : undefined;
   // No matching rule, or a result without the amounts, is not an advice. Throwing lets the
   // caller report the advice as unavailable instead of inventing zero amounts.
-  const missing = REQUIRED_OUTPUTS.filter((name) => typeof result?.[name]?.value !== 'number');
+  const missing = [
+    ...REQUIRED_OUTPUTS.filter((name) => typeof result?.[name]?.value !== 'number'),
+    ...NULLABLE_OUTPUTS.filter(
+      (name) => result?.[name]?.value !== null && typeof result?.[name]?.value !== 'number'
+    ),
+  ];
   if (missing.length > 0) {
     throw new Error(`DMN evaluation gave no usable result (missing ${missing.join(', ')})`);
   }

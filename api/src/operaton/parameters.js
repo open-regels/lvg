@@ -7,6 +7,16 @@ export const LAMBDA_W_MK = 0.035;
 export const MATERIAAL_COST_PER_M3 = 80;
 export const INSTALL_COST_PER_M2_PER_100MM = 25;
 
+// DMN version 23 (spec, "DMN"): ISDE 2026 for roof insulation, one measure (RVO), and three
+// assumptions of this sandbox for the yearly saving on gas.
+export const SUBSIDIE_PER_M2 = 16.25;
+export const SUBSIDIE_MIN_RD = 3.5;
+export const SUBSIDIE_MIN_M2 = 20;
+export const SUBSIDIE_MAX_M2 = 200;
+export const GRAADDAGEN = 2900;
+export const KWH_PER_M3_GAS = 8.8;
+export const GASPRIJS_PER_M3 = 1.4;
+
 const LOCAL_BASE_URL = 'http://localhost:8081/engine-rest';
 
 /** Inputs from the building data. The roof area is the roof's own, not the floor area. */
@@ -16,6 +26,13 @@ export const buildIsolatieParams = (gebouwgegevens) => ({
   lambda_w_mk: LAMBDA_W_MK,
   materiaal_cost_per_m3: MATERIAAL_COST_PER_M3,
   install_cost_per_m2_per_100mm: INSTALL_COST_PER_M2_PER_100MM,
+  subsidie_per_m2: SUBSIDIE_PER_M2,
+  subsidie_min_rd: SUBSIDIE_MIN_RD,
+  subsidie_min_m2: SUBSIDIE_MIN_M2,
+  subsidie_max_m2: SUBSIDIE_MAX_M2,
+  graaddagen: GRAADDAGEN,
+  kwh_per_m3_gas: KWH_PER_M3_GAS,
+  gasprijs_per_m3: GASPRIJS_PER_M3,
 });
 
 /**
