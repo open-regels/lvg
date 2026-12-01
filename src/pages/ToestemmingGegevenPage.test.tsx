@@ -19,7 +19,7 @@ const toon = () =>
   renderPagina({
     patroon: PATROON,
     pad: `${DAK}/toestemming/TS-2026-1119-0001`,
-    data: contractExample('getToestemming', 200),
+    data: contractExample('createToestemming', 201),
     element: <ToestemmingGegevenPage />,
   });
 
@@ -78,7 +78,7 @@ describe('ToestemmingGegevenPage', () => {
     ).toHaveTextContent('U kunt deze toestemming altijd intrekken via Beheer gegevens.');
     expect(screen.getByRole('link', { name: 'Beheer gegevens' })).toHaveAttribute(
       'href',
-      '/nl/wonen/nog-niet-beschikbaar'
+      '/nl/wonen/beheer-gegevens'
     );
     const terug = screen.getByRole('link', { name: 'Terug naar uw woning' });
     expect(terug).toHaveAttribute('href', WONING);

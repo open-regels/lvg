@@ -7,6 +7,8 @@ export const WONEN_KAARTEN = {
     'Bekijk de gegevens van uw koopwoning: de kadastrale gegevens, de WOZ-waarde en het energielabel. U ziet ook wat betere dakisolatie kost en oplevert.',
   huurder:
     'Huurt u een woning? Hier vindt u straks de gegevens over uw huurwoning en over huurtoeslag.',
+  toestemmingen:
+    'Bekijk aan welke bedrijven u toestemming hebt gegeven om gegevens over uw woning op te halen. U kunt een toestemming hier ook intrekken.',
 };
 
 export const WOZ_UITLEG = {
@@ -61,3 +63,46 @@ export const toestemmingstekst = (naam, termijnDagen) => ({
     `Onder de AVG (Algemene verordening gegevensbescherming) hebt u rechten bij ${naam}. U mag vragen welke gegevens het bedrijf van u heeft, en u mag vragen om die gegevens te verbeteren of te verwijderen. Hebt u een klacht over hoe het bedrijf met uw gegevens omgaat? Dan kunt u die indienen bij de Autoriteit Persoonsgegevens.`,
   ].join('\n\n'),
 });
+
+// Beheer gegevens (Part 4). The texts of the four statuses, as the pages and the CSV show them;
+// the API decides the status itself (resources/toestemmingen.js).
+export const STATUS_TEKSTEN = {
+  actief: 'Actief · nog niet opgehaald',
+  opgehaald: 'Opgehaald · nog geldig',
+  verlopen: 'Verlopen',
+  ingetrokken: 'Ingetrokken',
+};
+
+export const DATUM_LABELS = {
+  actief: 'Geldig tot',
+  opgehaald: 'Geldig tot',
+  verlopen: 'Verlopen op',
+  ingetrokken: 'Ingetrokken op',
+};
+
+// The log of a consent (FR-31).
+export const LOG_TEKSTEN = {
+  gegeven: 'Toestemming gegeven',
+  opgehaald: (naam) => `Gegevens opgehaald door ${naam}`,
+  verlopen: 'Toestemming verlopen',
+  ingetrokken: 'Toestemming ingetrokken',
+};
+
+/** After data was fetched: what the citizen can do about it, under the AVG (FR-24, FR-25). */
+export const opgehaaldUitleg = (naam, datumTekst) =>
+  `Op ${datumTekst} heeft ${naam} al gegevens opgehaald. Die gegevens staan nu bij het bedrijf. Wilt u dat het bedrijf ze verwijdert? Dat vraagt u zelf aan het bedrijf. Dat is uw recht volgens de privacywet (AVG).`;
+
+/**
+ * A mock privacy contact per contractor, on the reserved .example domain, so no real address is
+ * ever shown: "DakTotaal B.V." gives privacy@daktotaal-b-v.example.
+ */
+export const privacyContact = (naam) => ({
+  naam: 'Privacyfunctionaris',
+  email: `privacy@${naam
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')}.example`,
+});
+
+export const AL_INGETROKKEN =
+  'Deze toestemming is al ingetrokken of verlopen. Bekijk het overzicht.';

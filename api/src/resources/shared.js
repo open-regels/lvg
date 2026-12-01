@@ -15,16 +15,8 @@ export const envOf = (request) => request.env ?? process.env;
 
 export const scenarioOf = (request) => resolveScenario(request.headers, envOf(request));
 
-/** Today's date in the Netherlands, as YYYY-MM-DD. */
-export const vandaag = () =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Amsterdam' }).format(new Date());
-
-/** A YYYY-MM-DD date plus a number of days, as YYYY-MM-DD. */
-export const plusDagen = (datum, dagen) => {
-  const date = new Date(`${datum}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + dagen);
-  return date.toISOString().slice(0, 10);
-};
+// Dates and times in the Netherlands live in core/tijd.js; re-exported for the resources.
+export { momentOp, nu, plusDagen, vandaag } from '../core/tijd.js';
 
 /**
  * The property and its building data, for the roof insulation flow. A property without

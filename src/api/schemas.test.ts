@@ -17,6 +17,8 @@ const CASES: Case[] = [
   ['AannemersOverzicht', schemas.AannemersOverzicht, 'listAannemers', 200],
   ['Toestemming', schemas.Toestemming, 'createToestemming', 201],
   ['Toestemming', schemas.Toestemming, 'getToestemming', 200],
+  ['Toestemming', schemas.Toestemming, 'createIntrekking', 201],
+  ['ToestemmingenOverzicht', schemas.ToestemmingenOverzicht, 'listToestemmingen', 200],
   ['Probleem', schemas.Probleem, 'getWoning', 404],
 ];
 
@@ -39,6 +41,15 @@ describe('response schemas', () => {
       delete zonder[key];
       expect(schema.safeParse(zonder).success, key).toBe(false);
     }
+  });
+
+  it('rejects a consent in the list with a status it does not know', () => {
+    const { toestemmingen } = schemas.ToestemmingenOverzicht.parse(
+      contractExample('listToestemmingen', 200)
+    );
+    const onbekend = { ...toestemmingen[0], status: 'geannuleerd' };
+
+    expect(schemas.ToestemmingInLijst.safeParse(onbekend).success).toBe(false);
   });
 
   it('rejects a calculated advice without options', () => {

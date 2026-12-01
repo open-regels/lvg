@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { lvgHandler } from './lvg.js';
 
@@ -31,6 +31,34 @@ describe('lvgHandler', () => {
     );
 
     expect(response.status).toBe(406);
+  });
+
+  it('withdraws a consent through the adapter', async () => {
+    // The history's kenmerken carry their date, which follows the API's clock.
+    vi.useFakeTimers({ now: new Date('2026-12-01T12:00:00Z'), toFake: ['Date'] });
+    const response = await lvgHandler(
+      azureRequest({
+        method: 'post',
+        url: 'https://acc.lvg.open-regels.nl/api/v1/toestemmingen/TS-2026-1126-9003/intrekking',
+      })
+    );
+
+    expect(response.status).toBe(201);
+    expect(JSON.parse(response.body).status).toBe('ingetrokken');
+    vi.useRealTimers();
+  });
+
+  it('sends a CSV body as it is, not as a JSON string', async () => {
+    const response = await lvgHandler(
+      azureRequest({
+        url: 'https://acc.lvg.open-regels.nl/api/v1/toestemmingen',
+        headers: { Accept: 'text/csv' },
+      })
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers['Content-Type']).toBe('text/csv; charset=utf-8');
+    expect(response.body.startsWith('\uFEFFKenmerk;Bedrijf;')).toBe(true);
   });
 
   it('passes a POST body on as text', async () => {

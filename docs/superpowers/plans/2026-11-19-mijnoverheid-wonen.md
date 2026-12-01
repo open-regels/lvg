@@ -976,13 +976,13 @@ via Beheer gegevens.`; no `Melding`; one H1, no second heading with the same tex
   the extended `Toestemming`, `ToestemmingInLijst`, `ToestemmingenOverzicht`, the response
   `Conflict` (409), the Wonen card `toestemmingen`, `Woning.acties`, `info.version: 1.6.0`.
 
-- [ ] **Step 1: Contract first.** Add the paths, schemas and the `Conflict` response as the
+- [x] **Step 1: Contract first.** Add the paths, schemas and the `Conflict` response as the
       spec's "Contract additions for Part 4" lists, with Dutch descriptions like the rest, and an
       example for every response (the CSV example as a `text/csv` string of the header and two
       rows). `Toestemming`'s new fields are required except `ingetrokkenOp` and
       `opgehaaldeGegevens`. Run `npm run lint:contract`. Expected: no errors. If the ADR ruleset
       objects to `intrekking` as a sub-resource or to the CSV representation, stop and ask.
-- [ ] **Step 2: Write failing tests:**
+- [x] **Step 2: Write failing tests:**
   - `toestemmingen.test.js` (mock): with the clock at 1 December 2026, `een-woning` gives the
     four history consents with the kenmerken `TS-2026-1129-9004`, `TS-2026-1126-9003`,
     `TS-2026-1022-9002`, `TS-2026-1106-9001`, the statuses `actief`, `opgehaald`, `verlopen`,
@@ -1006,16 +1006,37 @@ via Beheer gegevens.`; no `Melding`; one H1, no second heading with the same tex
   - `inhoud.test.js` finds no `{…}`; `examples.test.js` validates every new example.
   - `schemas.test.ts`: the new examples parse; a `ToestemmingInLijst` with an unknown `status`
     fails.
-- [ ] **Step 3:** Run `npm run test:api` and `npm test`. Expected: FAIL.
-- [ ] **Step 4:** Implement. The status follows the spec's order and is computed only in the API;
+- [x] **Step 3:** Run `npm run test:api` and `npm test`. Expected: FAIL.
+- [x] **Step 4:** Implement. The status follows the spec's order and is computed only in the API;
       the mock history is built from `vandaag()` on each request (so it stays consistent across
       midnight) and withdrawals are kept in a per-scenario map in the same capped memory as new
       consents. Mock privacy addresses use the `.example` domain.
-- [ ] **Step 5:** Run `npm run test:api`, `npm test`, `npm run lint:contract`,
+- [x] **Step 5:** Run `npm run test:api`, `npm test`, `npm run lint:contract`,
       `npm run typecheck`. Expected: PASS.
-- [ ] **Step 6:** `api/CHANGELOG.md`, 1.6.0: the overview and its CSV, the withdrawal, the new
+- [x] **Step 6:** `api/CHANGELOG.md`, 1.6.0: the overview and its CSV, the withdrawal, the new
       consent fields, the Wonen card and `Woning.acties`.
-- [ ] **Step 7:** After owner go-ahead, commit `feat(api): consent overview, log, withdrawal and CSV export`.
+      Done on 1 December 2026: 311 API tests, 220 front-end tests, 39 walkthroughs; the ADR
+      linter accepts the `intrekking` sub-resource and the CSV representation. Decided and
+      found: the history reaches the resource through the source layer
+      (`registers.getToestemmingHistorie`, `registers.getAannemer`); the date and time helpers
+      moved to `api/src/core/tijd.js` (re-exported by `shared.js`) to avoid an import cycle;
+      times carry the Amsterdam offset of their own date, so a history date in October gets
+      `+02:00`. An expiry is logged at 23:59 of the last valid day, and `Verlopen op` is that
+      day; WarmteWerken's fetch is at 09:30 on D−39 (the spec gives no time). The mock privacy
+      address is the name made into a slug (`privacy@daktotaal-b-v.example`). A refused
+      representation answers 406 with `Vorm niet beschikbaar`. Both hosts
+      (`api/src/functions/lvg.js` and `vite/lvgApiPlugin.js`, not in the file list) send a text
+      body unchanged instead of as a JSON string. `api/test/contract.js` picks the declared
+      media type that matches the response, and skips a header marked `required: false` (the
+      CSV's `Content-Disposition`). Tests that name a history kenmerk fix the clock. The
+      examples are generated from the handlers (clock at 19 November 2026, `drie-woningen`):
+      `getToestemming` shows the fetched history consent, with its log and the AVG box; the CSV
+      example is a JSON-escaped string, so its CR LF and byte order mark survive. Brought
+      forward from Task 30: `src/api/acties.ts` routes `beheer-gegevens` to
+      `/nl/wonen/beheer-gegevens`, so 8c keeps its link now that the API's href changed (the
+      page follows in Task 30); the 8c test reads the `createToestemming` example, the consent
+      just given.
+- [x] **Step 7:** After owner go-ahead, commit `feat(api): consent overview, log, withdrawal and CSV export`.
 
 ### Task 30: Beheer gegevens pages
 

@@ -93,6 +93,15 @@ describe('GET /woningen', () => {
 });
 
 describe('GET /woningen/{id}', () => {
+  it('offers Beheer gegevens for the whole property (1.6.0)', async () => {
+    const response = await get('/api/v1/woningen/w-7f3a');
+
+    expectValidResponse('getWoning', response);
+    expect(response.body.acties).toEqual([
+      { type: 'beheer-gegevens', href: '/api/v1/toestemmingen', tekst: 'Beheer gegevens' },
+    ]);
+  });
+
   it('returns the four summary sections, each available', async () => {
     const response = await get('/api/v1/woningen/w-7f3a');
 

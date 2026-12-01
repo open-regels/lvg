@@ -22,6 +22,7 @@ describe('routeVoorActie', () => {
       '/api/v1/woningen/w-7f3a/aannemers',
       `${WONING}/energielabel/dakisolatie/aannemer`,
     ],
+    ['beheer-gegevens', '/api/v1/toestemmingen', '/nl/wonen/beheer-gegevens'],
   ])('maps %s to its page', (type, href, naar) => {
     expect(routeVoorActie({ type, href }, context)).toEqual({ naar });
   });

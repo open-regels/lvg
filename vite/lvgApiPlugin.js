@@ -45,7 +45,11 @@ export function createApiMiddleware(handle, env) {
       for (const [name, value] of Object.entries(response.headers ?? {})) {
         res.setHeader(name, value);
       }
-      res.end(response.body === undefined ? undefined : JSON.stringify(response.body));
+      // A text body (the CSV overview) goes as it is; anything else is JSON.
+      const { body } = response;
+      res.end(
+        body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body)
+      );
     } catch (error) {
       // The name only: a message can carry request data, as in the API itself.
       console.error('[lvg-api dev]', error instanceof Error ? error.name : typeof error);

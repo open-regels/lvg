@@ -34,10 +34,13 @@ const get = (path) =>
 
 beforeEach(() => {
   vi.stubGlobal('fetch', operaton);
+  // The history's kenmerken carry their date, which follows the API's clock.
+  vi.useFakeTimers({ now: new Date('2026-12-01T12:00:00Z'), toFake: ['Date'] });
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe('mock content instead of placeholders', () => {
@@ -51,6 +54,9 @@ describe('mock content instead of placeholders', () => {
     '/api/v1/woningen/w-7f3a/dakisolatie',
     '/api/v1/woningen/w-7f3a/aannemers',
     '/api/v1/woningen/w-2c91/woz',
+    '/api/v1/toestemmingen',
+    '/api/v1/toestemmingen/TS-2026-1126-9003',
+    '/api/v1/toestemmingen/TS-2026-1022-9002',
   ])('%s carries no {…} placeholder', async (path) => {
     const response = await get(path);
 

@@ -21,10 +21,17 @@ const ROUTES: Record<string, (woning: string) => string> = {
   'deel-met-aannemer': (woning) => `${woning}/energielabel/dakisolatie/aannemer`,
 };
 
+// Actions that lead to a page outside any property (API 1.6.0).
+const ALGEMEEN: Record<string, string> = {
+  'beheer-gegevens': '/nl/wonen/beheer-gegevens',
+};
+
 export function routeVoorActie(actie: Actie, context: ActieContext = {}): Bestemming | null {
   if (actie.href.startsWith('https://')) return { extern: actie.href };
   if (actie.href === PLACEHOLDER_HREF) return { naar: NIET_BESCHIKBAAR_PAD };
   if (actie.type === 'bekijk-koopwoningen') return { naar: KOOPWONINGEN };
+  const algemeen = ALGEMEEN[actie.type];
+  if (algemeen) return { naar: algemeen };
 
   const route = ROUTES[actie.type];
   if (!route || !context.woningId) return null;
