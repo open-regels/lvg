@@ -828,15 +828,22 @@ gedeeld.` above card 1.
   `docs/superpowers/specs/2026-11-19-mijnoverheid-wonen-ux-design.md` (Sources: the old flow is
   gone)
 
-- [ ] **Step 1:** Ask the owner to stop the dev server. Delete the files and uninstall
+- [x] **Step 1:** Ask the owner to stop the dev server. Delete the files and uninstall
       `lucide-react`; the owner runs `npm ci`. Run `git ls-files 'src/**/*.js' 'src/**/*.jsx'`.
       Expected: nothing. `git grep -n "lucide\|services/\|hooks/use" -- src` returns nothing.
-- [ ] **Step 2:** Clean the configuration as listed. The dependency gate sees a removal only;
+- [x] **Step 2:** Clean the configuration as listed. The dependency gate sees a removal only;
       `dependency-register.json` needs no entry.
-- [ ] **Step 3:** Run all checks: `npm run lint`, `npm run typecheck`, `npm test`,
+- [x] **Step 3:** Run all checks: `npm run lint`, `npm run typecheck`, `npm test`,
       `npm run test:api`, `npm run lint:contract`, `npm run check-format`, `npm run build`,
       `npm run check-bundle`, `npm run test:e2e`. Expected: all pass.
-- [ ] **Step 4:** After owner go-ahead, commit `refactor: remove the single-page dashboard`.
+      Done on 1 December 2026, with the dev server stopped by the owner: the 20 files are
+      deleted and `lucide-react` is uninstalled; no `.js` or `.jsx` file is left in `src/`,
+      and nothing refers to the old code. `eslint-plugin-react` and `eslint-plugin-react-hooks`
+      stay: the TypeScript block uses them. The released SBOM of 2026.11.0 still lists
+      `lucide-react`, as it should. All checks pass: 206 front-end tests (the old services'
+      tests went with them), 262 API tests, 38 walkthroughs. The owner runs `npm ci` before the
+      next `npm run dev`.
+- [x] **Step 4:** After owner go-ahead, commit `refactor: remove the single-page dashboard`.
 
 ### Task 27: Ship Part 3
 

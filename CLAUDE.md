@@ -131,7 +131,7 @@ Before reporting a task done, run every command and show the result.
 
 | Path                   | Contents                                                                    |
 | ---------------------- | --------------------------------------------------------------------------- |
-| `src/`                 | React front-end in TypeScript; the old `.jsx` page goes in Task 26          |
+| `src/`                 | React front-end in TypeScript: pages, features, components, API client      |
 | `e2e/`                 | Playwright walkthroughs (from Task 20)                                      |
 | `api/`                 | LVG API: contract, core handlers, mock sources, Operaton (Part 1)           |
 | `dmn/`                 | DMN source for local Operaton (Part 1, Task 5)                              |

@@ -30,22 +30,22 @@ Community, strict TypeScript, SCSS modules, response validation with zod, and a 
 
 ## Sources
 
-| Source                                                                                                     | Location                                                                                           |
-| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| UX deck, October 2026 (six content pages, notes per page)                                                  | `202610_UX_Ontwerp_MijnOverheid.pdf` (supplied by the owner, not in the repository)                |
-| Figma exports, desktop and mobile per page                                                                 | `docs/LVG - Wonen - MijnOverheid - Web - G&B/`                                                     |
-| Figma file (access pending; see open questions)                                                            | `figma.com/design/CoQvDG2knkwLCPafpMqiy8`                                                          |
-| Logius connection conditions for data sources, v15                                                         | `Aansluitvoorwaarden MijnOverheid (databron)`, 11 November 2026 (text unchanged since 21 October)  |
-| Logius connection conditions for front-end code, v34                                                       | `Aansluitvoorwaarden MijnOverheid (code)`, 11 November 2026, status CONCEPT                        |
-| Logius authentication between front-end and backend, v2                                                    | `Authenticatie tussen de MijnOverheid frontend en backend`, 11 November 2026, status CONCEPT       |
-| The Logius documents as text (code, databron, authentication, frontend strategy, collaboration frameworks) | LVG claude.ai project, `logius/`                                                                   |
-| The contract as built                                                                                      | `api/openapi.yaml`, `dmn/README.md`, `SECURITY-PIPELINE.md` ("The LVG API")                        |
-| Follow-up issues                                                                                           | #35 (minor API findings, fixed in plan Part 1b), #37 (port to the MijnOverheid stack)              |
-| Consent wireframes (DvTP, stelselfunctie S02)                                                              | `docs/Wireframes/toestemming-wireframes.html`, deployed at `toestemming.open-regels.nl`            |
-| GBO global design                                                                                          | `https://ictu.github.io/GBO-GO/latest/`                                                            |
-| The old roof insulation flow (removed in Part 3, Task 26)                                                  | `src/components/RoofInsulationModal.jsx`, `src/services/operatonService.js`, `insulationParams.js` |
-| Social card source                                                                                         | `docs/social/` (plan Task 23a)                                                                     |
-| ISDE subsidy for roof insulation, 2026                                                                     | RVO: € 16,25 per m² for one measure; added insulation at least Rd 3,5 m²·K/W; 20 to 200 m²         |
+| Source                                                                                                     | Location                                                                                          |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| UX deck, October 2026 (six content pages, notes per page)                                                  | `202610_UX_Ontwerp_MijnOverheid.pdf` (supplied by the owner, not in the repository)               |
+| Figma exports, desktop and mobile per page                                                                 | `docs/LVG - Wonen - MijnOverheid - Web - G&B/`                                                    |
+| Figma file (access pending; see open questions)                                                            | `figma.com/design/CoQvDG2knkwLCPafpMqiy8`                                                         |
+| Logius connection conditions for data sources, v15                                                         | `Aansluitvoorwaarden MijnOverheid (databron)`, 11 November 2026 (text unchanged since 21 October) |
+| Logius connection conditions for front-end code, v34                                                       | `Aansluitvoorwaarden MijnOverheid (code)`, 11 November 2026, status CONCEPT                       |
+| Logius authentication between front-end and backend, v2                                                    | `Authenticatie tussen de MijnOverheid frontend en backend`, 11 November 2026, status CONCEPT      |
+| The Logius documents as text (code, databron, authentication, frontend strategy, collaboration frameworks) | LVG claude.ai project, `logius/`                                                                  |
+| The contract as built                                                                                      | `api/openapi.yaml`, `dmn/README.md`, `SECURITY-PIPELINE.md` ("The LVG API")                       |
+| Follow-up issues                                                                                           | #35 (minor API findings, fixed in plan Part 1b), #37 (port to the MijnOverheid stack)             |
+| Consent wireframes (DvTP, stelselfunctie S02)                                                              | `docs/Wireframes/toestemming-wireframes.html`, deployed at `toestemming.open-regels.nl`           |
+| GBO global design                                                                                          | `https://ictu.github.io/GBO-GO/latest/`                                                           |
+| The old roof insulation flow (removed on 1 December 2026, plan Task 26)                                    | git history only: `src/components/RoofInsulationModal.jsx`, `src/services/operatonService.js`     |
+| Social card source                                                                                         | `docs/social/` (plan Task 23a)                                                                    |
+| ISDE subsidy for roof insulation, 2026                                                                     | RVO: € 16,25 per m² for one measure; added insulation at least Rd 3,5 m²·K/W; 20 to 200 m²        |
 
 The Figma exports lack a desktop version of the landing page ("Wonen"). Its desktop layout
 comes from the deck, page 2.
@@ -643,7 +643,7 @@ oplevering.`
 | Language   | TypeScript with `strict: true` for everything in `src/`; `tsc --noEmit` in the checks                                                                                                  |
 | Routing    | React Router 7 in data mode (`createBrowserRouter` with loaders and actions), basename configurable                                                                                    |
 | Components | `@lux-design-system/components-react` and `@lux-design-system/design-tokens` (the light MijnOverheid set). `@lux-design-system/font` ships no font files, so no font is imported (#43) |
-| Styling    | SCSS modules (`Component.module.scss`) on LUX tokens (`--lux-*`). Tailwind and the PostCSS config are removed; `lucide-react` goes with the old page in Task 26                        |
+| Styling    | SCSS modules (`Component.module.scss`) on LUX tokens (`--lux-*`). Tailwind and the PostCSS config are removed; `lucide-react` went with the old page (Task 26)                         |
 | Validation | zod schemas in `src/api/schemas.ts`, one per API response, mirroring `api/openapi.yaml`                                                                                                |
 | Icons      | Local SVG components in `src/components/icons/`, `aria-hidden`                                                                                                                         |
 | Tests      | Vitest with Testing Library, jsdom and axe for components and pages; Playwright with `@axe-core/playwright` for walkthroughs                                                           |
