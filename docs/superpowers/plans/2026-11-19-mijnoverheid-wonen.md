@@ -570,10 +570,10 @@ task.
   `subsidie_min_rd`, `subsidie_min_m2`, `subsidie_max_m2`, `graaddagen`, `kwh_per_m3_gas`,
   `gasprijs_per_m3`) and the same eleven outputs, computed as the spec's "DMN" table says.
 
-- [ ] **Step 1:** Add the seven inputs to the decision. They are variables the request sends, not
+- [x] **Step 1:** Add the seven inputs to the decision. They are variables the request sends, not
       input columns of the table (like `lambda_w_mk` today). Keep the key, the three input
       columns, every output name and type, and the hit policy.
-- [ ] **Step 2:** Rewrite the output entries of the four rules:
+- [x] **Step 2:** Rewrite the output entries of the four rules:
   - `extra_dikte_mm`, `materiaal_kosten`, `installatie_kosten`, `totale_kosten`: unchanged.
   - `besparing_jaar`:
     `decimal(dak_oppervlakte_m2 * (1 / huidige_r_waarde - 1 / doel_r_waarde) * graaddagen * 24 / 1000 / kwh_per_m3_gas * gasprijs_per_m3, 0)`.
@@ -586,20 +586,30 @@ task.
   - `aanbeveling`: `if <aanbevolen expression> then "Dit is de goedkoopste keuze waarmee u subsidie kunt krijgen." else ""`.
     A decision table cannot refer to its own outputs, so the expressions are repeated, as today.
     Follow Operaton's FEEL: `not(x)`, not `not x`; `min(a, b)` with two arguments.
-- [ ] **Step 3:** `scripts/evaluate-dmn-local.sh` evaluates the decision on local Operaton for
+- [x] **Step 3:** `scripts/evaluate-dmn-local.sh` evaluates the decision on local Operaton for
       the demo roof (R 2,8; 120 m²) and the four targets, with the parameters from the spec's
       "DMN" table, and prints one line per target. It refuses any host but `localhost:8081`, like
       `deploy-dmn-local.sh`.
-- [ ] **Step 4:** Run `bash scripts/deploy-dmn-local.sh`, then `bash scripts/evaluate-dmn-local.sh`.
+- [x] **Step 4:** Run `bash scripts/deploy-dmn-local.sh`, then `bash scripts/evaluate-dmn-local.sh`.
       Expected: exactly the values in the spec's table under "Endpoints" (R 3,0: € 277, € 0,
       € 32, 8,8; R 4,0: € 1.663, € 0, € 142, 11,7; R 6,0: € 4.435, € 0, € 253, 17,5; R 8,0:
       € 7.207, € 1.950, € 308, 17,0, recommended, with the new `aanbeveling`). Then one roof of
       15 m² (no subsidy, nothing recommended) and one at R 1,0 (R 6,0 recommended: the first to
       add 3,5). A difference is a defect in the DMN, not in the spec: stop and report it.
-- [ ] **Step 5:** `dmn/README.md`: the new inputs and their meaning, the new formulas, version 23,
+- [x] **Step 5:** `dmn/README.md`: the new inputs and their meaning, the new formulas, version 23,
       that the amounts are no longer fixed per rule, the recommendation rule, and the evaluate
       script. Note that `operaton.open-regels.nl` runs version 22 until the owner deploys 23.
-- [ ] **Step 6:** After owner go-ahead, commit `feat(dmn): calculate subsidy and saving, and recommend the cheapest option with subsidy`.
+      Deviation agreed with the owner on 1 December 2026: `terugverdientijd` divides the cost
+      after subsidy by the saving as shown (`besparing_jaar`, whole euros), as the plan's
+      Step 2 formula reads. The spec's table had used the unrounded saving; it is corrected
+      to R 3,0: 8,7 and R 8,0: 17,1 (R 4,0 and R 6,0 do not change), so the citizen's own
+      sum gives the payback shown.
+      Result on local Operaton (its version 3 of the decision), 1 December 2026: the demo roof
+      gives R 3,0: € 277, € 0, € 32, 8,7; R 4,0: € 1.663, € 0, € 142, 11,7; R 6,0: € 4.435,
+      € 0, € 253, 17,5; R 8,0: € 7.207, € 1.950, € 308, 17,1, recommended with the new text.
+      A 15 m² roof: no subsidy, nothing recommended. R 1,0: R 6,0 recommended (adds 5,0; R 4,0
+      adds 3,0).
+- [x] **Step 6:** After owner go-ahead, commit `feat(dmn): calculate subsidy and saving, and recommend the cheapest option with subsidy`.
 
 ### Task 23c: Contract and API 1.5.0
 

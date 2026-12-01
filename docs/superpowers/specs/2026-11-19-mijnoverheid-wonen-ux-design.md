@@ -797,13 +797,15 @@ The other three options for this roof (R 2,8 now, 120 m²), as the DMN computes 
 
 | Target | Extra  | Cost    | ISDE    | After subsidy | Saving per year | Payback   | Recommended |
 | ------ | ------ | ------- | ------- | ------------- | --------------- | --------- | ----------- |
-| R 3,0  | 7 mm   | € 277   | € 0     | € 277         | € 32            | 8,8 jaar  | no          |
+| R 3,0  | 7 mm   | € 277   | € 0     | € 277         | € 32            | 8,7 jaar  | no          |
 | R 4,0  | 42 mm  | € 1.663 | € 0     | € 1.663       | € 142           | 11,7 jaar | no          |
 | R 6,0  | 112 mm | € 4.435 | € 0     | € 4.435       | € 253           | 17,5 jaar | no          |
-| R 8,0  | 182 mm | € 7.207 | € 1.950 | € 5.257       | € 308           | 17,0 jaar | yes         |
+| R 8,0  | 182 mm | € 7.207 | € 1.950 | € 5.257       | € 308           | 17,1 jaar | yes         |
 
 R 6,0 adds Rd 3,2, below ISDE's 3,5, so it gets no subsidy; R 8,0 adds 5,2 and is the cheapest
-option that does. The build checks these values against local Operaton (plan Task 23c).
+option that does. The payback is the cost after subsidy divided by the saving as shown, in
+whole euros, so a citizen who checks the sum gets the same answer (owner, 1 December 2026).
+The build checks these values against local Operaton (plan Tasks 23b and 23c).
 
 When Operaton is unavailable, `advies` is `{ "status": "niet-beschikbaar", "melding": { … } }`
 with a `Probleem` holding the `burgerActie`, still with HTTP 200, and `acties` lacks
@@ -863,7 +865,7 @@ existing inputs and every output name:
 | `besparing_jaar`                                                            | `dak_oppervlakte_m2 × (1 / huidige_r_waarde − 1 / doel_r_waarde) × graaddagen × 24 / 1000 / kwh_per_m3_gas × gasprijs_per_m3`, in whole euros                                                                                                           |
 | `subsidie`                                                                  | When the added insulation (`doel_r_waarde − huidige_r_waarde`) is at least `subsidie_min_rd` and the roof at least `subsidie_min_m2`: `min(dak_oppervlakte_m2, subsidie_max_m2) × subsidie_per_m2`, never more than `totale_kosten`; otherwise 0        |
 | `netto_kosten`                                                              | `totale_kosten − subsidie`                                                                                                                                                                                                                              |
-| `terugverdientijd`                                                          | `netto_kosten / besparing_jaar`, one decimal; null when there is no saving                                                                                                                                                                              |
+| `terugverdientijd`                                                          | `netto_kosten / besparing_jaar` (the saving in whole euros, as shown), one decimal; null when there is no saving                                                                                                                                        |
 | `aanbevolen`                                                                | True for the lowest target whose added insulation reaches `subsidie_min_rd` (on a roof of at least `subsidie_min_m2`): per rule, this target qualifies and the previous target does not. False otherwise; when no target qualifies, none is recommended |
 | `aanbeveling`                                                               | `Dit is de goedkoopste keuze waarmee u subsidie kunt krijgen.` when `aanbevolen`, else empty                                                                                                                                                            |
 
