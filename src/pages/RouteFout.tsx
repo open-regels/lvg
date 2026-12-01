@@ -14,12 +14,15 @@ const LATER_OPNIEUW = 'Probeer het later opnieuw.';
 
 export function RouteFout() {
   const fout = useRouteError();
-  const { woningId } = useParams();
+  const { woningId, kenmerk } = useParams();
   const revalidator = useRevalidator();
 
   const status =
     fout instanceof ApiError ? fout.status : isRouteErrorResponse(fout) ? fout.status : 500;
-  if (status === 404) return <NietGevondenPage soort={woningId ? 'woning' : 'pagina'} />;
+  if (status === 404) {
+    if (woningId && kenmerk) return <NietGevondenPage soort="toestemming" woningId={woningId} />;
+    return <NietGevondenPage soort={woningId ? 'woning' : 'pagina'} />;
+  }
 
   return (
     <>

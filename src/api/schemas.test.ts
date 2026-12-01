@@ -47,6 +47,24 @@ describe('response schemas', () => {
     expect(schemas.Advies.safeParse(advies).success).toBe(false);
   });
 
+  it('rejects a contractor without its consent text', () => {
+    const { aannemers } = schemas.AannemersOverzicht.parse(contractExample('listAannemers', 200));
+    const [eerste] = aannemers;
+    expect(eerste?.toestemmingstekst.kort).toContain(eerste?.naam);
+
+    const zonder: Record<string, unknown> = { ...eerste };
+    delete zonder.toestemmingstekst;
+    expect(schemas.Aannemer.safeParse(zonder).success).toBe(false);
+  });
+
+  it('accepts an option without a payback time', () => {
+    const { advies } = schemas.Dakisolatie.parse(contractExample('getDakisolatie', 200));
+    if (advies.status !== 'berekend') throw new Error('the first example is a calculated advice');
+    const optie = { ...advies.opties[0], terugverdientijdJaar: null };
+
+    expect(schemas.Isolatieoptie.safeParse(optie).success).toBe(true);
+  });
+
   it('rejects an unavailable advice without a message', () => {
     expect(schemas.Advies.safeParse({ status: 'niet-beschikbaar' }).success).toBe(false);
   });

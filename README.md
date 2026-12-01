@@ -111,9 +111,6 @@ Arial until #43.
 | `docs/superpowers/` | Specs and plans; the current one is `2026-11-19-mijnoverheid-wonen` |
 | `docs/runbook.md`   | The iteration loop, local setup, scenarios and review               |
 
-The old single-page dashboard (`src/hooks/`, `src/services/` and the `.jsx` components) is no
-longer in the bundle and is removed in Part 3 of the plan.
-
 ## Prerequisites
 
 - Node.js in the version named in `.nvmrc`, with npm 11.10 or newer.

@@ -14,6 +14,19 @@ export const WONEN: Kruimel = { tekst: 'Wonen', naar: WONEN_PAD };
 export const woningPad = (woningId: string) =>
   `${KOOPWONINGEN_PAD}/${encodeURIComponent(woningId)}`;
 
+export const dakisolatiePad = (woningId: string) =>
+  `${woningPad(woningId)}/energielabel/dakisolatie`;
+
+/** The breadcrumb of a step after Dakisolatie: … › Energielabel › Dakisolatie › [pagina]. */
+export const kruimelsDakisolatie = (
+  woning: { id: string; adresKort: string; overzicht?: 'lijst' | 'direct' },
+  pagina: string
+): Kruimel[] =>
+  kruimelsWoning(woning, pagina, [
+    { tekst: 'Energielabel', naar: `${woningPad(woning.id)}/energielabel` },
+    { tekst: 'Dakisolatie', naar: dakisolatiePad(woning.id) },
+  ]);
+
 /** The breadcrumb to a property's page, and on to one of its detail pages. */
 /** Where the property page's back link leads: the list, or Wonen when the list goes straight here. */
 export const terugVanWoning = (woning: { overzicht?: 'lijst' | 'direct' }) =>
@@ -23,7 +36,9 @@ export const terugVanWoning = (woning: { overzicht?: 'lijst' | 'direct' }) =>
 
 export function kruimelsWoning(
   woning: { id: string; adresKort: string; overzicht?: 'lijst' | 'direct' },
-  detailpagina?: string
+  detailpagina?: string,
+  /** Pages between the property and this one, such as Energielabel before Dakisolatie. */
+  tussenstappen: Kruimel[] = []
 ): Kruimel[] {
   // With `direct` (from the API) the list only leads back here, so it is no step on the way.
   const pad =
@@ -31,6 +46,11 @@ export function kruimelsWoning(
       ? [HOME, WONEN]
       : [HOME, WONEN, { tekst: 'Koopwoningen', naar: KOOPWONINGEN_PAD }];
   return detailpagina
-    ? [...pad, { tekst: woning.adresKort, naar: woningPad(woning.id) }, { tekst: detailpagina }]
+    ? [
+        ...pad,
+        { tekst: woning.adresKort, naar: woningPad(woning.id) },
+        ...tussenstappen,
+        { tekst: detailpagina },
+      ]
     : [...pad, { tekst: woning.adresKort }];
 }

@@ -19,6 +19,8 @@ export function renderPagina(opties: {
   pad: string;
   data: unknown;
   element: ReactNode;
+  /** Navigation state, as another page passes it with `navigate(…, { state })`. */
+  state?: unknown;
 }): ReturnType<typeof createMemoryRouter> {
   const router = createMemoryRouter(
     [
@@ -30,7 +32,7 @@ export function renderPagina(opties: {
         ],
       },
     ],
-    { initialEntries: [opties.pad] }
+    { initialEntries: [{ pathname: opties.pad, state: opties.state }] }
   );
   render(<RouterProvider router={router} />);
   return router;

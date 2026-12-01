@@ -6,10 +6,17 @@ import { DAKISOLATIE } from '../mock/veelgesteldeVragen.js';
 import { evaluateIsolatie } from '../operaton/client.js';
 import {
   buildIsolatieParams,
+  GASPRIJS_PER_M3,
+  GRAADDAGEN,
   INSTALL_COST_PER_M2_PER_100MM,
+  KWH_PER_M3_GAS,
   LAMBDA_W_MK,
   MATERIAAL_COST_PER_M3,
   operatonConfig,
+  SUBSIDIE_MAX_M2,
+  SUBSIDIE_MIN_M2,
+  SUBSIDIE_MIN_RD,
+  SUBSIDIE_PER_M2,
   TARGET_R_VALUES,
 } from '../operaton/parameters.js';
 import {
@@ -34,13 +41,38 @@ const euro = new Intl.NumberFormat('nl-NL', {
   currency: 'EUR',
   maximumFractionDigits: 0,
 });
+const euroCent = new Intl.NumberFormat('nl-NL', {
+  style: 'currency',
+  currency: 'EUR',
+  minimumFractionDigits: 2,
+});
 const decimaal = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 3 });
 
 const value = (result, name) => result?.[name]?.value;
 
-// Final amounts for the page: whole euros, payback time to one decimal.
+// The inputs the decision used, formatted for "Hoe hebben we dit berekend?".
+const UITGANGSPUNTEN = [
+  { label: 'Warmtegeleiding isolatiemateriaal', waarde: `${decimaal.format(LAMBDA_W_MK)} W/m·K` },
+  { label: 'Materiaalprijs', waarde: `${euro.format(MATERIAAL_COST_PER_M3)} per m³` },
+  {
+    label: 'Arbeidsprijs',
+    waarde: `${euro.format(INSTALL_COST_PER_M2_PER_100MM)} per m² per 100 mm`,
+  },
+  { label: 'Subsidie ISDE', waarde: `${euroCent.format(SUBSIDIE_PER_M2)} per m²` },
+  {
+    label: 'Voorwaarde subsidie',
+    waarde: `Extra isolatie minstens Rd ${decimaal.format(SUBSIDIE_MIN_RD)}; dak ${SUBSIDIE_MIN_M2} tot ${SUBSIDIE_MAX_M2} m²`,
+  },
+  { label: 'Graaddagen per jaar', waarde: decimaal.format(GRAADDAGEN) },
+  { label: 'Warmte per m³ gas', waarde: `${decimaal.format(KWH_PER_M3_GAS)} kWh` },
+  { label: 'Gasprijs', waarde: `${euroCent.format(GASPRIJS_PER_M3)} per m³` },
+];
+
+// Final amounts for the page: whole euros, payback time to one decimal, or null when the
+// decision gives none (the option saves nothing).
 function optie(doelRWaarde, result, dakoppervlakteM2) {
   const kostenEur = Math.round(value(result, 'totale_kosten') ?? 0);
+  const terugverdientijd = value(result, 'terugverdientijd');
   const toelichting = value(result, 'aanbeveling');
   return {
     doelRWaarde,
@@ -52,7 +84,8 @@ function optie(doelRWaarde, result, dakoppervlakteM2) {
     subsidieEur: Math.round(value(result, 'subsidie') ?? 0),
     nettoKostenEur: Math.round(value(result, 'netto_kosten') ?? 0),
     besparingPerJaarEur: Math.round(value(result, 'besparing_jaar') ?? 0),
-    terugverdientijdJaar: Math.round((value(result, 'terugverdientijd') ?? 0) * 10) / 10,
+    terugverdientijdJaar:
+      typeof terugverdientijd === 'number' ? Math.round(terugverdientijd * 10) / 10 : null,
     ...(toelichting ? { toelichting } : {}),
   };
 }
@@ -94,17 +127,7 @@ async function berekenAdvies(gebouwgegevens, request) {
       opties: results.map((result, i) =>
         optie(TARGET_R_VALUES[i], result, params.dak_oppervlakte_m2)
       ),
-      uitgangspunten: [
-        {
-          label: 'Warmtegeleiding isolatiemateriaal',
-          waarde: `${decimaal.format(LAMBDA_W_MK)} W/m·K`,
-        },
-        { label: 'Materiaalprijs', waarde: `${euro.format(MATERIAAL_COST_PER_M3)} per m³` },
-        {
-          label: 'Arbeidsprijs',
-          waarde: `${euro.format(INSTALL_COST_PER_M2_PER_100MM)} per m² per 100 mm`,
-        },
-      ],
+      uitgangspunten: structuredClone(UITGANGSPUNTEN),
       toelichting: 'Dit is een indicatie. De echte kosten hoort u van een aannemer.',
     };
   } catch (error) {

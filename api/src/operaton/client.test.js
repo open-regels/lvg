@@ -13,6 +13,13 @@ const params = {
   lambda_w_mk: 0.035,
   materiaal_cost_per_m3: 80,
   install_cost_per_m2_per_100mm: 25,
+  subsidie_per_m2: 16.25,
+  subsidie_min_rd: 3.5,
+  subsidie_min_m2: 20,
+  subsidie_max_m2: 200,
+  graaddagen: 2900,
+  kwh_per_m3_gas: 8.8,
+  gasprijs_per_m3: 1.4,
   doel_r_waarde: 6,
 };
 
@@ -45,9 +52,29 @@ describe('evaluateIsolatie', () => {
         lambda_w_mk: { value: 0.035, type: 'Double' },
         materiaal_cost_per_m3: { value: 80, type: 'Integer' },
         install_cost_per_m2_per_100mm: { value: 25, type: 'Integer' },
+        subsidie_per_m2: { value: 16.25, type: 'Double' },
+        subsidie_min_rd: { value: 3.5, type: 'Double' },
+        subsidie_min_m2: { value: 20, type: 'Integer' },
+        subsidie_max_m2: { value: 200, type: 'Integer' },
+        graaddagen: { value: 2900, type: 'Integer' },
+        kwh_per_m3_gas: { value: 8.8, type: 'Double' },
+        gasprijs_per_m3: { value: 1.4, type: 'Double' },
         doel_r_waarde: { value: 6, type: 'Double' },
       },
     });
+  });
+
+  it('accepts a result without a payback time: version 23 gives none when nothing is saved', async () => {
+    const zonderBesparing = {
+      ...RESULT,
+      besparing_jaar: { value: 0 },
+      terugverdientijd: { value: null },
+    };
+    const fetch = vi.fn(async () => okResponse([zonderBesparing]));
+
+    await expect(evaluateIsolatie(params, { baseUrl: BASE_URL, fetch })).resolves.toEqual(
+      zonderBesparing
+    );
   });
 
   it('sends no Authorization header without a login', async () => {

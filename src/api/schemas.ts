@@ -202,7 +202,8 @@ export const Isolatieoptie = z.object({
   subsidieEur: z.number(),
   nettoKostenEur: z.number(),
   besparingPerJaarEur: z.number(),
-  terugverdientijdJaar: z.number(),
+  // Null when the option saves nothing (API 1.5.0).
+  terugverdientijdJaar: z.number().nullable(),
   toelichting: z.string().optional(),
 });
 export type Isolatieoptie = z.infer<typeof Isolatieoptie>;
@@ -255,12 +256,18 @@ export type Gegevensset = z.infer<typeof Gegevensset>;
 export const Termijn = z.object({ dagen: geheel, verlooptOp: datum, standaard: z.boolean() });
 export type Termijn = z.infer<typeof Termijn>;
 
+// The consent text, with the contractor's name filled in by the API (API 1.5.0). `juridisch`
+// holds paragraphs separated by a blank line.
+export const Toestemmingstekst = z.object({ kort: z.string(), juridisch: z.string() });
+export type Toestemmingstekst = z.infer<typeof Toestemmingstekst>;
+
 export const Aannemer = z.object({
   id: z.string(),
   naam: z.string(),
   specialisme: z.string(),
   gegevenssets: z.array(Gegevensset),
   termijnen: z.array(Termijn),
+  toestemmingstekst: Toestemmingstekst,
 });
 export type Aannemer = z.infer<typeof Aannemer>;
 

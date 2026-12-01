@@ -1,0 +1,84 @@
+@use '../styles/mixins' as *;
+
+// The consent form after wireframe 2b: one card, a shaded summary, numbered steps, and the
+// read checkbox with the buttons below a dashed line.
+
+.samenvatting {
+  margin-block-end: var(--lux-space-300);
+  padding: var(--lux-space-100) var(--lux-space-200);
+  background-color: var(--lux-color-lichtblauw-50, var(--lux-color-grijs-100));
+  border: var(--lux-border-width-default, 1px) solid var(--lux-color-lichtblauw-200);
+  border-radius: var(--lux-border-radius-default);
+}
+
+.stap {
+  margin-block-end: var(--lux-space-300);
+}
+
+.stapKop {
+  display: flex;
+  gap: var(--lux-space-100);
+  align-items: baseline;
+  margin: 0 0 var(--lux-space-100);
+  font-size: var(--lux-font-size-body-large);
+  font-weight: var(--lux-font-weight-bold);
+}
+
+// The step number in a dark blue circle.
+.nummer {
+  display: inline-grid;
+  align-self: flex-start;
+  margin-block-start: 0.1em;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  color: var(--lux-color-foreground-on-emphasis);
+  font-size: var(--lux-font-size-body-small);
+  background-color: var(--lux-color-donkerblauw-500, var(--lux-color-brand-default));
+  border-radius: var(--lux-border-radius-circle, 50%);
+}
+
+.verborgen {
+  @include visueel-verborgen;
+}
+
+// Small explanatory text, as under the first step and at the end.
+.uitleg {
+  margin: 0 0 var(--lux-space-150);
+  color: var(--lux-color-foreground-subdued);
+  font-size: var(--lux-font-size-body-small);
+}
+
+.afronden {
+  padding-block-start: var(--lux-space-200);
+  border-block-start: var(--lux-border-width-default, 1px) dashed var(--lux-color-grijs-400);
+
+  .uitleg {
+    margin-block: var(--lux-space-200) 0;
+  }
+}
+
+.vinkje {
+  display: inline-flex;
+  gap: var(--lux-space-100);
+  align-items: center;
+}
+
+// The hint beside the disabled button, linked to it with aria-describedby.
+.hint {
+  color: var(--lux-color-foreground-subdued);
+  font-size: var(--lux-font-size-body-small);
+  font-style: italic;
+}
+
+// The error box that takes focus after a refused request: a visible focus ring around it.
+.fout {
+  margin-block-end: var(--lux-space-200);
+}
+
+.fout:focus-visible {
+  outline: var(--lux-focus-outline-width, 2px) var(--lux-focus-outline-style, solid)
+    var(--lux-focus-outline-color, currentColor);
+  outline-offset: var(--lux-focus-outline-offset, 2px);
+}

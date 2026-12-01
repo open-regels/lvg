@@ -2,6 +2,7 @@
 // quote, with what the consent may cover. The government does not rate companies, so no
 // ratings are given.
 import { json } from '../core/http.js';
+import { toestemmingstekst } from '../mock/teksten.js';
 import * as registers from '../sources/registers.js';
 import { plusDagen, scenarioOf, vandaag, woningMetDak, woningVerwijzing } from './shared.js';
 
@@ -70,6 +71,7 @@ export async function getAannemers(request) {
       specialisme: aannemer.specialisme,
       gegevenssets: structuredClone(GEGEVENSSETS),
       termijnen: aanbod,
+      toestemmingstekst: toestemmingstekst(aannemer.naam, TERMIJNEN),
     })),
   });
 }

@@ -22,27 +22,7 @@ export default [
 
   js.configs.recommended,
 
-  // Application source
-  {
-    files: ['src/**/*.{js,jsx}'],
-    languageOptions: {
-      ecmaVersion: 'latest',
-      sourceType: 'module',
-      globals: globals.browser,
-      parserOptions: { ecmaFeatures: { jsx: true } },
-    },
-    settings: { react: { version: 'detect' } },
-    plugins: { react, 'react-hooks': reactHooks },
-    rules: {
-      ...react.configs.recommended.rules,
-      ...react.configs['jsx-runtime'].rules,
-      'react/prop-types': 'off',
-      'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
-    },
-  },
-
-  // New TypeScript code: type-checked rules, and the layering of the spec ("Layers").
+  // Application source, in TypeScript: type-checked rules, and the layering of the spec ("Layers").
   ...tseslint.configs.recommendedTypeChecked.map((config) => ({
     ...config,
     files: ['src/**/*.{ts,tsx}', 'e2e/**/*.ts', 'playwright.config.ts'],
@@ -78,7 +58,7 @@ export default [
       'react-hooks/exhaustive-deps': 'warn',
     },
   },
-  // Only src/api/ talks to the network. (The old page in .jsx is removed in Task 26.)
+  // Only src/api/ talks to the network.
   {
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/api/**'],

@@ -43,6 +43,16 @@ export const Info = (props: IconProps) => (
   </Svg>
 );
 
+/** A check mark in a circle, for a box that confirms or recommends. */
+export const Vinkje = (props: IconProps) => (
+  <Svg {...props}>
+    <g>
+      <circle cx="12" cy="12" r="10" />
+      <path d="m8 12 3 3 5-6" />
+    </g>
+  </Svg>
+);
+
 /** The design's info button: an "i" in a square. */
 export const InfoVierkant = (props: IconProps) => (
   <Svg {...props}>

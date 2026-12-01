@@ -1,0 +1,10 @@
+// Level-3 headings inside "Ons advies": in the highlighted box and above the comparison.
+.kop {
+  margin: var(--lux-space-200) 0 var(--lux-space-100);
+  font-size: var(--lux-font-size-heading-level-4, var(--lux-font-size-body-large));
+  font-weight: var(--lux-font-weight-bold);
+}
+
+.berekening {
+  margin-block-start: var(--lux-space-300);
+}

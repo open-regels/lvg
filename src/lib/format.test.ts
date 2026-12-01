@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDatum, formatEuro, formatGetal } from './format';
+import { formatDatum, formatEuro, formatGetal, formatRWaarde } from './format';
 
 // Intl puts a no-break space between the euro sign and the amount.
 const NBSP = ' ';
@@ -21,5 +21,10 @@ describe('format', () => {
   it('formats a number with a decimal comma', () => {
     expect(formatGetal(2.8)).toBe('2,8');
     expect(formatGetal(0.035)).toBe('0,035');
+  });
+
+  it('formats an R-value with one decimal, as the design writes them', () => {
+    expect(formatRWaarde(8)).toBe('8,0');
+    expect(formatRWaarde(2.8)).toBe('2,8');
   });
 });

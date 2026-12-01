@@ -19,6 +19,27 @@
     <informationRequirement id="InformationRequirement_doelR">
       <requiredInput href="#InputData_doelRWaarde" />
     </informationRequirement>
+    <informationRequirement id="InformationRequirement_subsidieperm2">
+      <requiredInput href="#InputData_Subsidieperm2" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_subsidieminrd">
+      <requiredInput href="#InputData_Subsidieminrd" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_subsidieminm2">
+      <requiredInput href="#InputData_Subsidieminm2" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_subsidiemaxm2">
+      <requiredInput href="#InputData_Subsidiemaxm2" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_graaddagen">
+      <requiredInput href="#InputData_Graaddagen" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_kwhperm3gas">
+      <requiredInput href="#InputData_Kwhperm3gas" />
+    </informationRequirement>
+    <informationRequirement id="InformationRequirement_gasprijsperm3">
+      <requiredInput href="#InputData_Gasprijsperm3" />
+    </informationRequirement>
     <decisionTable id="isolatie_tabel" hitPolicy="COLLECT">
       <input id="input1" label="Bestaande R-waarde">
         <inputExpression id="inputExpression1" typeRef="double">
@@ -72,22 +93,22 @@
           <text>decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)</text>
         </outputEntry>
         <outputEntry id="rule1_output6">
-          <text>249</text>
+          <text>if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 then decimal(min(min(dak_oppervlakte_m2, subsidie_max_m2) * subsidie_per_m2, decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)), 0) else 0</text>
         </outputEntry>
         <outputEntry id="rule1_output7">
-          <text>decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10) - 249, 0)</text>
+          <text>decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0) - (if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 then decimal(min(min(dak_oppervlakte_m2, subsidie_max_m2) * subsidie_per_m2, decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)), 0) else 0)</text>
         </outputEntry>
         <outputEntry id="rule1_output8">
-          <text>80</text>
+          <text>decimal(dak_oppervlakte_m2 * (1 / huidige_r_waarde - 1 / doel_r_waarde) * graaddagen * 24 / 1000 / kwh_per_m3_gas * gasprijs_per_m3, 0)</text>
         </outputEntry>
         <outputEntry id="rule1_output9">
-          <text>decimal(((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10) - 249) / 80, 1)</text>
+          <text>if decimal(dak_oppervlakte_m2 * (1 / huidige_r_waarde - 1 / doel_r_waarde) * graaddagen * 24 / 1000 / kwh_per_m3_gas * gasprijs_per_m3, 0) &gt; 0 then decimal((decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0) - (if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 then decimal(min(min(dak_oppervlakte_m2, subsidie_max_m2) * subsidie_per_m2, decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)), 0) else 0)) / decimal(dak_oppervlakte_m2 * (1 / huidige_r_waarde - 1 / doel_r_waarde) * graaddagen * 24 / 1000 / kwh_per_m3_gas * gasprijs_per_m3, 0), 1) else null</text>
         </outputEntry>
         <outputEntry id="rule1_output10">
-          <text>""</text>
+          <text>if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 then "Dit is de goedkoopste keuze waarmee u subsidie kunt krijgen." else ""</text>
         </outputEntry>
         <outputEntry id="rule1_output11">
-          <text>false</text>
+          <text>(doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2</text>
         </outputEntry>
       </rule>
       <rule id="rule2">
@@ -116,22 +137,22 @@
           <text>decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)</text>
         </outputEntry>
         <outputEntry id="rule2_output6">
-          <text>1552</text>
+          <text>if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 then decimal(min(min(dak_oppervlakte_m2, subsidie_max_m2) * subsidie_per_m2, decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)), 0) else 0</text>
         </outputEntry>
         <outputEntry id="rule2_output7">
-          <text>decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10) - 1552, 0)</text>
+          <text>decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0) - (if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 then decimal(min(min(dak_oppervlakte_m2, subsidie_max_m2) * subsidie_per_m2, decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)), 0) else 0)</text>
         </outputEntry>
         <outputEntry id="rule2_output8">
-          <text>320</text>
+          <text>decimal(dak_oppervlakte_m2 * (1 / huidige_r_waarde - 1 / doel_r_waarde) * graaddagen * 24 / 1000 / kwh_per_m3_gas * gasprijs_per_m3, 0)</text>
         </outputEntry>
         <outputEntry id="rule2_output9">
-          <text>decimal(((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10) - 1552) / 320, 1)</text>
+          <text>if decimal(dak_oppervlakte_m2 * (1 / huidige_r_waarde - 1 / doel_r_waarde) * graaddagen * 24 / 1000 / kwh_per_m3_gas * gasprijs_per_m3, 0) &gt; 0 then decimal((decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0) - (if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 then decimal(min(min(dak_oppervlakte_m2, subsidie_max_m2) * subsidie_per_m2, decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)), 0) else 0)) / decimal(dak_oppervlakte_m2 * (1 / huidige_r_waarde - 1 / doel_r_waarde) * graaddagen * 24 / 1000 / kwh_per_m3_gas * gasprijs_per_m3, 0), 1) else null</text>
         </outputEntry>
         <outputEntry id="rule2_output10">
-          <text>""</text>
+          <text>if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 and (3.0 - huidige_r_waarde) &lt; subsidie_min_rd then "Dit is de goedkoopste keuze waarmee u subsidie kunt krijgen." else ""</text>
         </outputEntry>
         <outputEntry id="rule2_output11">
-          <text>false</text>
+          <text>(doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 and (3.0 - huidige_r_waarde) &lt; subsidie_min_rd</text>
         </outputEntry>
       </rule>
       <rule id="rule3">
@@ -160,22 +181,22 @@
           <text>decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)</text>
         </outputEntry>
         <outputEntry id="rule3_output6">
-          <text>2185</text>
+          <text>if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 then decimal(min(min(dak_oppervlakte_m2, subsidie_max_m2) * subsidie_per_m2, decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)), 0) else 0</text>
         </outputEntry>
         <outputEntry id="rule3_output7">
-          <text>decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10) - 2185, 0)</text>
+          <text>decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0) - (if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 then decimal(min(min(dak_oppervlakte_m2, subsidie_max_m2) * subsidie_per_m2, decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)), 0) else 0)</text>
         </outputEntry>
         <outputEntry id="rule3_output8">
-          <text>640</text>
+          <text>decimal(dak_oppervlakte_m2 * (1 / huidige_r_waarde - 1 / doel_r_waarde) * graaddagen * 24 / 1000 / kwh_per_m3_gas * gasprijs_per_m3, 0)</text>
         </outputEntry>
         <outputEntry id="rule3_output9">
-          <text>decimal(((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10) - 2185) / 640, 1)</text>
+          <text>if decimal(dak_oppervlakte_m2 * (1 / huidige_r_waarde - 1 / doel_r_waarde) * graaddagen * 24 / 1000 / kwh_per_m3_gas * gasprijs_per_m3, 0) &gt; 0 then decimal((decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0) - (if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 then decimal(min(min(dak_oppervlakte_m2, subsidie_max_m2) * subsidie_per_m2, decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)), 0) else 0)) / decimal(dak_oppervlakte_m2 * (1 / huidige_r_waarde - 1 / doel_r_waarde) * graaddagen * 24 / 1000 / kwh_per_m3_gas * gasprijs_per_m3, 0), 1) else null</text>
         </outputEntry>
         <outputEntry id="rule3_output10">
-          <text>"Aanbevolen: R-waarde 6.0 m²K/W (gemarkeerd in groen) biedt de beste balans tussen investering, subsidie en terugverdientijd."</text>
+          <text>if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 and (4.0 - huidige_r_waarde) &lt; subsidie_min_rd then "Dit is de goedkoopste keuze waarmee u subsidie kunt krijgen." else ""</text>
         </outputEntry>
         <outputEntry id="rule3_output11">
-          <text>true</text>
+          <text>(doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 and (4.0 - huidige_r_waarde) &lt; subsidie_min_rd</text>
         </outputEntry>
       </rule>
       <rule id="rule4">
@@ -204,22 +225,22 @@
           <text>decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)</text>
         </outputEntry>
         <outputEntry id="rule4_output6">
-          <text>3604</text>
+          <text>if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 then decimal(min(min(dak_oppervlakte_m2, subsidie_max_m2) * subsidie_per_m2, decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)), 0) else 0</text>
         </outputEntry>
         <outputEntry id="rule4_output7">
-          <text>decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10) - 3604, 0)</text>
+          <text>decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0) - (if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 then decimal(min(min(dak_oppervlakte_m2, subsidie_max_m2) * subsidie_per_m2, decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)), 0) else 0)</text>
         </outputEntry>
         <outputEntry id="rule4_output8">
-          <text>780</text>
+          <text>decimal(dak_oppervlakte_m2 * (1 / huidige_r_waarde - 1 / doel_r_waarde) * graaddagen * 24 / 1000 / kwh_per_m3_gas * gasprijs_per_m3, 0)</text>
         </outputEntry>
         <outputEntry id="rule4_output9">
-          <text>decimal(((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10) - 3604) / 780, 1)</text>
+          <text>if decimal(dak_oppervlakte_m2 * (1 / huidige_r_waarde - 1 / doel_r_waarde) * graaddagen * 24 / 1000 / kwh_per_m3_gas * gasprijs_per_m3, 0) &gt; 0 then decimal((decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0) - (if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 then decimal(min(min(dak_oppervlakte_m2, subsidie_max_m2) * subsidie_per_m2, decimal((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * dak_oppervlakte_m2 * materiaal_cost_per_m3 + dak_oppervlakte_m2 * install_cost_per_m2_per_100mm * ((doel_r_waarde - huidige_r_waarde) * lambda_w_mk * 10), 0)), 0) else 0)) / decimal(dak_oppervlakte_m2 * (1 / huidige_r_waarde - 1 / doel_r_waarde) * graaddagen * 24 / 1000 / kwh_per_m3_gas * gasprijs_per_m3, 0), 1) else null</text>
         </outputEntry>
         <outputEntry id="rule4_output10">
-          <text>""</text>
+          <text>if (doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 and (6.0 - huidige_r_waarde) &lt; subsidie_min_rd then "Dit is de goedkoopste keuze waarmee u subsidie kunt krijgen." else ""</text>
         </outputEntry>
         <outputEntry id="rule4_output11">
-          <text>false</text>
+          <text>(doel_r_waarde - huidige_r_waarde) &gt;= subsidie_min_rd and dak_oppervlakte_m2 &gt;= subsidie_min_m2 and (6.0 - huidige_r_waarde) &lt; subsidie_min_rd</text>
         </outputEntry>
       </rule>
     </decisionTable>
@@ -241,5 +262,26 @@
   </inputData>
   <inputData id="InputData_doelRWaarde" name="doel_r_waarde">
     <variable id="Variable_doelRWaarde" name="doel_r_waarde" typeRef="double" />
+  </inputData>
+  <inputData id="InputData_Subsidieperm2" name="subsidie_per_m2">
+    <variable id="Variable_Subsidieperm2" name="subsidie_per_m2" typeRef="double" />
+  </inputData>
+  <inputData id="InputData_Subsidieminrd" name="subsidie_min_rd">
+    <variable id="Variable_Subsidieminrd" name="subsidie_min_rd" typeRef="double" />
+  </inputData>
+  <inputData id="InputData_Subsidieminm2" name="subsidie_min_m2">
+    <variable id="Variable_Subsidieminm2" name="subsidie_min_m2" typeRef="integer" />
+  </inputData>
+  <inputData id="InputData_Subsidiemaxm2" name="subsidie_max_m2">
+    <variable id="Variable_Subsidiemaxm2" name="subsidie_max_m2" typeRef="integer" />
+  </inputData>
+  <inputData id="InputData_Graaddagen" name="graaddagen">
+    <variable id="Variable_Graaddagen" name="graaddagen" typeRef="integer" />
+  </inputData>
+  <inputData id="InputData_Kwhperm3gas" name="kwh_per_m3_gas">
+    <variable id="Variable_Kwhperm3gas" name="kwh_per_m3_gas" typeRef="double" />
+  </inputData>
+  <inputData id="InputData_Gasprijsperm3" name="gasprijs_per_m3">
+    <variable id="Variable_Gasprijsperm3" name="gasprijs_per_m3" typeRef="double" />
   </inputData>
 </definitions>
