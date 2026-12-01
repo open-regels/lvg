@@ -538,40 +538,253 @@ An addition by the owner on 20 November 2026, between Part 2 and Part 3 (Part 2b
 
 ## Part 3: Roof insulation and consent
 
-Branch: `feat/dakisolatie` from `acc`.
+Designed with the owner on 1 December 2026 (spec, "Part 3, 1 December 2026", sections 7 and 8,
+"DMN"). Order: the decision first (it changes the numbers every later task shows), then the
+contract and API, then the pages, then the removal of the old page.
+
+Numbering: Tasks 23b and 23c are inserted before Task 24 so that the task numbers already used
+in issues and commits stay valid. Task 23a's Step 7 (link previews) is still open; it is done in
+Task 27.
+
+Branch: `feat/dakisolatie` from an up-to-date `acc`. One pull request for the whole part.
+
+No new dependencies are expected. If one turns out to be needed, stop and ask: it needs an entry
+in `dependency-register.json` before the lockfile review lets the pull request through.
+
+Every UI component LUX brings in for the first time here (`LuxFormFieldRadioGroup`,
+`LuxFormFieldCheckbox`, `LuxButton`, `LuxFormFieldErrorMessage`) is checked against the strict
+CSP: `expectNoAxeViolations` fails on a `<style>` element, as it did for `LuxAlert`. If one adds a
+`<style>`, build its markup and LUX classes locally, as `Melding` does, and record it under the
+task.
+
+### Task 23b: DMN version 23
+
+**Files:**
+
+- Modify: `dmn/bereken_isolatie_opties.dmn`, `dmn/README.md`
+- Create: `scripts/evaluate-dmn-local.sh`
+
+**Interfaces:**
+
+- Produces: the decision `bereken_isolatie_opties` with seven new inputs (`subsidie_per_m2`,
+  `subsidie_min_rd`, `subsidie_min_m2`, `subsidie_max_m2`, `graaddagen`, `kwh_per_m3_gas`,
+  `gasprijs_per_m3`) and the same eleven outputs, computed as the spec's "DMN" table says.
+
+- [ ] **Step 1:** Add the seven inputs to the decision. They are variables the request sends, not
+      input columns of the table (like `lambda_w_mk` today). Keep the key, the three input
+      columns, every output name and type, and the hit policy.
+- [ ] **Step 2:** Rewrite the output entries of the four rules:
+  - `extra_dikte_mm`, `materiaal_kosten`, `installatie_kosten`, `totale_kosten`: unchanged.
+  - `besparing_jaar`:
+    `decimal(dak_oppervlakte_m2 * (1 / huidige_r_waarde - 1 / doel_r_waarde) * graaddagen * 24 / 1000 / kwh_per_m3_gas * gasprijs_per_m3, 0)`.
+  - `subsidie`: `if (doel_r_waarde - huidige_r_waarde) >= subsidie_min_rd and dak_oppervlakte_m2 >= subsidie_min_m2 then decimal(min(min(dak_oppervlakte_m2, subsidie_max_m2) * subsidie_per_m2, <totale_kosten expression>), 0) else 0`.
+  - `netto_kosten`: the `totale_kosten` expression minus the `subsidie` expression.
+  - `terugverdientijd`: `if <besparing_jaar expression> > 0 then decimal(<netto_kosten expression> / <besparing_jaar expression>, 1) else null`.
+  - `aanbevolen` for the rule with target `t` and previous target `p` (none for 3.0):
+    `(t - huidige_r_waarde) >= subsidie_min_rd and dak_oppervlakte_m2 >= subsidie_min_m2 and (p - huidige_r_waarde) < subsidie_min_rd`.
+    For 3.0 the last condition is left out.
+  - `aanbeveling`: `if <aanbevolen expression> then "Dit is de goedkoopste keuze waarmee u subsidie kunt krijgen." else ""`.
+    A decision table cannot refer to its own outputs, so the expressions are repeated, as today.
+    Follow Operaton's FEEL: `not(x)`, not `not x`; `min(a, b)` with two arguments.
+- [ ] **Step 3:** `scripts/evaluate-dmn-local.sh` evaluates the decision on local Operaton for
+      the demo roof (R 2,8; 120 m²) and the four targets, with the parameters from the spec's
+      "DMN" table, and prints one line per target. It refuses any host but `localhost:8081`, like
+      `deploy-dmn-local.sh`.
+- [ ] **Step 4:** Run `bash scripts/deploy-dmn-local.sh`, then `bash scripts/evaluate-dmn-local.sh`.
+      Expected: exactly the values in the spec's table under "Endpoints" (R 3,0: € 277, € 0,
+      € 32, 8,8; R 4,0: € 1.663, € 0, € 142, 11,7; R 6,0: € 4.435, € 0, € 253, 17,5; R 8,0:
+      € 7.207, € 1.950, € 308, 17,0, recommended, with the new `aanbeveling`). Then one roof of
+      15 m² (no subsidy, nothing recommended) and one at R 1,0 (R 6,0 recommended: the first to
+      add 3,5). A difference is a defect in the DMN, not in the spec: stop and report it.
+- [ ] **Step 5:** `dmn/README.md`: the new inputs and their meaning, the new formulas, version 23,
+      that the amounts are no longer fixed per rule, the recommendation rule, and the evaluate
+      script. Note that `operaton.open-regels.nl` runs version 22 until the owner deploys 23.
+- [ ] **Step 6:** After owner go-ahead, commit `feat(dmn): calculate subsidy and saving, and recommend the cheapest option with subsidy`.
+
+### Task 23c: Contract and API 1.5.0
+
+**Files:**
+
+- Modify: `api/openapi.yaml`, `api/CHANGELOG.md`, `api/src/operaton/parameters.js`,
+  `api/src/operaton/parameters.test.js`, `api/src/operaton/client.js`,
+  `api/src/operaton/client.test.js`, `api/src/resources/dakisolatie.js`,
+  `api/src/resources/dakisolatie.test.js`, `api/src/resources/aannemers.js`,
+  `api/src/resources/aannemers.test.js`, `api/src/mock/teksten.js`, `src/api/schemas.ts`,
+  `src/api/schemas.test.ts`, `api/test/inhoud.test.js`
+
+**Interfaces:**
+
+- Produces: `Aannemer.toestemmingstekst: { kort, juridisch }` (required); the DMN inputs in every
+  Operaton request; `uitgangspunten` with the new parameters; contract examples from version 23;
+  `info.version: 1.5.0`.
+
+- [ ] **Step 1: Contract first.** In `api/openapi.yaml`: add `toestemmingstekst` to `Aannemer`
+      (both strings required, with descriptions in Dutch as the other fields have); replace the
+      examples of `getDakisolatie` (both), `listAannemers`, `createToestemming` and
+      `getToestemming` with the handlers' output after Steps 3–4 (generate them, do not type
+      them); set `info.version` to `1.5.0`. Run `npm run lint:contract`. Expected: no errors.
+- [ ] **Step 2: Write failing tests:**
+  - `parameters.test.js`: `buildIsolatieParams` adds the seven inputs with the spec's values.
+  - `client.test.js`: the request sends them with the right types (`Double` for the amounts and
+    factors, `Integer` for the areas and degree days).
+  - `dakisolatie.test.js`: `uitgangspunten` lists, in this order, `Warmtegeleiding
+isolatiemateriaal`, `Materiaalprijs`, `Arbeidsprijs`, `Subsidie ISDE` (`€ 16,25 per m²`),
+    `Voorwaarde subsidie` (`Extra isolatie minstens Rd 3,5; dak 20 tot 200 m²`), `Graaddagen per
+jaar` (`2.900`), `Warmte per m³ gas` (`8,8 kWh`), `Gasprijs` (`€ 1,40 per m³`); a DMN result
+    with no `aanbevolen` true gives four options with `aanbevolen: false`; a result whose
+    `terugverdientijd` is null is accepted and the option still validates (contract: make
+    `terugverdientijdJaar` nullable if the test shows it must be, as a 1.5.0 addition).
+  - `aannemers.test.js`: every contractor has `toestemmingstekst.kort` containing its own name,
+    and a non-empty `juridisch`; `api/test/inhoud.test.js` still finds no `{…}`.
+  - `schemas.test.ts`: the contract's new examples parse; an `Aannemer` without
+    `toestemmingstekst` fails.
+- [ ] **Step 3:** Run `npm run test:api` and `npm test`. Expected: FAIL.
+- [ ] **Step 4:** Implement: the parameters, the request, the formatted `uitgangspunten`, the
+      mock consent texts in `api/src/mock/teksten.js` (B1, marked as sample text, covering what
+      the spec lists for `juridisch`), and the zod schema.
+- [ ] **Step 5:** Run `npm run test:api`, `npm test`, `npm run lint:contract`, `npm run typecheck`.
+      Expected: PASS. Then, with local Operaton on version 23, `npm run dev` and open
+      `/api/v1/woningen/w-7f3a/dakisolatie`: R 8,0 recommended, the values of Task 23b.
+- [ ] **Step 6:** `api/CHANGELOG.md`, 1.5.0: consent texts per contractor, the new assumptions,
+      examples from DMN version 23.
+- [ ] **Step 7:** After owner go-ahead, commit `feat(api): consent texts, and the subsidy and saving assumptions of DMN version 23`.
 
 ### Task 24: Dakisolatie page
 
 **Files:**
 
-- Create: `src/pages/DakisolatiePage.tsx`, its features, `src/pages/DakisolatiePage.test.tsx`, `e2e/dakisolatie.spec.ts`
+- Create: `src/pages/DakisolatiePage.tsx`, `src/pages/DakisolatiePage.test.tsx`,
+  `src/features/dakisolatie/HuidigDak.tsx`, `src/features/dakisolatie/Advies.tsx`,
+  `src/features/dakisolatie/OptieVergelijking.tsx` (with `.module.scss`),
+  `src/features/dakisolatie/VolgendeStap.tsx`, `src/components/KnopLink.tsx` (with
+  `.module.scss`), `e2e/dakisolatie.spec.ts`
+- Modify: `src/routes.tsx` (the Dakisolatie route renders the page), `src/components/Melding.tsx`
+  (type `ok`), `src/components/icons/index.tsx` (a check icon), `src/lib/format.ts` (R-values
+  with one decimal), `src/lib/format.test.ts`, `src/components/componenten.test.tsx`
 
-- [ ] **Step 1: Write failing tests** from the contract's examples: the recommended option is highlighted (`LuxAlert` type `success`) with its six values; the other options appear in a table with a caption; the assumptions accordion lists what the API sends; with the `niet-beschikbaar` example the advice card shows the `melding`'s `burgerActie` and the button `Offerte aanvragen bij een aannemer` is absent; when no option is `aanbevolen`, there is no highlighted box and the table shows all four; no axe violations. `e2e/dakisolatie.spec.ts`: from Energielabel to Dakisolatie with the real API; the advice is shown; a second test intercepts `/api/v1/woningen/*/dakisolatie` with the contract's `niet-beschikbaar` example and checks the message and the missing button; axe on both.
-- [ ] **Step 2–4:** Run (FAIL), implement with the copy from spec section 7, run `npm test`, `npm run typecheck` (PASS).
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the roof insulation advice page`.
+**Interfaces:**
+
+- Produces: `KnopLink` (a router link with LUX's primary or secondary button classes);
+  `Melding` type `ok`; `formatRWaarde(6) → '6,0'`.
+
+- [ ] **Step 1: Write failing tests**, from the contract's examples (`berekend`,
+      `niet-beschikbaar`), and one example changed in the test to have no `aanbevolen` option:
+  - Card 1 shows the four rows of spec section 7 with `Glaswol, 100 mm`, `2,8 m²·K/W` and its
+    info button, `120 m²`, `Zadeldak`, `Bron: Kadaster, BAG, LVG` and `Klopt dit niet?`.
+  - `berekend`: the `ok` box has the heading `Wij adviseren isolatie tot R 8,0.`, the DMN's text,
+    and the six values; the table has its caption, four rows, and `R 8,0 (aanbevolen)` as the
+    recommended row's header; the list (mobile) has the same four options; the accordion lists
+    every `uitgangspunt` and the date.
+  - No recommended option: no `ok` box; the sentence from the spec; the comparison is there.
+  - `niet-beschikbaar`: an error `Melding` with the `burgerActie`; no comparison; no
+    `Offerte aanvragen bij een aannemer`; card 3 says it cannot be requested now.
+  - With `deel-met-aannemer`: `Offerte aanvragen bij een aannemer` links to `…/aannemer`. The
+    ISDE link is external.
+  - With the navigation state `{ geweigerd: true }`: the info `Melding` `U heeft geen gegevens
+gedeeld.` above card 1.
+  - The breadcrumb, back link (`Energielabel`) and title; no axe violations; no `<style>`.
+  - `format.test.ts`: `formatRWaarde(8) → '8,0'`, `formatRWaarde(2.8) → '2,8'`.
+- [ ] **Step 2:** Run `npm test`. Expected: FAIL.
+- [ ] **Step 3:** Implement with the copy of spec section 7. The table and the list are both
+      rendered; `OptieVergelijking.module.scss` shows the table from 768 px and the list below
+      (`display: none` on the other). Amounts through `formatEuro`, years through `formatGetal`.
+      No arithmetic: every figure is the API's.
+- [ ] **Step 4:** `e2e/dakisolatie.spec.ts`: from the property page through Energielabel to
+      Dakisolatie with the real API: R 8,0 recommended, the table on desktop and the list on
+      mobile, axe passes. A second test intercepts `/api/v1/woningen/*/dakisolatie` with the
+      contract's `niet-beschikbaar` example and checks the message and the missing button. CSP
+      violations fail the test, as in every walkthrough.
+- [ ] **Step 5:** Run `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`,
+      `npm run check-bundle`, `npm run test:e2e` (local Operaton on version 23). Expected: PASS.
+- [ ] **Step 6:** After owner go-ahead, commit `feat: add the roof insulation advice page`.
 
 ### Task 25: Consent steps
 
 **Files:**
 
-- Create: `src/pages/AannemerKiezenPage.tsx`, `src/pages/ToestemmingPage.tsx`, `src/pages/ToestemmingGegevenPage.tsx`, their features, with tests; `e2e/toestemming.spec.ts`
+- Create: `src/pages/AannemerKiezenPage.tsx`, `src/pages/ToestemmingPage.tsx`,
+  `src/pages/ToestemmingGegevenPage.tsx`, each with a `.test.tsx`;
+  `src/features/toestemming/Gegevenssets.tsx`, `src/features/toestemming/Termijnen.tsx` (with
+  `.module.scss`); `e2e/toestemming.spec.ts`
+- Modify: `src/routes.tsx` (the three routes render their pages; the toestemming route gets an
+  `action` and a loader that reads `?aannemer=`), `src/api/acties.ts` (the routes of
+  `terug-naar-woning` and `beheer-gegevens` if the tests show they are missing),
+  `src/pages/NietGevondenPage.tsx` (a `toestemming` variant)
 
-- [ ] **Step 1: Write failing tests:** submitting 8a without a choice shows `Kies een aannemer.` at the field and focuses it; 8b shows each set with its source and either `Verplicht — staat vast` or a switch; `Toestemming geven` is disabled until the box is ticked and has an `aria-describedby` text; submitting posts the chosen contractor, the switched-on sets and the duration through a router `action`, then navigates to 8c with the kenmerk; a 400 from the API shows its `burgerActie` on the form; `Weigeren` returns to Dakisolatie with `U heeft geen gegevens gedeeld.`; 8c shows the four values; no axe violations. `e2e/toestemming.spec.ts`: the whole flow with the real API, by keyboard only, ending on 8c with a `TS-` reference; axe on each step.
-- [ ] **Step 2–4:** Run (FAIL), implement with the copy from spec section 8, run `npm test`, `npm run typecheck` (PASS). The chosen contractor travels from 8a to 8b as a search parameter holding the contractor id only.
-- [ ] **Step 5:** After owner go-ahead, commit `feat: add the contractor choice and consent steps`.
+**Interfaces:**
+
+- Consumes: `haalAannemers`, `geefToestemming`, `haalToestemming` (`src/api/wonen.ts`).
+- Produces: `toestemmingAction` (posts, redirects on 201, returns the API's `burgerActie` on
+  400); `toestemmingLoader` (redirects to 8a without a known `aannemer`).
+
+- [ ] **Step 1: Write failing tests:**
+  - 8a: one radio option per contractor with its specialism; no preselection; submitting
+    without a choice shows `Kies een aannemer.` and moves focus to the group; with a choice the
+    form goes to `…/toestemming?aannemer=a-91d2`; `Annuleren` leads to Dakisolatie.
+  - 8b loader: without `aannemer`, or with an unknown one, it redirects to 8a.
+  - 8b page: the summary (`Aanvrager`, `Doel`); four sets, the two required ones with
+    `Verplicht — staat vast` and no control, `Energiegegevens` checked, `Advies dakisolatie`
+    unchecked; three durations with `14 dagen` selected and `verloopt op [date]`; the API's
+    `kort` text; the legal text in a closed accordion; `Toestemming geven` disabled and described
+    by the hint until the box is ticked.
+  - 8b action: posts `{ aannemerId: 'a-91d2', gegevenssets: ['woning-en-dak',
+'huidige-isolatie', 'energiegegevens'], termijnDagen: 14 }` (stub `geefToestemming`) and
+    redirects to `…/toestemming/TS-2026-1119-0001`; a 400 keeps the form with the choices made
+    and shows the `burgerActie` in an error `Melding` that takes focus.
+  - `Weigeren` navigates to Dakisolatie with `{ geweigerd: true }` and posts nothing.
+  - 8c: the `ok` box, the five data-list rows, `Beheer gegevens` to "Nog niet beschikbaar",
+    `Terug naar uw woning ›` to the property; a 404 gives `Deze toestemming is niet gevonden`.
+  - Each page: breadcrumb, back link, title, no axe violations, no `<style>`.
+- [ ] **Step 2:** Run `npm test`. Expected: FAIL.
+- [ ] **Step 3:** Implement with the copy of spec section 8. The form is a React Router `Form`
+      (`method="post"` on 8b, `method="get"` on 8a); controlled state only for the read-checkbox
+      and the choices that must survive a 400. No business rule in the page: which sets are
+      required, which duration is the default and what the expiry dates are all come from the API.
+- [ ] **Step 4:** `e2e/toestemming.spec.ts`: the whole flow with the real API, by keyboard only
+      (Tab, Space, Enter), from Dakisolatie to 8c with a `TS-` reference, on both viewports; axe on
+      each step; `Weigeren` returns to Dakisolatie with the message.
+- [ ] **Step 5:** Run every check from Task 24, Step 5. Expected: PASS.
+- [ ] **Step 6:** After owner go-ahead, commit `feat: add the contractor choice and consent steps`.
 
 ### Task 26: Remove the old page
 
 **Files:**
 
-- Delete: `src/components/PageHeader.jsx`, `PublicInfoSection.jsx`, `PersonalInfoSection.jsx`, `LoginPrompt.jsx`, `RoofInsulationModal.jsx`, `DataStatus.jsx`; `src/hooks/`; `src/services/`; `src/lib/latestRequest.js` and its test
-- Modify: `README.md` (stack, structure, local setup with `api/` and Playwright), `CLAUDE.md` (repository map), `docs/runbook.md` if anything changed, `tsconfig.json` (no `.jsx` left)
+- Delete: `src/components/PageHeader.jsx`, `PublicInfoSection.jsx`, `PersonalInfoSection.jsx`,
+  `LoginPrompt.jsx`, `RoofInsulationModal.jsx`, `DataStatus.jsx`; `src/hooks/` (`useAuth.js`,
+  `useInsulationCalculation.js`, `useProperty.js`); `src/services/` (`authService`,
+  `insulationParams`, `mockPropertyData`, `operatonService`, `propertyService`, and their tests);
+  `src/lib/latestRequest.js` and its test
+- Modify: `package.json` and `package-lock.json` (uninstall `lucide-react`; drop `js,jsx` from
+  the `src/**` lint-staged pattern), `eslint.config.mjs` (remove the `src/**/*.{js,jsx}` block
+  and the comment that names Task 26; keep `eslint-plugin-react` and `eslint-plugin-react-hooks`
+  if the TypeScript block uses them), `README.md` (the paragraph on the old dashboard),
+  `CLAUDE.md` (repository map: `src/` is no longer "being replaced"),
+  `docs/superpowers/specs/2026-11-19-mijnoverheid-wonen-ux-design.md` (Sources: the old flow is
+  gone)
 
-- [ ] **Step 1:** Delete. Run `git ls-files 'src/**/*.js' 'src/**/*.jsx'` and expect nothing; `git grep -n "lucide\|tailwind" -- src` returns nothing.
-- [ ] **Step 2:** Run all checks from Task 23, Step 1. Expected: pass.
-- [ ] **Step 3:** After owner go-ahead, commit `refactor: remove the single-page dashboard`.
+- [ ] **Step 1:** Ask the owner to stop the dev server. Delete the files and uninstall
+      `lucide-react`; the owner runs `npm ci`. Run `git ls-files 'src/**/*.js' 'src/**/*.jsx'`.
+      Expected: nothing. `git grep -n "lucide\|services/\|hooks/use" -- src` returns nothing.
+- [ ] **Step 2:** Clean the configuration as listed. The dependency gate sees a removal only;
+      `dependency-register.json` needs no entry.
+- [ ] **Step 3:** Run all checks: `npm run lint`, `npm run typecheck`, `npm test`,
+      `npm run test:api`, `npm run lint:contract`, `npm run check-format`, `npm run build`,
+      `npm run check-bundle`, `npm run test:e2e`. Expected: all pass.
+- [ ] **Step 4:** After owner go-ahead, commit `refactor: remove the single-page dashboard`.
 
 ### Task 27: Ship Part 3
 
-- [ ] **Step 1:** Push and ask the owner to open a pull request into `acc`. CI runs the walkthroughs. The owner completes Woning → Energielabel → Dakisolatie → aannemer → toestemming → gegeven against local Operaton and then on the preview, desktop and mobile, once by keyboard only, with a screen reader on the consent step.
-- [ ] **Step 2:** Record the iteration in `docs/runbook.md` (what was built, what differs from the designs, open questions answered), and add to issue #37 what iteration 2 already aligned. After merge, promote to `main` when the owner says so.
+- [ ] **Step 1:** The owner deploys `dmn/bereken_isolatie_opties.dmn` (version 23) to
+      `operaton.open-regels.nl` and confirms with `GET /engine-rest/decision-definition/key/bereken_isolatie_opties`
+      that version 23 is the latest. Until then the deployed sites would show version 22's
+      numbers next to version 23's assumptions; so this comes before the pull request.
+- [ ] **Step 2:** Push and open a pull request into `acc`. CI runs every check and the
+      walkthroughs. On the preview, the owner completes Woning → Energielabel → Dakisolatie →
+      aannemer → toestemming → gegeven on desktop and at 375 px, once by keyboard only and once
+      with a screen reader on 8b, checks the console for CSP errors, and checks that the numbers
+      match the spec's table.
+- [ ] **Step 3:** Record the iteration in `docs/runbook.md` (what Part 3 built, what differs from
+      the design, the open questions answered), and update #37 with what iteration 2 aligned.
+      After the merge, promote `acc` to `main` when the owner says so; then the owner does
+      Task 23a's Step 7 (link previews) if it is still open.

@@ -226,6 +226,8 @@ Walk through each changed page:
 | Editor access to the Figma file for steven.gort@ictu.nl               | Jan (G&B)   | Reading frames directly                                     |
 | Copy for placeholders, FAQ and info buttons                           | G&B         | Final copy                                                  |
 | Answers to the spec's open questions                                  | G&B, Logius | See the spec                                                |
+| DMN version 23 deployed to `operaton.open-regels.nl`                  | Owner       | Merging Part 3 into `acc` (plan, Task 27)                   |
+| Confirmed saving assumptions (degree days, kWh per m³, gas price)     | G&B         | Final amounts; sandbox values for now (spec question 7)     |
 
 ## Iteration log
 
@@ -259,7 +261,12 @@ decisions.
   and a scenario change goes to Koopwoningen. Recorded in the plan under Task 23.
 - **Stable release:** `LVG_SCENARIOS=on` is set on the stable Static Web App, so the switch
   works there too (owner, 20 November 2026).
-- **Next:** Part 2b, a social card from the design team, before Part 3.
+- **Part 2b shipped:** social cards (Task 23a); the link-preview check (Step 7) is still open.
+- **Part 3 designed (1 December 2026):** spec sections 7 and 8 and "Part 3, 1 December 2026";
+  DMN version 23 (saving from heat loss, ISDE 2026 subsidy, the cheapest option with subsidy is
+  recommended), consent texts from the API (1.5.0), and the old page removed. Plan: Tasks
+  23b, 23c and 24–27.
+- **Next:** Part 3, from Task 23b.
 - **Built:** (to be filled in when Part 3 merges)
 
 ### Iteration 1 — started 19 November 2026
