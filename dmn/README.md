@@ -106,9 +106,10 @@ version 22 (definition id `bereken_isolatie_opties:22:767275f2-e408-11f1-938d-9e
 resource `bereken_isolatie_opties.dmn`). Its XML matches this file, and it returns
 `aanbevolen` without a login, so the deployed LVG sites can highlight the recommended option.
 
-`operaton.open-regels.nl` runs version 22 until the owner deploys version 23 there, which is
-planned before Part 3 merges into `acc`. Version 22 ignores the new inputs and keeps its fixed
-amounts and its 6.0 recommendation.
+The owner deployed version 23 to `operaton.open-regels.nl` on 1 December 2026 (definition id
+`bereken_isolatie_opties:23:5fe4974c-ed7c-11f1-938d-9ede454954c0`). For the demo roof it gives
+the same values as the local engine: R 8,0, € 5.257 after subsidy, € 308 a year, 17,1 years,
+recommended.
 
 Deploying to the public Operaton stays the owner's step: the script above only deploys locally.
 After a change here, check that both engines run the same XML.

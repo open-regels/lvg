@@ -1,0 +1,36 @@
+@use '../../styles/mixins' as *;
+
+// The table from 768 px, the list below it. display: none on the other, so a screen reader
+// meets one of the two (spec, section 7).
+.tabel {
+  display: none;
+}
+
+.lijst {
+  display: grid;
+  gap: var(--lux-space-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.optie {
+  padding-block-end: var(--lux-space-200);
+  border-block-end: var(--lux-border-width-default, 1px) solid var(--lux-color-grijs-300);
+}
+
+.kop {
+  margin: 0 0 var(--lux-space-100);
+  font-size: var(--lux-font-size-body-large);
+  font-weight: var(--lux-font-weight-bold);
+}
+
+@media (min-width: $breekpunt-desktop) {
+  .tabel {
+    display: block;
+  }
+
+  .lijst {
+    display: none;
+  }
+}

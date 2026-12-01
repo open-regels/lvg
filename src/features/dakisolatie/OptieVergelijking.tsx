@@ -1,0 +1,69 @@
+// All options side by side: a table from 768 px, a list of small cards below it. Both are
+// rendered; CSS hides one with display: none, so a screen reader meets only the other. Every
+// figure is the API's; this only formats.
+import type { Isolatieoptie } from '../../api/schemas';
+import { DataList } from '../../components/DataList';
+import { Tabel } from '../../components/Tabel';
+import { formatEuro, formatGetal, formatRWaarde } from '../../lib/format';
+import styles from './OptieVergelijking.module.scss';
+
+/** "R 8,0", and "(aanbevolen)" after it for the option the API recommends. */
+export const optieKop = (optie: Isolatieoptie) =>
+  `R ${formatRWaarde(optie.doelRWaarde)}${optie.aanbevolen ? ' (aanbevolen)' : ''}`;
+
+/** The six values of an option, labelled as in the table's columns. */
+export const optieWaarden = (optie: Isolatieoptie) => [
+  { label: 'Extra isolatie', waarde: `${formatGetal(optie.extraDikteMm)} mm` },
+  { label: 'Kosten', waarde: formatEuro(optie.kostenEur) },
+  { label: 'Subsidie', waarde: formatEuro(optie.subsidieEur) },
+  { label: 'Kosten na subsidie', waarde: formatEuro(optie.nettoKostenEur) },
+  { label: 'Besparing per jaar', waarde: formatEuro(optie.besparingPerJaarEur) },
+  {
+    label: 'Terugverdientijd',
+    // No payback time when the option saves nothing (API 1.5.0; owner, 1 December 2026).
+    waarde:
+      optie.terugverdientijdJaar === null
+        ? 'Geen besparing'
+        : `${formatGetal(optie.terugverdientijdJaar)} jaar`,
+  },
+];
+
+// The first column holds the targets; the spec names no header for it (owner to confirm).
+const KOLOMMEN = [
+  'Isoleren tot',
+  'Extra isolatie',
+  'Kosten',
+  'Subsidie',
+  'Kosten na subsidie',
+  'Besparing per jaar',
+  'Terugverdientijd',
+];
+
+export function OptieVergelijking({ opties }: { opties: Isolatieoptie[] }) {
+  return (
+    <>
+      <div className={styles.tabel}>
+        <Tabel
+          caption="Vergelijking van isolatie-opties voor uw dak"
+          kolommen={KOLOMMEN}
+          rijen={opties.map((optie) => ({
+            sleutel: String(optie.doelRWaarde),
+            kop: optieKop(optie),
+            // The recommended row is bold; its header cell says so in words, not only in weight.
+            cellen: optieWaarden(optie).map(({ label, waarde }) =>
+              optie.aanbevolen ? <strong key={label}>{waarde}</strong> : waarde
+            ),
+          }))}
+        />
+      </div>
+      <ul className={styles.lijst}>
+        {opties.map((optie) => (
+          <li key={optie.doelRWaarde} className={styles.optie}>
+            <h4 className={styles.kop}>{optieKop(optie)}</h4>
+            <DataList items={optieWaarden(optie)} />
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

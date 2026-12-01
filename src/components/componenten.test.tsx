@@ -18,7 +18,9 @@ import { FaqCard } from './FaqCard';
 import { InfoToggle } from './InfoToggle';
 import { Koppeling } from './Koppeling';
 import { LabelTegel } from './LabelTegel';
+import { KnopLink } from './KnopLink';
 import { LoadState } from './LoadState';
+import { Melding } from './Melding';
 import { PageTitle } from './PageTitle';
 import { Tabel } from './Tabel';
 
@@ -337,6 +339,59 @@ describe('ErrorState', () => {
     expect(screen.getByText('Probeer het later opnieuw.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Probeer opnieuw' }));
     expect(opnieuw).toHaveBeenCalledOnce();
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe('Melding', () => {
+  it.each([
+    ['info', 'utrecht-alert--info', null],
+    ['ok', 'utrecht-alert--ok', null],
+    ['error', 'utrecht-alert--error', 'alert'],
+  ] as const)(
+    'shows a %s box with LUX classes, announced only for an error',
+    async (type, klasse, rol) => {
+      const { container } = render(
+        <Melding type={type}>
+          <p>Tekst</p>
+        </Melding>
+      );
+
+      const doos = container.firstElementChild!;
+      expect(doos).toHaveClass('utrecht-alert', klasse);
+      expect(doos.querySelector('svg')).not.toBeNull();
+      expect(screen.queryByRole('alert')).toBe(rol ? screen.getByRole(rol) : null);
+      await expectNoAxeViolations(container);
+    }
+  );
+
+  it('marks an ok box with a check icon, not the info icon', () => {
+    const { container } = render(<Melding type="ok">Goed</Melding>);
+    const { container: info } = render(<Melding type="info">Let op</Melding>);
+
+    expect(container.querySelector('svg')?.innerHTML).not.toBe(
+      info.querySelector('svg')?.innerHTML
+    );
+  });
+});
+
+describe('KnopLink', () => {
+  it('is a link to a route that looks like a LUX button', async () => {
+    const { container } = renderMetRouter(
+      <>
+        <KnopLink naar="/nl/wonen/volgende">Offerte aanvragen</KnopLink>
+        <KnopLink naar="/nl/wonen/terug" soort="secundair">
+          Terug
+        </KnopLink>
+      </>
+    );
+
+    const primair = await screen.findByRole('link', { name: 'Offerte aanvragen' });
+    expect(primair).toHaveAttribute('href', '/nl/wonen/volgende');
+    expect(primair).toHaveClass('utrecht-button', 'utrecht-button--primary-action');
+    expect(screen.getByRole('link', { name: 'Terug' })).toHaveClass(
+      'utrecht-button--secondary-action'
+    );
     await expectNoAxeViolations(container);
   });
 });

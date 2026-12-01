@@ -15,6 +15,7 @@ import {
   haalWoz,
 } from './api/wonen';
 import { LoadState } from './components/LoadState';
+import { DakisolatiePage } from './pages/DakisolatiePage';
 import { EnergielabelPage } from './pages/EnergielabelPage';
 import { Hoofdinhoud } from './pages/Hoofdinhoud';
 import { KadasterPage } from './pages/KadasterPage';
@@ -84,7 +85,7 @@ export const routes: RouteObject[] = [
           {
             path: '/nl/wonen/koopwoningen/:woningId/energielabel/dakisolatie',
             loader: (args) => haalDakisolatie(woning(args)),
-            element: placeholder,
+            element: <DakisolatiePage />,
           },
           {
             path: '/nl/wonen/koopwoningen/:woningId/energielabel/dakisolatie/aannemer',
