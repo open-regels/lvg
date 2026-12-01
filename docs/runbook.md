@@ -53,7 +53,7 @@ a small pull request into `acc` before the promotion:
 3. **Set it by hand in the root only**: `version` in `package.json`, and in
    `package-lock.json` both the top-level `version` and `packages[""].version`. Never
    `npm version`: it coerces the number to strict SemVer and writes `2026.08.3` as
-   `2026.8.3`. Leave `api/` alone: its version is the API contract version (1.4.0 today),
+   `2026.8.3`. Leave `api/` alone: its version is the API contract version (1.5.0 today),
    which the `API-Version` header sends and `npm run test:api` ties to `api/openapi.yaml`'s
    `info.version`. It follows its own SemVer policy (`api/README.md`, "Versiebeleid") and
    moves only with a change to the contract. The header shows the root's version.
@@ -266,8 +266,26 @@ decisions.
   DMN version 23 (saving from heat loss, ISDE 2026 subsidy, the cheapest option with subsidy is
   recommended), consent texts from the API (1.5.0), and the old page removed. Plan: Tasks
   23b, 23c and 24–27.
-- **Next:** Part 3, from Task 23b.
-- **Built:** (to be filled in when Part 3 merges)
+- **Part 3 shipped:** #53 merged into `acc` on 1 December 2026. DMN version 23 (deployed to
+  `operaton.open-regels.nl` by the owner the same day), API 1.5.0 with consent texts per
+  contractor, the Dakisolatie page, the consent steps (Kies een aannemer, Toestemming,
+  Toestemming gegeven) and the removal of the old dashboard. 206 front-end and 262 API
+  tests, 38 walkthroughs. The owner merged #53 without reporting walkthrough findings.
+- **Differences from design, decided:** the payback divides by the saving as shown (R 3,0:
+  8,7; R 8,0: 17,1 jaar); an option that saves nothing shows `Geen besparing`; the
+  comparison table's first column is `Isoleren tot`; the consent page follows wireframe 2b
+  after a first build that did not (owner), with a checkbox instead of the switch, the data
+  sets and purpose from the API, and the durations as radio options. Copy written where the
+  spec had none, open for G&B: `Isoleren tot`, `Termijn`, `Optioneel — u kiest zelf of u
+dit deelt.` Recorded in the plan under Tasks 23b to 26.
+- **Open questions answered:** 7 (subsidy and saving: DMN version 23 computes both from the
+  roof, with ISDE 2026 and three sandbox assumptions for the saving) and 13 (an unknown
+  consent reference gets its own not-found page).
+- **Found for the port:** `LuxFormFieldCheckbox` does not send its value in a native form;
+  added to #37 with what iteration 2 aligned.
+- **Next:** another pass on the consent management page (Beheer gegevens), from a handoff the
+  owner delivers next. Release 2026.12.0 (with the API SBOM for 1.5.0), the promotion to
+  `main` and the link-preview check of Task 23a, Step 7 wait for it (owner, 1 December 2026).
 
 ### Iteration 1 — started 19 November 2026
 
