@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 
 import { parse } from 'yaml';
 
-import { expect, expectAccessible, test } from './support';
+import { ADVIES_BEREKEND, expect, expectAccessible, test } from './support';
 
 type Media = { examples?: Record<string, { value: unknown }> };
 type Operation = {
@@ -36,7 +36,9 @@ test('from the property to the roof insulation advice, accessibly', async ({ pag
   await page.getByRole('link', { name: /Bekijk energielabel/ }).click();
   await page.getByRole('link', { name: /Bekijk advies dakisolatie/ }).click();
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Dakisolatie' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dakisolatie' })).toBeVisible(
+    ADVIES_BEREKEND
+  );
   await expect(
     page.getByRole('heading', { level: 3, name: 'Wij adviseren isolatie tot R 8,0.' })
   ).toBeVisible();

@@ -34,7 +34,7 @@ export function Gegevenssets({ sets, gekozen, onKies }: Props) {
               <h3 id={`set-${set.id}`} className={styles.naam}>
                 {set.naam}
               </h3>
-              <span className={styles.bron}>{`· bron: ${set.bron}`}</span>
+              <span className={styles.bron}>{`bron: ${set.bron}`}</span>
               {set.verplicht ? (
                 <>
                   <input type="hidden" name="gegevenssets" value={set.id} />

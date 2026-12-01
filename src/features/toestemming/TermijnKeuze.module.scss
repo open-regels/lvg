@@ -1,0 +1,36 @@
+@use '../../styles/mixins' as *;
+
+.termijn {
+  margin-block: var(--lux-space-100);
+}
+
+// The chosen duration and "Aanpassen" on one line; "Aanpassen" wraps under it when narrow.
+.regel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-50) var(--lux-space-200);
+  align-items: baseline;
+  margin: 0;
+}
+
+// A button that looks like a link (wireframe 2b), with a visible focus ring.
+.aanpassen {
+  padding: 0;
+  color: var(--lux-color-brand-default);
+  font: inherit;
+  font-weight: var(--lux-font-weight-bold);
+  text-decoration-line: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.aanpassen:focus-visible {
+  outline: var(--lux-focus-outline-width, 2px) var(--lux-focus-outline-style, solid) currentColor;
+  outline-offset: var(--lux-focus-outline-offset, 2px);
+}
+
+.groep {
+  margin: var(--lux-space-200) 0 0;
+  padding: 0;
+}

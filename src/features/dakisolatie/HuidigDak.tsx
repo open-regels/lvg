@@ -26,6 +26,7 @@ export function HuidigDak({ dak, klopDitNiet }: Props) {
         Dit zijn de gegevens over uw dak die wij voor de berekening gebruiken.
       </LuxParagraph>
       <DataList
+        infoNaWaarde
         items={[
           {
             label: 'Huidige isolatie',

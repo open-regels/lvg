@@ -48,6 +48,27 @@ describe('ContentCard', () => {
 });
 
 describe('DataList', () => {
+  it('can place an info button right after the value instead of at the end of the row', () => {
+    const { container } = render(
+      <DataList
+        infoNaWaarde
+        items={[{ label: 'R-waarde', waarde: '2,8', info: <button type="button">i</button> }]}
+      />
+    );
+
+    const waarde = container.querySelector('dd')!;
+    expect(waarde.className).toMatch(/naWaarde/);
+    expect(waarde.querySelector('button')).not.toBeNull();
+  });
+
+  it('has a compact variant with label and value on one line', () => {
+    const { container } = render(
+      <DataList compact items={[{ label: 'Kosten', waarde: '€ 277' }]} />
+    );
+
+    expect(container.querySelector('dl')!.className).toMatch(/compact/);
+  });
+
   it('leaves out a row whose value the API did not send', () => {
     const { container } = render(
       <DataList
@@ -308,6 +329,26 @@ describe('Tabel', () => {
         .getAllByRole('columnheader')
         .map((th) => th.textContent)
     ).toEqual(['Doel', 'Kosten']);
+    await expectNoAxeViolations(container);
+  });
+
+  it('can hide its caption visually, and keep amounts on one line, right-aligned', async () => {
+    const { container } = render(
+      <Tabel
+        caption="Alle opties"
+        verborgenBijschrift
+        getallen
+        kolommen={['Doel', 'Kosten na subsidie']}
+        rijen={[{ sleutel: 'r3', kop: 'R 3', cellen: ['€ 277'] }]}
+      />
+    );
+
+    const tabel = screen.getByRole('table', { name: 'Alle opties' });
+    expect(tabel.querySelector('caption')?.className).toMatch(/verborgen/);
+    expect(within(tabel).getByRole('cell').className).toMatch(/getal/);
+    const [eerste, tweede] = within(tabel).getAllByRole('columnheader');
+    expect(eerste?.className).not.toMatch(/getal/);
+    expect(tweede?.className).toMatch(/getal/);
     await expectNoAxeViolations(container);
   });
 });

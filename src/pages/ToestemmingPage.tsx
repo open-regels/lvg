@@ -20,7 +20,7 @@ import { Melding } from '../components/Melding';
 import { PageTitle } from '../components/PageTitle';
 import { Gegevenssets } from '../features/toestemming/Gegevenssets';
 import { JuridischeTekst } from '../features/toestemming/JuridischeTekst';
-import { Termijnen } from '../features/toestemming/Termijnen';
+import { TermijnKeuze } from '../features/toestemming/TermijnKeuze';
 import formulier from './Formulier.module.scss';
 import styles from './ToestemmingPage.module.scss';
 import { dakisolatiePad, KRUIMELPAD_LABEL, kruimelsDakisolatie } from './paginaKader';
@@ -80,8 +80,11 @@ const alineas = (tekst: string) =>
  * A numbered step of the form, as in wireframe 2b: the number in a circle, a compact heading.
  * The heading's name keeps the number ("1. Welke …") for a screen reader.
  */
-function Stap({ nummer, kop, children }: { nummer: number; kop: string; children: ReactNode }) {
-  const id = useId();
+type StapProps = { nummer: number; kop: string; kopId?: string; children: ReactNode };
+
+function Stap({ nummer, kop, kopId, children }: StapProps) {
+  const eigenId = useId();
+  const id = kopId ?? eigenId;
   return (
     <section aria-labelledby={id} className={styles.stap}>
       <h2 id={id} className={styles.stapKop}>
@@ -110,10 +113,16 @@ export function ToestemmingPage() {
   );
   const standaard = aannemer.termijnen.find((termijn) => termijn.standaard);
   const [termijn, setTermijn] = useState(standaard ? String(standaard.dagen) : '');
+  const [termijnOpen, setTermijnOpen] = useState(false);
+  const termijnKop = useId();
   const [gelezen, setGelezen] = useState(false);
 
   useEffect(() => {
-    if (fout) foutRef.current?.focus();
+    // After a refused request the choices are open, with the citizen's choice in them.
+    if (fout) {
+      setTermijnOpen(true);
+      foutRef.current?.focus();
+    }
   }, [fout]);
 
   const kies = (id: string, delen: boolean) =>
@@ -131,7 +140,7 @@ export function ToestemmingPage() {
         kruimelpad={{ label: KRUIMELPAD_LABEL, items: kruimelsDakisolatie(woning, 'Toestemming') }}
         terug={{ tekst: 'Aannemer kiezen', naar: `${dakisolatie}/aannemer` }}
       />
-      <ContentCard>
+      <ContentCard className={styles.kaart}>
         <div className={styles.samenvatting}>
           <DataList
             items={[
@@ -156,8 +165,15 @@ export function ToestemmingPage() {
             </p>
             <Gegevenssets sets={aannemer.gegevenssets} gekozen={gekozen} onKies={kies} />
           </Stap>
-          <Stap nummer={2} kop="Hoe lang mag het bedrijf de gegevens ophalen?">
-            <Termijnen termijnen={aannemer.termijnen} gekozen={termijn} onKies={setTermijn} />
+          <Stap nummer={2} kop="Hoe lang mag het bedrijf de gegevens ophalen?" kopId={termijnKop}>
+            <TermijnKeuze
+              termijnen={aannemer.termijnen}
+              gekozen={termijn}
+              onKies={setTermijn}
+              open={termijnOpen}
+              onOpen={setTermijnOpen}
+              kopId={termijnKop}
+            />
           </Stap>
           <Stap nummer={3} kop="In het kort">
             <LuxParagraph>{aannemer.toestemmingstekst.kort}</LuxParagraph>
@@ -180,7 +196,14 @@ export function ToestemmingPage() {
                 {GELEZEN}
               </label>
             </span>
-            <div className={formulier.knoppen}>
+            {/* After the checkbox in the DOM: beside the buttons on desktop, under the checkbox
+                on mobile. */}
+            {!gelezen && (
+              <span id={hintId} className={styles.hint}>
+                {EERST_AANVINKEN}
+              </span>
+            )}
+            <div className={`${formulier.knoppen} ${styles.knoppen}`}>
               <LuxButton
                 type="submit"
                 appearance="primary-action-button"
@@ -196,11 +219,6 @@ export function ToestemmingPage() {
               >
                 Weigeren
               </LuxButton>
-              {!gelezen && (
-                <span id={hintId} className={styles.hint}>
-                  {EERST_AANVINKEN}
-                </span>
-              )}
             </div>
             <p className={styles.uitleg}>
               Meedoen is vrijwillig. U kunt ook zelf contact opnemen met een aannemer.

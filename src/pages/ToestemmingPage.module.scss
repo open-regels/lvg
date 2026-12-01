@@ -50,12 +50,17 @@
   font-size: var(--lux-font-size-body-small);
 }
 
+// The read checkbox, the hint and the buttons, below a dashed line. In the DOM the hint follows
+// the checkbox; on desktop it sits beside the buttons (wireframe 2b), on mobile under the
+// checkbox.
 .afronden {
+  display: grid;
+  gap: var(--lux-space-150);
   padding-block-start: var(--lux-space-200);
   border-block-start: var(--lux-border-width-default, 1px) dashed var(--lux-color-grijs-400);
 
-  .uitleg {
-    margin-block: var(--lux-space-200) 0;
+  > .uitleg {
+    margin-block: var(--lux-space-50) 0;
   }
 }
 
@@ -65,8 +70,13 @@
   align-items: center;
 }
 
+.knoppen.knoppen {
+  margin-block-start: 0;
+}
+
 // The hint beside the disabled button, linked to it with aria-describedby.
 .hint {
+  align-self: center;
   color: var(--lux-color-foreground-subdued);
   font-size: var(--lux-font-size-body-small);
   font-style: italic;
@@ -81,4 +91,52 @@
   outline: var(--lux-focus-outline-width, 2px) var(--lux-focus-outline-style, solid)
     var(--lux-focus-outline-color, currentColor);
   outline-offset: var(--lux-focus-outline-offset, 2px);
+}
+
+@media (min-width: $breekpunt-desktop) {
+  // The steps' content lines up with the heading's text, after the number.
+  .stap > :not(h2) {
+    margin-inline-start: calc(1.5rem + var(--lux-space-100));
+  }
+
+  .afronden {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      'vinkje vinkje'
+      'knoppen hint'
+      'uitleg uitleg';
+
+    > .vinkje {
+      grid-area: vinkje;
+    }
+
+    > .hint {
+      grid-area: hint;
+    }
+
+    > .knoppen {
+      grid-area: knoppen;
+    }
+
+    > .uitleg {
+      grid-area: uitleg;
+    }
+  }
+}
+
+// Mobile (spec 8b, Part 4): less padding in the card, full-width buttons, primary first.
+@media (max-width: calc(#{$breekpunt-desktop} - 1px)) {
+  .kaart.kaart {
+    padding-inline: var(--lux-space-200);
+  }
+
+  // LUX's button keeps max-inline-size: fit-content; lifted here so both fill the width.
+  .knoppen.knoppen > * {
+    flex: 1 1 100%;
+    max-inline-size: none;
+  }
+
+  .hint {
+    padding-inline-start: calc(1.5rem + var(--lux-space-100));
+  }
 }

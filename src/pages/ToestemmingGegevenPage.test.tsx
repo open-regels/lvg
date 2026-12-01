@@ -49,14 +49,16 @@ describe('ToestemmingGegevenPage', () => {
   it('confirms what was shared with whom, until when, with its reference', async () => {
     toon();
 
-    const bevestiging = (
-      await screen.findByText(
-        'IsolatieGroep Rotterdam kan uw gegevens nu ophalen om een offerte te maken.'
-      )
-    ).closest('.utrecht-alert')!;
-    expect(bevestiging).toHaveClass('utrecht-alert--ok');
+    // Wireframe 2c: a lead sentence under a check mark, no alert box, no second heading.
+    const zin = await screen.findByText(
+      'IsolatieGroep Rotterdam kan uw gegevens nu ophalen om een offerte te maken.'
+    );
+    expect(zin).toHaveClass('utrecht-paragraph--lead');
+    expect(document.querySelector('.utrecht-alert')).toBeNull();
+    expect(screen.getAllByRole('heading', { name: 'Toestemming gegeven' })).toHaveLength(1);
 
     const lijst = document.querySelector<HTMLElement>('main dl')!;
+    expect(lijst.parentElement!.className).toMatch(/samenvatting/);
     expect(lijst).toHaveTextContent('Gedeeld metIsolatieGroep Rotterdam');
     expect(lijst).toHaveTextContent('VoorOfferte voor dakisolatie maken');
     expect(lijst).toHaveTextContent('Geldig tot3 december 2026 (14 dagen)');
@@ -71,17 +73,16 @@ describe('ToestemmingGegevenPage', () => {
   it('tells how to withdraw, and leads back to the property', async () => {
     toon();
 
-    expect(await screen.findByText(/U kunt deze toestemming intrekken via/)).toHaveTextContent(
-      'U kunt deze toestemming intrekken via Beheer gegevens.'
-    );
+    expect(
+      await screen.findByText(/U kunt deze toestemming altijd intrekken via/)
+    ).toHaveTextContent('U kunt deze toestemming altijd intrekken via Beheer gegevens.');
     expect(screen.getByRole('link', { name: 'Beheer gegevens' })).toHaveAttribute(
       'href',
       '/nl/wonen/nog-niet-beschikbaar'
     );
-    expect(screen.getByRole('link', { name: /Terug naar uw woning/ })).toHaveAttribute(
-      'href',
-      WONING
-    );
+    const terug = screen.getByRole('link', { name: 'Terug naar uw woning' });
+    expect(terug).toHaveAttribute('href', WONING);
+    expect(terug).toHaveClass('utrecht-button--primary-action');
   });
 
   it('says a consent it does not know is not found, with the way back to Dakisolatie', async () => {

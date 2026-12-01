@@ -26,8 +26,30 @@
   margin: 0;
 }
 
-@media (min-width: $breekpunt-desktop) {
+// The info button right after the value (Dakisolatie's R-waarde): the value takes its own width.
+.naWaarde {
+  grid-template-columns: auto auto;
+  justify-content: start;
+}
+
+// Label and value on one line at every width; the value right-aligned (the option cards).
+.compact {
+  gap: var(--lux-space-50);
+
   .rij {
+    grid-template-columns: 1fr auto;
+    gap: var(--lux-space-100);
+    align-items: baseline;
+  }
+
+  .waarde {
+    text-align: end;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: $breekpunt-desktop) {
+  .lijst:not(.compact) .rij {
     grid-template-columns: $label-kolom 1fr;
     gap: $kolom-afstand;
     align-items: baseline;

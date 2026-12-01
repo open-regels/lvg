@@ -146,6 +146,41 @@ describe('DakisolatiePage', () => {
     ]);
   });
 
+  it('places the R-waarde explanation right after its value', async () => {
+    toon();
+
+    const knop = await screen.findByRole('button', { name: /R-waarde/ });
+    const waarde = knop.closest('dd')!;
+    expect(waarde).toHaveTextContent('2,8 m²·K/W');
+    expect(waarde.className).toMatch(/naWaarde/);
+  });
+
+  it('names the table on screen with its heading, and keeps the amounts on one line', async () => {
+    toon();
+
+    expect(
+      await screen.findByRole('heading', { level: 3, name: 'Alle mogelijkheden' })
+    ).toBeInTheDocument();
+    const tabel = screen.getByRole('table', {
+      name: 'Vergelijking van isolatie-opties voor uw dak',
+    });
+    expect(tabel.querySelector('caption')!.className).toMatch(/verborgen/);
+    for (const cel of within(tabel).getAllByRole('cell')) expect(cel.className).toMatch(/getal/);
+  });
+
+  it('marks the recommended option in the small-screen list with a tag and in its heading', async () => {
+    toon();
+
+    const kop = await screen.findByRole('heading', { level: 4, name: 'R 8,0 (aanbevolen)' });
+    const kaart = kop.closest('li')!;
+    expect(kaart.className).toMatch(/aanbevolen/);
+    expect(within(kaart).getByText('Aanbevolen')).toBeInTheDocument();
+    expect(kaart.querySelector('dl')!.className).toMatch(/compact/);
+    const andere = screen.getByRole('heading', { level: 4, name: 'R 3,0' }).closest('li')!;
+    expect(andere.className).not.toMatch(/aanbevolen/);
+    expect(within(andere).queryByText('Aanbevolen')).not.toBeInTheDocument();
+  });
+
   it('explains how the advice was calculated, in a closed accordion', async () => {
     const user = userEvent.setup();
     toon();

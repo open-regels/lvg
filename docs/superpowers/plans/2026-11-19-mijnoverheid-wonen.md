@@ -904,7 +904,7 @@ card and list patterns already built).
 - Produces: `Tabel` with `verborgenBijschrift`; `TermijnKeuze` (the default line, `Aanpassen`,
   the radio group labelled by the step heading); no API change.
 
-- [ ] **Step 1: Write failing tests:**
+- [x] **Step 1: Write failing tests:**
   - Dakisolatie: the R-waarde info button is in the value cell (`dd`), after the text; the
     table's caption exists and is visually hidden (the class), `Alle mogelijkheden` is visible;
     the amount cells carry the no-wrap class; the mobile list's recommended option has the tag
@@ -919,19 +919,42 @@ card and list patterns already built).
     link with LUX's primary button classes, the line `U kunt deze toestemming altijd intrekken
 via Beheer gegevens.`; no `Melding`; one H1, no second heading with the same text.
   - Each page: no axe violations, no `<style>`.
-- [ ] **Step 2:** Run `npm test`. Expected: FAIL.
-- [ ] **Step 3:** Implement as the spec describes, with the layout of the reference designs
+- [x] **Step 2:** Run `npm test`. Expected: FAIL.
+- [x] **Step 3:** Implement as the spec describes, with the layout of the reference designs
       (`dakisolatie-*.png`, `toestemming-*.png`, `gegeven-desktop.png`). Mobile rules apply below
       768 px (`_mixins.scss`). The disclosure state is local component state; the page computes
       no date (the lines use the API's `verlooptOp`).
-- [ ] **Step 4:** Update the walkthroughs: 8b by keyboard opens `Aanpassen`, picks 30 days and
+- [x] **Step 4:** Update the walkthroughs: 8b by keyboard opens `Aanpassen`, picks 30 days and
       sees the line change; the mobile project checks the full-width buttons and that the hint
       follows the checkbox in the DOM.
-- [ ] **Step 5:** Run `npm test`, `npm run typecheck`, `npm run lint`, `npm run check-format`,
+- [x] **Step 5:** Run `npm test`, `npm run typecheck`, `npm run lint`, `npm run check-format`,
       `npm run build`, `npm run check-bundle`, `npm run test:e2e`. Expected: PASS. Open the three
       pages in the browser at 1280 px and 375 px and compare with the reference designs; report
       any difference you kept, with its reason, under this task.
-- [ ] **Step 6:** After owner go-ahead, commit `fix: align Dakisolatie and the consent steps with the design`.
+      Done on 1 December 2026: 214 front-end tests; 39 walkthroughs (two full parallel runs),
+      compared in the browser at 1280 and 375 px with the reference designs. Decided and found:
+      the contract examples are dated with the clock at 19 November 2026, so the tests read
+      `14 dagen (standaard) · verloopt op 3 december 2026` and `19 december` for 30 days, not
+      `15 december` (the reference designs use 1 December). `--lux-space-md` and `--lux-space-sm`
+      do not exist in this LUX version; the card on mobile uses `--lux-space-200` and the set
+      blocks `--lux-space-150`. `LuxFormFieldRadioGroup` always names its group by its own
+      legend, so `TermijnKeuze` (which replaces `Termijnen`) uses `LuxFormFieldRadioOption` in
+      LUX's radio-group markup, named by the step heading; LUX leaves each option's description
+      unlinked to its radio. The page is a script application, so the spec's "without script
+      the choices are open" does not apply; after a 400 they open with the choice kept. New
+      props: `DataList` `infoNaWaarde` and `compact`, `Tabel` `verborgenBijschrift` and
+      `getallen`, `ContentCard` `className` (8b's mobile padding). The comparison table has a
+      fixed layout with a 46 rem minimum (it scrolls sideways in a narrower card), a 10 rem first
+      column, narrower cell padding and hyphenation only in the last header, so at 1280 px in
+      the frame the headers match the reference (`Kosten na / subsidie`, `Terugver-dientijd`).
+      LUX's button keeps `max-inline-size: fit-content`; 8b's mobile buttons and 8c's button
+      lift it. 8c's button is full width at every width: the text sets it for mobile and the
+      reference shows it on desktop too. The source in a set block is one text (`bron: …`), with
+      a decorative `· ` on desktop and a capital on mobile, so a screen reader hears it once.
+      The walkthroughs wait up to 15 s for Dakisolatie (`ADVIES_BEREKEND` in `e2e/support.ts`):
+      in a full run six workers call Operaton at once and the default 5 s was too short;
+      serially the pages load well within it. Differences kept: none beyond these.
+- [x] **Step 6:** After owner go-ahead, commit `fix: align Dakisolatie and the consent steps with the design`.
 
 ### Task 29: Contract and API 1.6.0
 
