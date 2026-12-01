@@ -1,11 +1,11 @@
 # MijnOverheid Wonen: UX design and front-end architecture
 
 Date: 19 November 2026
-Status: iteration 2. Reviewed with the owner on 19 November 2026; brought in line with the code
-on `acc` (release 2026.11.0, API 1.4.0) and extended with the Part 3 design on 1 December 2026.
-Iteration 1 delivered the LVG API (plan Part 1); iteration 2 adds Logius's code and
-authentication conditions of 11 November 2026, the pages (Parts 1b, 2, 2b) and, in Part 3, roof
-insulation and consent
+Status: iteration 2. Reviewed with the owner on 19 November 2026. Brought in line with the code
+on `acc` after Part 3 (release 2026.11.0, API 1.5.0, DMN version 23) and extended with the
+Part 4 design on 1 December 2026. Iteration 1 delivered the LVG API (plan Part 1); iteration 2
+adds Logius's code and authentication conditions of 11 November 2026, the pages (Parts 1b, 2,
+2b), roof insulation and consent (Part 3), and Beheer gegevens with design fixes (Part 4).
 Replaces: the non-goals of `2026-11-18-frontend-foundation-design.md` (no redesign, router,
 design system or backend). Its services, hooks, tests and build footer carry over.
 
@@ -167,6 +167,47 @@ code is leading; the sections below describe it.
 | Options on mobile       | The comparison is a table from 768 px and a stacked list per option below it                                                                            |
 | DMN deployment          | The build deploys version 23 to local Operaton; the owner deploys it to `operaton.open-regels.nl` before Part 3 merges into `acc`                       |
 
+### While building Part 3
+
+Agreed with the owner on 1 December 2026 and recorded under the plan's Tasks 23b to 26 (pull
+request #53). The code is leading; sections 7 and 8 describe it.
+
+- **DMN version 23** is deployed to local Operaton and, by the owner, to
+  `operaton.open-regels.nl`. The payback divides the cost after subsidy by the saving as shown,
+  so R 3,0 gives 8,7 jaar and R 8,0 17,1 jaar.
+- **API 1.5.0:** `Aannemer.toestemmingstekst`, the new assumptions in `uitgangspunten`, and a
+  nullable `terugverdientijdJaar` (an option that saves nothing has no payback). The legal
+  text's paragraphs are separated by a blank line. `api/package.json` follows the contract
+  version.
+- **Dakisolatie:** an option without a payback shows `Geen besparing`; the page rounds
+  nothing, so the payback keeps its decimal (`17,1 jaar`). The column of targets is headed
+  `Isoleren tot`. `KnopLink` is a router link with LUX's button classes.
+- **Consent steps:** 8b follows the layout of wireframe 2b (one card, a shaded summary,
+  numbered steps, compact data-set blocks with chips, the legal text behind a link-style
+  button, a dashed line before the read checkbox and the buttons). The optional sets' `Delen`
+  boxes are `LuxCheckbox` in LUX's form-field markup, because `LuxFormFieldCheckbox` puts
+  `name` on its wrapper; the box's accessible name includes the set's name.
+- **Breadcrumbs** of the new pages run through Energielabel and Dakisolatie. A consent the API
+  does not know shows a `toestemming` variant of the not-found page.
+- **Removed:** the single-page dashboard, its hooks and services, `lucide-react`, and the
+  ESLint block for `.jsx` (Task 26).
+
+### Part 4, 1 December 2026
+
+Designed with the owner after Part 3 shipped to `acc`. Built in one branch and one pull request
+(plan Part 4).
+
+| Topic                    | Decision                                                                                                                                                                                              |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Place of Beheer gegevens | One page for all of the citizen's consents, across properties: `/nl/wonen/beheer-gegevens`. The wireframe's tabs (Download, Delen, Bekijk en wijzig toegang) are left out: nothing stands behind them |
+| Consent store            | A fixed mock history per scenario, plus the session's own consents and withdrawals in the API's memory. A persistent store (Azure Table Storage) is issue #56, an owner decision outside the plan     |
+| Withdrawing              | A separate confirmation page, no dialog: detail → `…/intrekken` → `…/ingetrokken`                                                                                                                     |
+| Log and export           | The log of data use per consent (FR-31) and a CSV download of the overview (FR-20). No PDF: the browser's print to PDF covers it                                                                      |
+| Status names             | `Actief · nog niet opgehaald`, `Opgehaald · nog geldig`, `Verlopen`, `Ingetrokken`, as text in a tag. The wireframe's `Geannuleerd` becomes `Ingetrokken`, the word the pages use for the action (B1) |
+| Design fixes to Part 3   | All points of the review of 1 December 2026, as Task 28, before the new pages (section 7, section 8 and "Design fixes")                                                                               |
+| Duration on 8b           | The default as one line with an `Aanpassen` button that opens the choices, as in wireframe 2b. Without script, and after a 400, the choices are open                                                  |
+| 8c                       | Restyled after wireframe 2c; its `Beheer gegevens` link now leads to the overview                                                                                                                     |
+
 ## Goals
 
 - All seven content pages and the consent steps work in the browser on `acc`, desktop and
@@ -256,10 +297,17 @@ reveals one.
 | `…/dakisolatie/aannemer`                                    | Kies een aannemer (new)   | … › Dakisolatie › Aannemer kiezen     | Dakisolatie        | `GET /api/v1/woningen/{id}/aannemers`      |
 | `…/dakisolatie/toestemming`                                 | Toestemming (new)         | … › Dakisolatie › Toestemming         | Aannemer kiezen    | `POST /api/v1/woningen/{id}/toestemmingen` |
 | `…/dakisolatie/toestemming/:kenmerk`                        | Toestemming gegeven (new) | … › Dakisolatie › Toestemming gegeven | Dakisolatie        | `GET /api/v1/toestemmingen/{kenmerk}`      |
+| `/nl/wonen/beheer-gegevens`                                 | Beheer gegevens (Part 4)  | Home › Wonen › Beheer gegevens        | Wonen              | `GET /api/v1/toestemmingen`                |
+| `/nl/wonen/beheer-gegevens/:kenmerk`                        | Toestemming (detail)      | … › Beheer gegevens › [gedeeldMet]    | Beheer gegevens    | `GET /api/v1/toestemmingen/{kenmerk}`      |
+| `/nl/wonen/beheer-gegevens/:kenmerk/intrekken`              | Toestemming intrekken     | … › [gedeeldMet] › Intrekken          | [gedeeldMet]       | `POST …/{kenmerk}/intrekking`              |
+| `/nl/wonen/beheer-gegevens/:kenmerk/ingetrokken`            | Toestemming ingetrokken   | … › [gedeeldMet] › Ingetrokken        | Beheer gegevens    | `GET /api/v1/toestemmingen/{kenmerk}`      |
 | `/nl/wonen/nog-niet-beschikbaar`                            | Nog niet beschikbaar      | Home › Wonen › Nog niet beschikbaar   | Wonen              | none                                       |
 | any other path                                              | Pagina niet gevonden      | Home                                  | Home               | none                                       |
 
 `[adres]` is the short address from the API (`Voorbeeldlaan 73 B`), never taken from the URL.
+The breadcrumbs of the Part 3 pages run through Energielabel (`… › [adresKort] › Energielabel
+› Dakisolatie › …`); the table abbreviates them. `:kenmerk` is the consent's reference
+(`TS-2026-1201-0001`), which holds no personal data.
 
 Every `woning` reference in the API carries `overzicht`. With `direct` (one property) the list
 would redirect straight back, so the breadcrumb leaves Koopwoningen out and the property page's
@@ -283,26 +331,29 @@ one exists (`Lux` prefix in `@lux-design-system/components-react`). The others a
 components in `src/components/`, styled with SCSS modules on LUX tokens and written so LUX
 could take them over.
 
-| Pattern            | Design                                                                                                     | Component as built                                                      |
-| ------------------ | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Page title         | H1 under the breadcrumb (desktop) or back link (mobile); takes focus after navigation, without an outline  | `PageTitle` (native `h1` with `utrecht-heading-1`)                      |
-| Breadcrumb         | Desktop only, from 768 px                                                                                  | `Breadcrumb` (`nav` with `ol`), inside `PageTitle`                      |
-| Back link          | Mobile only: `‹ [parent]`                                                                                  | `LinkNaar` (LUX link with router navigation), inside `PageTitle`        |
-| Content card       | White card with a light shadow; a dark, regular title; sections separated by space                         | `ContentCard`; sections `Sectie` (`src/features/woning/`)               |
-| Data list          | Label left (regular, small, subdued), value right on desktop; label above value on mobile                  | `DataList` (`dl`); rows without a value are left out                    |
-| More link          | Bold `Bekijk … ›` in brand blue, chevron after the text, underlined on hover, from the value column        | `Koppeling` with `pijl`                                                 |
-| Link               | A route, an external site or a download, resolved by the page                                              | `Koppeling` (`Doel`: `naar`, `extern`, `href`); `ApiLink` for API links |
-| Info button        | Square "i" at the end of the row; opens a light blue box with a small filled "i", as wide as the row       | `InfoToggle` (button with `aria-expanded`)                              |
-| Info box, error    | Light blue (info) or red (error) box with an icon                                                          | `Melding` (`info`, `error`): LUX's alert classes, local icon (CSP)      |
-| Download link      | Download icon plus underlined text with `(pdf)`                                                            | `ApiLink` with `download`                                               |
-| External link      | External-link icon plus underlined text                                                                    | `Koppeling` with `extern` (`LuxLink external`)                          |
-| Contact card       | "Contactinformatie", organisation, website, e-mail                                                         | `ContactCard`                                                           |
-| FAQ card           | "Veelgestelde vragen", three collapsed items, "Bekijk alle veelgestelde vragen ›"                          | `FaqCard` (`LuxAccordion` with a key per content, plus `Koppeling`)     |
-| Address subtitle   | The full address as the card's level-2 heading; sections below it are level 3                              | `ContentCard` with `titel`                                              |
-| Energy label scale | Seven coloured blocks, A (dark green) to G (red); the active class larger with its letter; text equivalent | `EnergielabelSchaal`; the small tile in the list is `LabelTegel`        |
-| Table              | Comparison of options (Dakisolatie)                                                                        | `Tabel` (`table` with `caption`, a header cell per row)                 |
-| Forms              | Radio groups, checkboxes and buttons (consent steps, Part 3)                                               | `LuxFormFieldRadioGroup`, `LuxFormFieldCheckbox`, `LuxButton`           |
-| Loading            | `Gegevens laden…`                                                                                          | `LoadState` (`aria-busy`)                                               |
+| Pattern            | Design                                                                                                     | Component as built                                                           |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Page title         | H1 under the breadcrumb (desktop) or back link (mobile); takes focus after navigation, without an outline  | `PageTitle` (native `h1` with `utrecht-heading-1`)                           |
+| Breadcrumb         | Desktop only, from 768 px                                                                                  | `Breadcrumb` (`nav` with `ol`), inside `PageTitle`                           |
+| Back link          | Mobile only: `‹ [parent]`                                                                                  | `LinkNaar` (LUX link with router navigation), inside `PageTitle`             |
+| Content card       | White card with a light shadow; a dark, regular title; sections separated by space                         | `ContentCard`; sections `Sectie` (`src/features/woning/`)                    |
+| Data list          | Label left (regular, small, subdued), value right on desktop; label above value on mobile                  | `DataList` (`dl`); rows without a value are left out                         |
+| More link          | Bold `Bekijk … ›` in brand blue, chevron after the text, underlined on hover, from the value column        | `Koppeling` with `pijl`                                                      |
+| Link               | A route, an external site or a download, resolved by the page                                              | `Koppeling` (`Doel`: `naar`, `extern`, `href`); `ApiLink` for API links      |
+| Info button        | Square "i" at the end of the row; opens a light blue box with a small filled "i", as wide as the row       | `InfoToggle` (button with `aria-expanded`)                                   |
+| Info box, error    | Light blue (info), green (ok) or red (error) box with an icon                                              | `Melding` (`info`, `ok`, `error`): LUX's alert classes, local icon (CSP)     |
+| Download link      | Download icon plus underlined text with `(pdf)`                                                            | `ApiLink` with `download`                                                    |
+| External link      | External-link icon plus underlined text                                                                    | `Koppeling` with `extern` (`LuxLink external`)                               |
+| Contact card       | "Contactinformatie", organisation, website, e-mail                                                         | `ContactCard`                                                                |
+| FAQ card           | "Veelgestelde vragen", three collapsed items, "Bekijk alle veelgestelde vragen ›"                          | `FaqCard` (`LuxAccordion` with a key per content, plus `Koppeling`)          |
+| Address subtitle   | The full address as the card's level-2 heading; sections below it are level 3                              | `ContentCard` with `titel`                                                   |
+| Energy label scale | Seven coloured blocks, A (dark green) to G (red); the active class larger with its letter; text equivalent | `EnergielabelSchaal`; the small tile in the list is `LabelTegel`             |
+| Table              | Comparison of options (Dakisolatie)                                                                        | `Tabel` (`table` with `caption`, a header cell per row)                      |
+| Forms              | Radio groups, checkboxes and buttons (consent steps, Part 3)                                               | `LuxFormFieldRadioGroup`, `LuxFormFieldCheckbox`, `LuxCheckbox`, `LuxButton` |
+| Button link        | A link that looks like a LUX button: it navigates and submits nothing                                      | `KnopLink` (`primair`, `secundair`)                                          |
+| Status tag         | A small rounded tag with the status as text, coloured per status (Part 4)                                  | `StatusLabel`                                                                |
+| Chips              | The elements of a data set as small bordered tags (consent steps, Beheer gegevens)                         | part of `Gegevenssets`; `GegevensChips` from Part 4                          |
+| Loading            | `Gegevens laden…`                                                                                          | `LoadState` (`aria-busy`)                                                    |
 
 The red "Dit is een schets" text in the designs is a Figma marker and is not built.
 
@@ -330,13 +381,14 @@ Links whose real target is unknown still lead to "Nog niet beschikbaar".
 ### 1. Wonen (landing)
 
 From the deck, page 2, and `wonen - mobile.pdf`. Three cards in a grid: two columns on desktop,
-one on mobile.
+one on mobile. Part 4 adds a fourth card (not in the design), so the grid is two by two.
 
 | Card                    | Content                                                                                                                                                                            | Button                      | Target in this iteration                     |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------- |
 | Berichten over uw Buurt | **Bron: Officiële Bekendmakingen** · U vindt hier berichten over vergunningen in uw buurt, zoals evenementen en bouwplannen. Ook vindt u de bekendmakingen van nieuwe regelgeving. | `Berichten over uw Buurt ›` | External link from the API (placeholder URL) |
 | Ik ben woningeigenaar   | **Bron: LVG** · Bekijk de gegevens van uw koopwoning: de kadastrale gegevens, de WOZ-waarde en het energielabel. U ziet ook wat betere dakisolatie kost en oplevert.               | `Bekijk koopwoningen ›`     | Koopwoningen                                 |
 | Ik ben huurder          | **Bron: LVG** · Huurt u een woning? Hier vindt u straks de gegevens over uw huurwoning en over huurtoeslag.                                                                        | `Bekijk huurwoningen ›`     | Page "Nog niet beschikbaar" (out of scope)   |
+| Uw toestemmingen        | **Bron: LVG** · Bekijk aan welke bedrijven u toestemming hebt gegeven om gegevens over uw woning op te halen. U kunt een toestemming hier ook intrekken.                           | `Beheer gegevens ›`         | Beheer gegevens (Part 4, section 10)         |
 
 The API decides which cards appear (`acties`). Following the deck note, the landing page stays
 visible as long as there are separate pages for buyers and renters.
@@ -374,6 +426,9 @@ gegevens ›`.
 WOZ-gegevens ›`.
 4. **Energielabel:** the label scale as a data-list row (one continuous bar), Opnamedatum. Link
    `Bekijk energielabel ›`.
+
+From Part 4, below the main card: the action `beheer-gegevens` as `Beheer gegevens ›` with
+`Bekijk aan welke bedrijven u gegevens over uw woningen hebt gegeven.` (section 10).
 
 Followed by the FAQ card. A section whose source failed shows its own short error line
 (`Deze gegevens zijn nu niet beschikbaar.`) while the other sections stay visible: the API
@@ -436,7 +491,7 @@ ook welke subsidie mogelijk is.`
 `[woning|gebouw]` is the API's `objectAanduiding` (`woning` or `gebouw`); the front-end does
 not derive it from the building's use.
 
-### 7. Dakisolatie (Part 3)
+### 7. Dakisolatie (Part 3; fixes in Part 4, Task 28)
 
 Replaces the old roof insulation modal. Not in Figma; designed in the patterns above. The order
 changes on purpose: the old page calculated only after consent and a contractor choice. Now the
@@ -453,8 +508,10 @@ leaves Koopwoningen out); back link `Energielabel`.
 - `Dit zijn de gegevens over uw dak die wij voor de berekening gebruiken.`
 - Data list:
   - `Huidige isolatie`: `[isolatie.soort], [isolatie.dikteMm] mm`, for example `Glaswol, 100 mm`
-  - `Huidige R-waarde`: `[rWaarde] m²·K/W` (`2,8 m²·K/W`), with an info button:
-    `De R-waarde laat zien hoe goed uw dak warmte vasthoudt. Hoe hoger, hoe beter.`
+  - `Huidige R-waarde`: `[rWaarde] m²·K/W` (`2,8 m²·K/W`, `formatRWaarde`, one decimal), with an
+    info button: `De R-waarde laat zien hoe goed uw dak warmte vasthoudt. Hoe hoger, hoe beter.`
+    **Part 4:** the button sits directly after the value, not at the far end of the row, on
+    every width (the WOZ page keeps the Figma placement at the end of the row).
   - `Dakoppervlakte`: `[dakoppervlakteM2] m²` (`vierkanteMeters`)
   - `Daktype`: `[daktype]`
 - `Bron: [bronnen, joined with ", "]`, small and subdued, then the link `[klopDitNiet.tekst]`
@@ -464,21 +521,34 @@ leaves Koopwoningen out); back link `Energielabel`.
 
 With `advies.status: berekend` and an option with `aanbevolen: true`:
 
-- A `Melding` of a new type `ok` (LUX's `utrecht-alert--ok` classes, a local check icon) with:
+- A `Melding` of type `ok` (LUX's `utrecht-alert--ok` classes, a local check icon) with:
   - Level-3 heading `Wij adviseren isolatie tot R [doelRWaarde].` (`R 8,0`)
   - The option's `toelichting` from the DMN, when present
     (`Dit is de goedkoopste keuze waarmee u subsidie kunt krijgen.`)
   - Data list: `Extra isolatie` (`182 mm`), `Kosten` (`€ 7.207`), `Subsidie` (`€ 1.950`),
     `Kosten na subsidie` (`€ 5.257`), `Besparing per jaar` (`€ 308`), `Terugverdientijd`
-    (`17 jaar`). `Kosten per m²` is not shown here; it is in the comparison.
+    (`17,1 jaar`; `Geen besparing` when the API gives no payback). `Kosten per m²` is not shown
+    here.
+  - **Part 4:** a space of one line (`--lux-space-md`) between the `toelichting` and the data
+    list, and the list's labels in the box's text colour, so they keep their contrast on green.
 - Level-3 heading `Alle mogelijkheden`, then the comparison of all options in the API's order:
-  - From 768 px a `Tabel` with caption `Vergelijking van isolatie-opties voor uw dak`, a row
-    header `R [doelRWaarde]` per option, and columns `Extra isolatie`, `Kosten`, `Subsidie`,
-    `Kosten na subsidie`, `Besparing per jaar`, `Terugverdientijd`. The recommended row says
-    `R 8,0 (aanbevolen)` in its header cell and is bold; nothing depends on colour.
-  - Below 768 px the same options as a list of small cards, one `DataList` per option with the
-    heading `R [doelRWaarde]` (and `(aanbevolen)`). The table is hidden with `display: none`
-    there and the list above 768 px, so a screen reader meets one of the two.
+  - From 768 px a `Tabel` with the caption `Vergelijking van isolatie-opties voor uw dak`. The
+    first column is headed `Isoleren tot` and holds a row header `R [doelRWaarde]` per option;
+    then `Extra isolatie`, `Kosten`, `Subsidie`, `Kosten na subsidie`, `Besparing per jaar`,
+    `Terugverdientijd`. The recommended row says `R 8,0 (aanbevolen)` and is bold; nothing
+    depends on colour.
+  - **Part 4:** the caption is visually hidden (it stays for a screen reader), because
+    `Alle mogelijkheden` already names the table on screen. Column headers do not break inside a
+    word group: the amount columns are right-aligned with `white-space: nowrap` on their values,
+    and the headers may wrap onto at most two lines (`Kosten na` / `subsidie`); the table may
+    scroll sideways inside its card below 960 px rather than squeeze.
+  - Below 768 px the same options as a list of small cards (`OptieVergelijking`), one per
+    option, with the heading `R [doelRWaarde]`. **Part 4:** each card is a compact data list
+    with label and value on one line (label left, value right-aligned), so an option takes six
+    short lines instead of twelve. The recommended card has a 2 px border in the brand colour
+    and the tag `Aanbevolen` next to its heading (text, so nothing depends on the border).
+    The table is hidden with `display: none` there and the list from 768 px, so a screen reader
+    meets one of the two.
 - Accordion `Hoe hebben we dit berekend?` (closed): `Berekend op [berekendOp]` (long date), a
   data list of `uitgangspunten` as the API sends them (label, already formatted value), and the
   advice's `toelichting` (`Dit is een indicatie. De echte kosten hoort u van een aannemer.`).
@@ -496,9 +566,8 @@ no comparison, no accordion.
 
 - `Wilt u een offerte? Kies een aannemer. U bepaalt zelf welke gegevens u met de aannemer
 deelt.` and the button `Offerte aanvragen bij een aannemer`, only with the action
-  `deel-met-aannemer`. The button is a router link styled as LUX's primary button
-  (`utrecht-button--primary-action` classes on an `a`), because it navigates and submits
-  nothing.
+  `deel-met-aannemer`. The button is `KnopLink`: a router link with LUX's primary button
+  classes, because it navigates and submits nothing.
 - Without that action (advice unavailable) the card says `U kunt nu geen offerte aanvragen via
 deze pagina.` instead of the button.
 - The external link `[tekst]` of the action `meer-over-subsidie`
@@ -510,27 +579,29 @@ After the citizen refuses on 8b, this page shows `Melding` (`info`) `U heeft gee
 gedeeld.` above card 1. The message travels as router navigation state (`{ geweigerd: true }`),
 not in the URL, and disappears on reload.
 
-### 8. Toestemming (Part 3, from the consent wireframes)
+### 8. Toestemming (Part 3, from the consent wireframes; fixes in Part 4, Task 28)
 
 The wireframes start at the contractor's side (2a). In MijnOverheid the citizen starts, so 2a
-is replaced by a contractor choice (8a). Screens 2b and 2c are followed closely; their FR
-references (FR-05, 07, 08, 10, 11, 14, 36, 38) carry over. All three steps share the loader
-`haalAannemers` (8a, 8b) or `haalToestemming` (8c); there is no client-side state between them
-other than the URL.
+is replaced by a contractor choice (8a). Screens 2b and 2c are followed closely, in layout as well
+as content; their FR references (FR-05, 07, 08, 10, 11, 14, 36, 38) carry over. 8a and 8b share
+the loader `haalAannemers`, 8c uses `haalToestemming`; there is no client-side state between the
+steps other than the URL.
+
+Reference designs for the Part 4 changes: `docs/designs/part-4/` (see "Design fixes").
 
 **8a. Kies een aannemer** (`…/dakisolatie/aannemer`)
 
-- Title `Kies een aannemer`; breadcrumb `… › Dakisolatie › Aannemer kiezen`; back link
-  `Dakisolatie`.
+- Title `Kies een aannemer`; breadcrumb `… › Energielabel › Dakisolatie › Aannemer kiezen`;
+  back link `Dakisolatie`.
 - Card: `Kies het bedrijf dat u een offerte wilt laten maken. In de volgende stap ziet u welke
 gegevens u deelt.`
 - `LuxFormFieldRadioGroup` with the legend `Aannemer`: one option per contractor, the name as the
   label and the specialism as the option's description. No ratings and no preselection.
 - A `form` with `method="get"` to `…/dakisolatie/toestemming`, so the choice becomes
   `?aannemer=[id]` (an opaque id, no personal data). Buttons: `Volgende` (`LuxButton`,
-  primary, submit) and `Annuleren` (a secondary-styled link back to Dakisolatie).
+  primary, submit) and `Annuleren` (`KnopLink`, secondary, back to Dakisolatie).
 - Without a choice, submitting is stopped on the page: the field error `Kies een aannemer.`
-  (`LuxFormFieldErrorMessage`, `aria-invalid`), and focus moves to the first radio button.
+  (`aria-invalid`), and focus moves to the first radio button.
 
 **8b. Toestemming voor het delen van uw gegevens** (`…/dakisolatie/toestemming?aannemer=[id]`,
 wireframe 2b)
@@ -538,26 +609,48 @@ wireframe 2b)
 The loader finds the contractor in the API's list. An unknown or missing `aannemer` redirects to
 8a; the API stays the authority (its 400 on submit).
 
-- Title `Toestemming voor het delen van uw gegevens`; breadcrumb `… › Dakisolatie ›
-Toestemming`; back link `Aannemer kiezen` (to 8a).
-- Summary data list: `Aanvrager`: `[naam] — het bedrijf ontvangt de gegevens`; `Doel`: `[doel]`.
-- Section `1. Welke gegevens worden gedeeld?` with `U ziet hier niet de gegevens zelf, alleen
-wélke gegevens worden gedeeld. Binnen een set kunt u geen losse gegevens uitzetten.` Then one
-  bordered block per data set, in the API's order:
-  - heading `[naam]`, the line `Bron: [bron]`, and the elements as a list;
-  - a required set (`verplicht`) shows the tag `Verplicht — staat vast` and no control; its id is
-    always sent;
-  - an optional set has a `LuxFormFieldCheckbox` `Delen`, checked when `standaardAan`.
-- Section `2. Hoe lang mag het bedrijf de gegevens ophalen?`: `LuxFormFieldRadioGroup` with one
-  option per `termijnen` entry: `[dagen] dagen`, description `verloopt op [verlooptOp]`; the one
-  with `standaard` is preselected (`14 dagen`).
-- Section `3. In het kort`: `[toestemmingstekst.kort]`, then a closed accordion `Lees de
-volledige juridische tekst` with `[toestemmingstekst.juridisch]`.
-- Checkbox `Ik heb gelezen welke gegevens worden gedeeld, met wie en waarvoor.`
+- Title `Toestemming voor het delen van uw gegevens`; breadcrumb `… › Energielabel ›
+Dakisolatie › Toestemming`; back link `Aannemer kiezen` (to 8a).
+- One card. At the top a shaded summary (light blue, `--lux-color-...-subtle`) with a data list:
+  `Aanvrager`: `[naam] — het bedrijf ontvangt de gegevens`; `Doel`: `[doel]`.
+- Three numbered steps. Each heading is an H2 with the number in a filled circle (hidden from
+  a screen reader, which hears `1.` instead); the step's content is indented to the heading's
+  text on desktop and starts at the card's edge on mobile.
+- **Step 1, `Welke gegevens worden gedeeld?`** with the small text `U ziet hier niet de
+gegevens zelf, alleen wélke gegevens worden gedeeld. Binnen een set kunt u geen losse
+gegevens uitzetten.` Then one bordered block per data set, in the API's order
+  (`Gegevenssets`):
+  - a heading line with `[naam]` (H3, bold) and `· bron: [bron]` (small, subdued); on the right
+    the tag `Verplicht — staat vast` or the checkbox `Delen`;
+  - the elements as chips (a list);
+  - a required set (`verplicht`) has no control; its id is always sent (a hidden field);
+  - an optional set has `LuxCheckbox` `Delen` (its accessible name adds the set's name), checked
+    when `standaardAan`; when on, the block is shaded green, when off its text is subdued; below
+    the chips `Optioneel — u kiest zelf of u dit deelt.` (italic, small).
+  - **Part 4, below 768 px:** the source moves to its own line under the name, without the
+    leading `·` (`Bron: [bron]`); the tag or the checkbox moves to a third line, left-aligned; the
+    card's side padding drops to `--lux-space-md` and the set blocks' to `--lux-space-sm`, so the
+    blocks use the full width.
+- **Step 2, `Hoe lang mag het bedrijf de gegevens ophalen?`** **Part 4:** first one line with the
+  default: `[dagen] dagen (standaard) · verloopt op [verlooptOp]` and a link-style button
+  `Aanpassen` (`aria-expanded`, `aria-controls`). It opens the radio group with one option per
+  `termijnen` entry: `[dagen] dagen`, description `verloopt op [verlooptOp]`, the default
+  preselected. Once a different duration is chosen, the line shows that one, without
+  `(standaard)`. The radio group's legend is the step's heading (`aria-labelledby`), so the
+  extra visible legend `Termijn` goes. Without script the group is open; after a 400 it stays
+  open with the citizen's choice. The duration is always sent: the radio group stays in the form
+  when closed (`hidden`, not removed).
+- **Step 3, `In het kort`:** `[toestemmingstekst.kort]`, then the link-style button `Lees de
+volledige juridische tekst` (`JuridischeTekst`, `aria-expanded`), which opens the paragraphs of
+  `[toestemmingstekst.juridisch]` below it.
+- A dashed line, then the checkbox `Ik heb gelezen welke gegevens worden gedeeld, met wie en
+waarvoor.`
 - Buttons: `Toestemming geven` (primary, submit) and `Weigeren` (secondary). `Toestemming
-geven` is disabled until the box is ticked; a visible hint `Vink eerst aan dat u alles hebt
-gelezen.` sits below it and is linked with `aria-describedby`, and disappears once ticked.
-- `Meedoen is vrijwillig. U kunt ook zelf contact opnemen met een aannemer.`
+geven` is disabled until the box is ticked. The hint `Vink eerst aan dat u alles hebt gelezen.`
+  (small, italic) is linked with `aria-describedby` and disappears once ticked. Desktop: the
+  hint sits beside the buttons, as in the wireframe. **Part 4, below 768 px:** the hint sits
+  directly under the checkbox, above the buttons, and both buttons are full width, primary first.
+- `Meedoen is vrijwillig. U kunt ook zelf contact opnemen met een aannemer.` (small)
 - Submitting posts through a router `action`: `{ aannemerId, gegevenssets: [required ids,
 checked optional ids], termijnDagen }` to `POST /woningen/{id}/toestemmingen`. On 201 the
   action redirects to 8c with the `kenmerk`. On 400 the page stays, keeps the citizen's choices,
@@ -568,15 +661,19 @@ checked optional ids], termijnDagen }` to `POST /woningen/{id}/toestemmingen`. O
 
 **8c. Toestemming gegeven** (`…/dakisolatie/toestemming/[kenmerk]`, wireframe 2c)
 
-- Title `Toestemming gegeven`; breadcrumb `… › Dakisolatie › Toestemming gegeven`; back link
-  `Dakisolatie`.
-- A `Melding` (`ok`): `[gedeeldMet] kan uw gegevens nu ophalen om een offerte te maken.`
-- Data list: `Gedeeld met` (`[gedeeldMet]`), `Voor` (`[doel]`), `Gedeelde gegevens`
-  (`[gegevenssets]`, as a list), `Geldig tot` (`[geldigTot] ([termijnDagen] dagen)`), `Kenmerk`
-  (`[kenmerk]`).
-- `U kunt deze toestemming intrekken via Beheer gegevens.`, where `Beheer gegevens` is the
-  action `beheer-gegevens` (to "Nog niet beschikbaar" in this iteration).
-- The action `terug-naar-woning` as `Terug naar uw woning ›`.
+- Title `Toestemming gegeven`; breadcrumb `… › Energielabel › Dakisolatie › Toestemming
+gegeven`; back link `Dakisolatie`.
+- As built in Part 3: a `Melding` (`ok`) and a data list in a plain card. **Part 4,** after
+  wireframe 2c, one card with, centred: a check icon in a green circle (48 px, `aria-hidden`)
+  and the sentence `[gedeeldMet] kan uw gegevens nu ophalen om een offerte te maken.` in the
+  lead size (`utrecht-paragraph--lead`). The H1 already says `Toestemming gegeven`, so the card
+  repeats no heading (the wireframe's heading is the page title here). Then, left-aligned, a shaded summary box
+  (light grey, rounded, like 8b's summary) with the data list `Gedeeld met`, `Voor`,
+  `Gedeelde gegevens` (the sets as a list without bullets), `Geldig tot` (`[geldigTot]
+([termijnDagen] dagen)`), `Kenmerk`. Then the action `terug-naar-woning` as a primary
+  `KnopLink` `Terug naar uw woning`, full width on mobile. Below it, small and centred:
+  `U kunt deze toestemming altijd intrekken via Beheer gegevens.`, where `Beheer gegevens` is
+  the action `beheer-gegevens` (from Part 4 the overview, section 10).
 - A `kenmerk` the API does not know (another instance, a restart, someone else's consent) gives
   the 404 page `Deze toestemming is niet gevonden` with `Deze toestemming bestaat niet (meer).`
   and `Naar Dakisolatie ›` (open question 13).
@@ -590,18 +687,160 @@ citizen gives consent, the provider later gets a consent id. No data leaves the 
   `api/src/mock/teksten.js`, with the contractor's name filled in by the API:
   - `kort`: `U deelt eenmalig gegevens over uw woning en dak, zodat [naam] een offerte kan maken.
 U kunt deze toestemming later intrekken.`
-  - `juridisch`: a few B1 paragraphs: who receives which data and why, for how long, that sharing
-    is voluntary, how to withdraw, and the citizen's AVG rights at the contractor (the subject of
-    wireframe 1c), marked in the mock as sample text.
+  - `juridisch`: B1 paragraphs separated by a blank line: who receives which data and why, for
+    how long, that sharing is voluntary, how to withdraw, and the citizen's AVG rights at the
+    contractor, starting with a line that marks it as sample text.
 - `Advies.uitgangspunten` lists the new DMN inputs too (ISDE amount and conditions, degree days,
   useful heat per m³, gas price), formatted by the API.
-- The examples for `getDakisolatie`, `listAannemers`, `createToestemming` and `getToestemming`
-  follow, with the values from DMN version 23.
+- `Isolatieoptie.terugverdientijdJaar` is nullable.
+
+### Design fixes (Part 4, Task 28)
+
+From the review of the deployed Part 3 pages on 1 December 2026, on desktop and at 375 px,
+against the wireframes and this spec. Each fix is described in place (sections 7 and 8); the
+reference designs are in `docs/designs/part-4/` (`reference.html`, rendered as PNG per screen).
+
+| Page        | Fix                                                                                                     | Reference                 |
+| ----------- | ------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Dakisolatie | R-waarde info button directly after the value                                                           | `dakisolatie-desktop.png` |
+| Dakisolatie | Space between the advice's text and its data list; labels in the box's text colour                      | `dakisolatie-desktop.png` |
+| Dakisolatie | Table caption visually hidden; amounts on one line, headers at most two lines; scroll inside the card   | `dakisolatie-desktop.png` |
+| Dakisolatie | Mobile list: label and value on one line; recommended card with a border and the tag `Aanbevolen`       | `dakisolatie-mobiel.png`  |
+| 8b          | Duration: the default as one line with `Aanpassen`; no visible legend `Termijn`                         | `toestemming-desktop.png` |
+| 8b          | Mobile: less padding, source on its own line, tag or checkbox on a third line                           | `toestemming-mobiel.png`  |
+| 8b          | Mobile: the hint under the read checkbox, full-width buttons                                            | `toestemming-mobiel.png`  |
+| 8c          | Layout of wireframe 2c: check icon, lead sentence, shaded summary, primary button, Beheer gegevens line | `gegeven-desktop.png`     |
+
+The owner's visual check on the preview decides; where a reference design and this text differ,
+the text is leading.
 
 ### 9. Shared pages
 
 - `Pagina niet gevonden`: `Deze pagina bestaat niet (meer).` Link `Naar Wonen ›`.
 - `Nog niet beschikbaar`: `Deze pagina is nog in ontwikkeling.` Link back.
+
+### 10. Beheer gegevens (Part 4, from the consent wireframes, round 1)
+
+Wireframes 1a (overview), 1b (detail and withdrawing) and 1c (rights after withdrawing), with
+their FR references (FR-20 to FR-25, FR-31). One page for all of the citizen's consents, across
+properties, under Wonen. The wireframe's left menu and tabs belong to the old "Mijn woning"
+site and are not built; the MijnOverheid frame provides the navigation. Reference designs:
+`docs/designs/part-4/`.
+
+Every consent has one of four statuses, decided by the API and shown as a tag with its text
+(`StatusLabel`); colour only supports the text:
+
+| `status`      | Tag text (`statusTekst`)      | Colour (tag background, text) | Meaning                                         |
+| ------------- | ----------------------------- | ----------------------------- | ----------------------------------------------- |
+| `actief`      | `Actief · nog niet opgehaald` | light blue, dark blue         | Valid; the company has not fetched anything yet |
+| `opgehaald`   | `Opgehaald · nog geldig`      | light green, dark green       | Valid; the company fetched data at least once   |
+| `verlopen`    | `Verlopen`                    | light grey, dark grey         | The end date has passed                         |
+| `ingetrokken` | `Ingetrokken`                 | light red, dark red           | The citizen withdrew it                         |
+
+Each colour pair meets 4.5:1. The page never derives a status from dates.
+
+**10a. Beheer gegevens** (`/nl/wonen/beheer-gegevens`, wireframe 1a)
+
+- Loader `haalToestemmingen` (`GET /toestemmingen`). Title `Beheer gegevens`; breadcrumb
+  `Home › Wonen › Beheer gegevens`; back link `Wonen`.
+- Card with the title `Toestemmingen aan bedrijven` and the text `Hier ziet u aan welke
+bedrijven u toestemming hebt gegeven om gegevens over uw woning op te halen. De nieuwste staat
+bovenaan.`
+- A list (`ToestemmingenLijst`), newest first as the API sends it. Each item is one full-width
+  link to 10b, like the rows of Koopwoningen, separated by very light lines, with a blue `›`
+  at the right:
+  - line 1: `[gedeeldMet]` (bold, brand blue);
+  - line 2, small and subdued: `[doel] · [woning.adresKort] · [aantalGegevenssets]
+gegevenssets` (`1 gegevensset` for one; the API sends the count, the page only chooses the
+    word);
+  - the status tag; and `[datum.label] [datum.waarde]` (`Geldig tot 15 december 2026`,
+    `Verlopen op 21 november 2026`, `Ingetrokken op 11 november 2026`), label from the API.
+  - From 768 px the item is a grid: name and line 2 on the left, the tag, the date, the
+    chevron; below 768 px they stack, with the tag above the date.
+- Below the list, with the action `download-overzicht`: a secondary button `Download overzicht
+(CSV)` with a download icon (`DownloadKnop`). It fetches the CSV through `src/api/` and saves
+  it as `toestemmingen.csv`. A failure shows a `Melding` (`error`) with the `burgerActie` under
+  the button, which takes focus.
+- Without consents: `U heeft nog geen toestemming gegeven aan een bedrijf.` and no download
+  button (the API leaves the action out).
+- No FAQ card and no contact card in this iteration.
+- Print: the frame and the download button are hidden (`@media print`), so the browser's print
+  to PDF gives a clean overview.
+
+**10b. Toestemming voor [gedeeldMet]** (`/nl/wonen/beheer-gegevens/[kenmerk]`, wireframe 1b)
+
+- Loader `haalToestemming`. Title `[gedeeldMet]`; breadcrumb `Home › Wonen › Beheer gegevens ›
+[gedeeldMet]`; back link `Beheer gegevens`.
+- Card 1, title `Over deze toestemming` with the status tag on its right (below the title on
+  mobile), then a data list: `Woning`
+  (`[woning.adres]`), `Doel` (`[doel]`), `Gegeven op` (`[gegevenOp]`, date and time),
+  `[datum.label]` (`[datum.waarde]`), `Kenmerk` (`[kenmerk]`).
+- Section `Gedeelde gegevens` (H3): the sets as chips, as on 8b, with the small text `U ziet
+hier niet de gegevens zelf.`
+- Section `Logboek` (H3): `Wat er met deze toestemming is gebeurd, de nieuwste bovenaan.` and an
+  ordered list of `logboek`, each `[moment]` (date and time, bold) and `[tekst]`, with a thin
+  line on the left as in the wireframe. The log is the API's (FR-31).
+- Card 2, only with the action `trek-in`, title `Toestemming intrekken`: `Trekt u deze
+toestemming in? Dan kan [gedeeldMet] geen nieuwe gegevens meer ophalen. Gegevens die het
+bedrijf al heeft, blijven bij het bedrijf.` and a secondary `KnopLink` `Trek toestemming in`
+  to 10c. The wireframe's red block is not used: the action is reversible by giving consent
+  again, and the confirmation page carries the weight.
+- Without `trek-in` (expired or withdrawn): no card 2. A withdrawn consent with
+  `opgehaaldeGegevens` shows the box of 10d (`Al opgehaalde gegevens verwijderen?`) instead.
+- Then `Naar Beheer gegevens ›`.
+- An unknown `kenmerk`: the 404 page `Deze toestemming is niet gevonden`, `Deze toestemming
+bestaat niet (meer).`, `Naar Beheer gegevens ›` (the `toestemming` variant, now with a link
+  per route: under Dakisolatie to Dakisolatie, under Beheer gegevens to the overview).
+
+**10c. Toestemming intrekken** (`/nl/wonen/beheer-gegevens/[kenmerk]/intrekken`)
+
+- Loader `haalToestemming`; without the action `trek-in` it redirects to 10b (the API decides
+  whether withdrawing is possible). Title `Toestemming intrekken`; breadcrumb `… › Beheer
+gegevens › [gedeeldMet] › Intrekken`; back link `[gedeeldMet]`.
+- Card: `Weet u zeker dat u uw toestemming voor [gedeeldMet] wilt intrekken?` (lead), a data
+  list `Bedrijf`, `Doel`, `Woning`, then the H2 `Wat gebeurt er dan?` with a list:
+  - `[gedeeldMet] kan vanaf nu geen gegevens meer ophalen.`
+  - `Gegevens die het bedrijf al heeft, blijven bij het bedrijf. U kunt het bedrijf vragen ze
+te verwijderen.`
+  - `U kunt de toestemming niet terugzetten. Wilt u later toch gegevens delen? Dan geeft u
+opnieuw toestemming.`
+- A router `Form` with `method="post"`: `Ja, trek mijn toestemming in` (`LuxButton`, primary,
+  submit) and `Annuleren` (`KnopLink`, secondary, to 10b). Mobile: full width, primary first.
+- The action posts to `POST /toestemmingen/{kenmerk}/intrekking`. On 201 it redirects to 10d.
+  On 409 (already withdrawn or expired) the page shows a `Melding` (`error`) with the
+  `burgerActie`, which takes focus, and the submit button goes (the `Annuleren` link stays,
+  now `Terug`). A 404 goes to the not-found page.
+
+**10d. Toestemming ingetrokken** (`/nl/wonen/beheer-gegevens/[kenmerk]/ingetrokken`,
+wireframe 1c)
+
+- Loader `haalToestemming`; with a `status` other than `ingetrokken` it redirects to 10b.
+  Title `Toestemming ingetrokken`; breadcrumb `… › Beheer gegevens › [gedeeldMet] ›
+Ingetrokken`; back link `Beheer gegevens`.
+- A `Melding` (`ok`): `[gedeeldMet] kan geen nieuwe gegevens meer ophalen. Probeert het bedrijf
+het toch, dan wordt dat geweigerd.`
+- Data list: `Ingetrokken op` (`[ingetrokkenOp]`, date and time), `Kenmerk`.
+- With `opgehaaldeGegevens` (the company fetched data before the withdrawal), a section in a
+  light yellow box (`Melding`-like, local `AvgKader`, no warning icon: it is information) with
+  the H2 `Al opgehaalde gegevens verwijderen?`, the API's `opgehaaldeGegevens.uitleg` (B1, from
+  `teksten.js`, for example `Op 26 november 2026 heeft IsolatieGroep Rotterdam al gegevens
+opgehaald. Die gegevens staan nu bij het bedrijf. Wilt u dat het bedrijf ze verwijdert? Dat
+vraagt u zelf aan het bedrijf. Dat is uw recht volgens de privacywet (AVG).`), and a data
+  list `Contact`: `[contact.naam]` (`Privacyfunctionaris`), `E-mail` as a `mailto:` link
+  (`[contact.email]`). FR-24 and FR-25.
+- `Naar Beheer gegevens ›`.
+
+**Entrances**
+
+- Wonen (section 1): a fourth card, see there.
+- Woning (section 3): below the main card, the action `beheer-gegevens` as `Beheer gegevens ›`
+  (`MeerLink`) with the text `Bekijk aan welke bedrijven u gegevens over uw woningen hebt
+gegeven.`
+- 8c: the line `U kunt deze toestemming altijd intrekken via Beheer gegevens.`
+
+**Sandbox note** in the stand-in frame's band, on every page (the frame does not know the
+route): `Nagebootst MijnOverheid-kader. Geen onderdeel van de oplevering. Toestemmingen die u
+hier geeft of intrekt, worden niet bewaard.`
 
 ## Stand-in frame and scenario switch
 
@@ -612,7 +851,8 @@ Lopende zaken, Identiteit, Financiën, Werk, Gezondheid, Wonen (active), Vervoer
 Instellingen; all except Wonen inactive); and the dark footer with its four columns.
 
 - A band above the header says: `Nagebootst MijnOverheid-kader. Geen onderdeel van de
-oplevering.`
+oplevering.` From Part 4 it adds: `Toestemmingen die u hier geeft of intrekt, worden niet
+bewaard.` (open question 13). In print the frame is hidden.
 - The frame lives in `src/frame/`. Content pages do not import from it. It is switched off
   with `VITE_FRAME=off` at build time or `?kader=uit` at run time; the content then renders
   in a plain page with the same width as the MijnOverheid content column.
@@ -674,11 +914,15 @@ src/
                            Hoofdinhoud (the content column), paginaKader (breadcrumbs, paths)
                            and paginaOnderdelen (shared page parts: MeerLink, ApiLink, cards)
   features/                page sections that take data and copy as props ("feature" layer):
-                           wonen/WonenKaarten, koopwoningen/WoningLijst, woning/Sectie
+                           wonen/WonenKaarten, koopwoningen/WoningLijst, woning/Sectie,
+                           dakisolatie/ (HuidigDak, Advies, OptieVergelijking, VolgendeStap),
+                           toestemming/ (Gegevenssets, Termijnen, JuridischeTekst; Part 4:
+                           TermijnKeuze), beheer/ (Part 4: ToestemmingenLijst, Logboek,
+                           DownloadKnop, AvgKader)
   components/              UI components ("UI component" layer): ContentCard, DataList,
                            Breadcrumb, PageTitle, InfoToggle, EnergielabelSchaal, LabelTegel,
-                           ContactCard, FaqCard, Tabel, Melding, Koppeling, LinkNaar, LoadState,
-                           ErrorState, icons/
+                           ContactCard, FaqCard, Tabel, Melding, Koppeling, LinkNaar, KnopLink,
+                           LoadState, ErrorState, icons/; Part 4: StatusLabel, GegevensChips
   frame/                   StandInFrame, ScenarioSwitch, BuildLine, kaderRoute, kaderIconen
   lib/                     buildInfo.ts, siteInfo.ts (titles, site URL), format.ts (Intl only)
   test/                    axe, render helpers, contract examples, setup
@@ -687,7 +931,7 @@ vite/                      luxCssPlugin (build), socialMetaPlugin (build), swaHe
 e2e/                       Playwright walkthroughs, with their own tsconfig
 ```
 
-Removed at the end of Part 3: `App.jsx`, `PageHeader`, `PublicInfoSection`,
+Removed in Part 3 (Task 26): `App.jsx`, `PageHeader`, `PublicInfoSection`,
 `PersonalInfoSection`, `LoginPrompt`, `RoofInsulationModal`, `DataStatus`, `useAuth`,
 `useProperty`, `useInsulationCalculation`, `authService`, `propertyService`,
 `mockPropertyData`, `operatonService`, `insulationParams`, and their tests. Their logic moved
@@ -727,21 +971,24 @@ opnieuw.`; the page offers `Probeer opnieuw`.
 
 ### Endpoints
 
-| Method and path                            | Returns                                                                                                                       |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/v1/openapi.json`                 | The contract (ADR requirement)                                                                                                |
-| `GET /api/v1/wonen`                        | Landing cards with their texts and links (`acties`)                                                                           |
-| `GET /api/v1/woningen`                     | `weergave` (`lijst`, `direct` or `leeg`), the properties (id, short address, address with town, kind, year, label class), FAQ |
-| `GET /api/v1/woningen/{id}`                | The four summary sections, each with `status` (`beschikbaar`, `niet-beschikbaar`) and its fields, FAQ                         |
-| `GET /api/v1/woningen/{id}/kadaster`       | Parcel data, map and photo links, product links, owner information link, contact                                              |
-| `GET /api/v1/woningen/{id}/woz`            | WOZ fields with their explanation texts, report link, contact                                                                 |
-| `GET /api/v1/woningen/{id}/energielabel`   | Label class, `objectAanduiding`, dates, `geldigheid` status, ISDE link, contact, `acties`                                     |
-| `GET /api/v1/woningen/{id}/dakisolatie`    | Current roof, options with final amounts, `aanbevolen` option, assumptions, sources, `acties`                                 |
-| `GET /api/v1/woningen/{id}/aannemers`      | Contractors that may be offered, the consent sets and durations for each, and (from 1.5.0) the consent texts                  |
-| `POST /api/v1/woningen/{id}/toestemmingen` | Creates a mock consent: body has contractor, sets and duration. Returns 201 with kenmerk and validity                         |
-| `GET /api/v1/toestemmingen/{kenmerk}`      | One consent, as shown on 8c                                                                                                   |
+| Method and path                                   | Returns                                                                                                                       |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/v1/openapi.json`                        | The contract (ADR requirement)                                                                                                |
+| `GET /api/v1/wonen`                               | Landing cards with their texts and links (`acties`)                                                                           |
+| `GET /api/v1/woningen`                            | `weergave` (`lijst`, `direct` or `leeg`), the properties (id, short address, address with town, kind, year, label class), FAQ |
+| `GET /api/v1/woningen/{id}`                       | The four summary sections, each with `status` (`beschikbaar`, `niet-beschikbaar`) and its fields, FAQ                         |
+| `GET /api/v1/woningen/{id}/kadaster`              | Parcel data, map and photo links, product links, owner information link, contact                                              |
+| `GET /api/v1/woningen/{id}/woz`                   | WOZ fields with their explanation texts, report link, contact                                                                 |
+| `GET /api/v1/woningen/{id}/energielabel`          | Label class, `objectAanduiding`, dates, `geldigheid` status, ISDE link, contact, `acties`                                     |
+| `GET /api/v1/woningen/{id}/dakisolatie`           | Current roof, options with final amounts, `aanbevolen` option, assumptions, sources, `acties`                                 |
+| `GET /api/v1/woningen/{id}/aannemers`             | Contractors that may be offered, the consent sets and durations for each, and (from 1.5.0) the consent texts                  |
+| `POST /api/v1/woningen/{id}/toestemmingen`        | Creates a mock consent: body has contractor, sets and duration. Returns 201 with kenmerk and validity                         |
+| `GET /api/v1/toestemmingen/{kenmerk}`             | One consent, as shown on 8c and (from 1.6.0) on 10b to 10d: status, log, fetched data, `acties`                               |
+| `GET /api/v1/toestemmingen`                       | From 1.6.0: the citizen's consents, newest first, and `acties`; as CSV with `Accept: text/csv`                                |
+| `POST /api/v1/toestemmingen/{kenmerk}/intrekking` | From 1.6.0: withdraws a consent; 201 with the updated consent, 409 when it is expired or already withdrawn                    |
 
-The contract is at version 1.4.0 (`api/CHANGELOG.md`); Part 3 brings it to 1.5.0. Every `woning`
+The contract is at version 1.5.0 (`api/CHANGELOG.md`); Part 4 brings it to 1.6.0 (see
+"Contract additions for Part 4" below). Every `woning`
 reference carries `overzicht` (`lijst` or `direct`). Every response carries `Content-Language: nl` and `API-Version`. Errors are
 `application/problem+json` with `type`, `title`, `status`, `detail` and `burgerActie`.
 
@@ -775,7 +1022,7 @@ Example: `GET /api/v1/woningen/{id}/dakisolatie` for the demo property after Par
         "subsidieEur": 1950,
         "nettoKostenEur": 5257,
         "besparingPerJaarEur": 308,
-        "terugverdientijdJaar": 17,
+        "terugverdientijdJaar": 17.1,
         "toelichting": "Dit is de goedkoopste keuze waarmee u subsidie kunt krijgen."
       }
     ],
@@ -810,6 +1057,46 @@ The build checks these values against local Operaton (plan Tasks 23b and 23c).
 When Operaton is unavailable, `advies` is `{ "status": "niet-beschikbaar", "melding": { … } }`
 with a `Probleem` holding the `burgerActie`, still with HTTP 200, and `acties` lacks
 `deel-met-aannemer`. From Part 1b the contract ties these fields to the status with `oneOf`.
+
+**Contract additions for Part 4 (API 1.6.0)**
+
+All additions are backwards compatible (a minor version, `api/README.md`).
+
+- `GET /toestemmingen`: `ToestemmingenOverzicht` `{ toestemmingen: ToestemmingInLijst[], acties }`,
+  newest first by `gegevenOp`, for the scenario's citizen: the mock history plus the consents
+  given in this API instance's memory. `acties` holds `download-overzicht` (`href:
+/api/v1/toestemmingen`, `tekst: Download overzicht (CSV)`) when the list is not empty.
+- The same path with `Accept: text/csv` returns the overview as CSV: UTF-8 with a byte order
+  mark, `;` as separator (Dutch spreadsheet default), a header row `Kenmerk;Bedrijf;Doel;Woning;
+Status;Gegeven op;Geldig tot;Ingetrokken op`, dates as `jjjj-mm-dd`, the status as its tag text,
+  and `Content-Disposition: attachment; filename="toestemmingen.csv"`. Any other `Accept` that
+  allows neither JSON nor CSV gives 406.
+- `ToestemmingInLijst`: `kenmerk`, `woning` (`WoningVerwijzing`), `gedeeldMet`, `doel`,
+  `aantalGegevenssets`, `status` (`actief`, `opgehaald`, `verlopen`, `ingetrokken`),
+  `statusTekst`, `datum` `{ label, waarde }` (`Geldig tot`, `Verlopen op` or `Ingetrokken op`
+  with a date).
+- `Toestemming` (also `GET /toestemmingen/{kenmerk}` and the 201 of `POST
+/woningen/{id}/toestemmingen`) gains: `status`, `statusTekst`, `datum`, `gegevenOp`
+  (date-time), `ingetrokkenOp` (date-time, only when withdrawn), `logboek` (`[{ moment, tekst
+}]`, newest first), and `opgehaaldeGegevens` (only when the company fetched data:
+  `{ opgehaaldOp, uitleg, contact: { naam, email } }`). Its `acties` add `trek-in` (`href:
+/api/v1/toestemmingen/{kenmerk}/intrekking`, `tekst: Trek toestemming in`) for `actief` and
+  `opgehaald`; `beheer-gegevens` now has `href: /api/v1/toestemmingen`.
+- `POST /toestemmingen/{kenmerk}/intrekking`, no body: withdraws the consent and returns 201
+  with the updated `Toestemming` and `Location: /api/v1/toestemmingen/{kenmerk}`. 404 for an
+  unknown `kenmerk` (or another scenario's), 409 (`Conflict`, a new shared response) when the
+  status is `verlopen` or `ingetrokken`, with `burgerActie` `Deze toestemming is al
+ingetrokken of verlopen. Bekijk het overzicht.`
+- `GET /wonen` adds the card `toestemmingen`; `GET /woningen/{id}` adds `acties` with
+  `beheer-gegevens`.
+- Log texts (`teksten.js`): `Toestemming gegeven`, `Gegevens opgehaald door [naam]`,
+  `Toestemming verlopen`, `Toestemming ingetrokken`. Each contractor gets a mock privacy
+  contact `{ naam: 'Privacyfunctionaris', email: 'privacy@[slug].example' }` (the reserved
+  `.example` domain, so no real address is shown).
+
+The API derives the status in this order: `ingetrokken` when withdrawn; `verlopen` when
+`geldigTot` is before today; `opgehaald` when the log has a fetch; otherwise `actief`. Dates use
+the API's clock (`vandaag()`), so the mock history stays consistent on any day.
 
 ### Version policy
 
@@ -893,6 +1180,21 @@ on that option alone.
   from the design, Straatnaam 23 (`w-2c91`, label A) and Regenboogweg 9 (`w-b04e`, label C).
   `een-woning`, the default, has only Voorbeeldlaan 73 B. `geen-woning` is empty. Mock ids are
   opaque. Six contractors, without ratings.
+- **Consent history (Part 4),** in `api/src/mock/toestemmingen.js`, dated from the API's
+  clock (D is today), so the four statuses hold on any day. `een-woning` has four consents on
+  Voorbeeldlaan 73 B; `drie-woningen` has the same four, with WarmteWerken on Straatnaam 23 and
+  DakTotaal on Regenboogweg 9; `geen-woning` has none. Kenmerken use the numbers 9001 to 9004,
+  so they never collide with the day counter of new consents.
+
+  | Kenmerk (date part from `gegevenOp`) | Company                 | Given       | Days | Sets | Log                               | Status        |
+  | ------------------------------------ | ----------------------- | ----------- | ---- | ---- | --------------------------------- | ------------- |
+  | `TS-…-9004`                          | EcoTherm Isolatie       | D−2, 09:12  | 14   | 2    | given                             | `actief`      |
+  | `TS-…-9003`                          | IsolatieGroep Rotterdam | D−5, 10:12  | 14   | 3    | given; fetched D−5, 10:14         | `opgehaald`   |
+  | `TS-…-9002`                          | WarmteWerken            | D−40, 15:30 | 30   | 3    | given; fetched D−39; expired D−10 | `verlopen`    |
+  | `TS-…-9001`                          | DakTotaal B.V.          | D−25, 11:05 | 30   | 2    | given; withdrawn D−20, 08:40      | `ingetrokken` |
+
+  A withdrawal of a history consent is kept in memory per scenario, like new consents.
+
 - The design's second list entry is a "Huurwoning" with label G. Rental properties are out of
   scope, so it is not in the mock.
 - Mock data is imported only by the API's source layer, so a real source replaces one module.
@@ -952,21 +1254,25 @@ on that option alone.
   which the same policy blocks; extracting it would fill every SVG on the page. The info box and
   the error state therefore use a local `Melding` with LUX's alert classes and a local icon
   (plan Task 22). Every component and page test now fails on a `<style>` element.
-- The mock consent stores nothing outside the API's memory, in a capped store (Part 1b).
+- The mock consent stores nothing outside the API's memory, in a capped store (Part 1b). From
+  Part 4 the overview adds a fixed mock history; withdrawals live in the same memory. Neither
+  is persistent; a persistent store is issue #56 (open question 13).
+- The CSV export is fetched by `src/api/` and saved from memory (a `blob:` URL that is revoked
+  right after); it carries addresses and company names, never a BSN, and its URL carries none.
 - The API logs no request data and no source error messages, only error names (Part 1b).
 
 ## Testing and verification
 
-| Area         | Evidence                                                                                                                                                     |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Contract     | ADR linter passes on `api/openapi.yaml`. Every handler response and every contract example validates against its schema                                      |
-| API          | Core handlers per resource and scenario; Operaton mapping with a mocked `fetch`; problem+json on Operaton failure; consent creation                          |
-| Types        | `tsc --noEmit` passes with `strict`; `eslint --max-warnings 0`                                                                                               |
-| Client       | Each zod schema accepts the contract's examples and rejects a broken response                                                                                |
-| Pages        | One test per page: the filled state from a contract example, the error state, and no axe violations                                                          |
-| Walkthroughs | Playwright on the built site with the CSP: the three scenarios, Dakisolatie to consent, the error state; axe on every page; no CSP violations in the console |
-| Bundle       | No Operaton URL, `localhost:8081` or `demo:demo` in `dist/`                                                                                                  |
-| By hand      | The owner completes Dakisolatie → aannemer → toestemming against local Operaton, then on the preview, desktop and mobile width, once by keyboard only        |
+| Area         | Evidence                                                                                                                                                                                                                                                |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contract     | ADR linter passes on `api/openapi.yaml`. Every handler response and every contract example validates against its schema                                                                                                                                 |
+| API          | Core handlers per resource and scenario; Operaton mapping with a mocked `fetch`; problem+json on Operaton failure; consent creation                                                                                                                     |
+| Types        | `tsc --noEmit` passes with `strict`; `eslint --max-warnings 0`                                                                                                                                                                                          |
+| Client       | Each zod schema accepts the contract's examples and rejects a broken response                                                                                                                                                                           |
+| Pages        | One test per page: the filled state from a contract example, the error state, and no axe violations                                                                                                                                                     |
+| Walkthroughs | Playwright on the built site with the CSP: the three scenarios, Dakisolatie to consent, the error state; axe on every page; no CSP violations in the console. Part 4: consent → overview → detail → withdraw → withdrawn, by keyboard; the CSV download |
+| Bundle       | No Operaton URL, `localhost:8081` or `demo:demo` in `dist/`                                                                                                                                                                                             |
+| By hand      | The owner completes Dakisolatie → aannemer → toestemming against local Operaton, then on the preview, desktop and mobile width, once by keyboard only                                                                                                   |
 
 ## Open questions
 
@@ -1002,9 +1308,14 @@ here" and issue #37).
 11. **Figma access.** The owner's account has view rights only. Editor access for
     steven.gort@ictu.nl lets later iterations read the frames directly.
 12. **Desktop landing page.** The Figma export lacks it; the deck's version is used.
-13. **Consent store per instance.** The mock keeps consents in the memory of one API instance.
-    If Azure runs a second instance, the confirmation page (8c) can miss a consent another
-    instance created and shows "Deze toestemming is niet gevonden". Acceptable for the sandbox;
-    a real consent registry (DvTP) removes it.
+13. **Consent store per instance.** The mock keeps new consents and withdrawals in the memory of
+    one API instance. If Azure runs a second instance, 8c and Beheer gegevens can miss a consent
+    or a withdrawal, and a restart forgets them. Acceptable for the sandbox, and the frame says
+    so (Part 4). A persistent store (Azure Table Storage) is issue #56, an owner decision; a
+    real consent registry (DvTP) removes the question.
 14. **Consent texts.** The short summary and the legal text on 8b are mock copy. DvTP or the
     provider has to deliver the real wording.
+15. **Consent statuses and the log.** The status names, the log texts and the AVG text after
+    withdrawing are mock copy in B1 (Part 4). Which events does the real log (LDV, FR-31) show,
+    and in what words? For G&B and DvTP.
+16. **Export.** CSV only; FR-20 also names PDF. Is the browser's print to PDF enough?

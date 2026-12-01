@@ -226,7 +226,8 @@ Walk through each changed page:
 | Editor access to the Figma file for steven.gort@ictu.nl               | Jan (G&B)   | Reading frames directly                                     |
 | Copy for placeholders, FAQ and info buttons                           | G&B         | Final copy                                                  |
 | Answers to the spec's open questions                                  | G&B, Logius | See the spec                                                |
-| DMN version 23 deployed to `operaton.open-regels.nl`                  | Owner       | Merging Part 3 into `acc` (plan, Task 27)                   |
+| A persistent consent store (Azure Table Storage), #56                 | Owner       | Consents that survive a restart (spec open question 13)     |
+| Copy for consent statuses, the log and the AVG text                   | G&B, DvTP   | Final copy for Beheer gegevens (spec open question 15)      |
 | Confirmed saving assumptions (degree days, kWh per m³, gas price)     | G&B         | Final amounts; sandbox values for now (spec question 7)     |
 
 ## Iteration log
@@ -266,26 +267,23 @@ decisions.
   DMN version 23 (saving from heat loss, ISDE 2026 subsidy, the cheapest option with subsidy is
   recommended), consent texts from the API (1.5.0), and the old page removed. Plan: Tasks
   23b, 23c and 24–27.
-- **Part 3 shipped:** #53 merged into `acc` on 1 December 2026. DMN version 23 (deployed to
-  `operaton.open-regels.nl` by the owner the same day), API 1.5.0 with consent texts per
-  contractor, the Dakisolatie page, the consent steps (Kies een aannemer, Toestemming,
-  Toestemming gegeven) and the removal of the old dashboard. 206 front-end and 262 API
-  tests, 38 walkthroughs. The owner merged #53 without reporting walkthrough findings.
-- **Differences from design, decided:** the payback divides by the saving as shown (R 3,0:
-  8,7; R 8,0: 17,1 jaar); an option that saves nothing shows `Geen besparing`; the
-  comparison table's first column is `Isoleren tot`; the consent page follows wireframe 2b
-  after a first build that did not (owner), with a checkbox instead of the switch, the data
-  sets and purpose from the API, and the durations as radio options. Copy written where the
-  spec had none, open for G&B: `Isoleren tot`, `Termijn`, `Optioneel — u kiest zelf of u
-dit deelt.` Recorded in the plan under Tasks 23b to 26.
-- **Open questions answered:** 7 (subsidy and saving: DMN version 23 computes both from the
-  roof, with ISDE 2026 and three sandbox assumptions for the saving) and 13 (an unknown
-  consent reference gets its own not-found page).
-- **Found for the port:** `LuxFormFieldCheckbox` does not send its value in a native form;
-  added to #37 with what iteration 2 aligned.
-- **Next:** another pass on the consent management page (Beheer gegevens), from a handoff the
-  owner delivers next. Release 2026.12.0 (with the API SBOM for 1.5.0), the promotion to
-  `main` and the link-preview check of Task 23a, Step 7 wait for it (owner, 1 December 2026).
+- **Part 3 shipped to `acc`:** #53 merged on 1 December 2026: DMN version 23 (also on
+  `operaton.open-regels.nl`), API 1.5.0, Dakisolatie, the consent steps 8a to 8c, and the old
+  page removed. Differences from the design, decided while building: payback with one decimal
+  (`17,1 jaar`), `Geen besparing` when an option saves nothing, the column header `Isoleren
+tot`, and 8b restyled after wireframe 2b when the first build followed only the spec's text.
+  Recorded under Tasks 23b to 26.
+- **Review after Part 3 (1 December 2026):** the deployed pages compared with the wireframes
+  and the spec, on desktop and at 375 px. 8c did not follow wireframe 2c; 8b was cramped on
+  mobile and its duration did not follow 2b; Dakisolatie had a doubled heading above the table,
+  wrapping column headers, a long mobile list and a distant info button. All taken up in Part 4,
+  Task 28.
+- **Part 4 designed (1 December 2026):** Beheer gegevens as one page for all consents (no
+  tabs), a fixed mock history plus memory, withdrawing through a confirmation page, the log and
+  a CSV export (no PDF), and the design fixes. Spec "Part 4, 1 December 2026" and section 10;
+  reference designs in `docs/designs/part-4/`; plan Tasks 28 to 31.
+- **Next:** Part 4, from Task 28. The promotion to `main` waits for Part 4 (Task 31).
+- **Built:** (to be filled in when Part 4 merges)
 
 ### Iteration 1 — started 19 November 2026
 
