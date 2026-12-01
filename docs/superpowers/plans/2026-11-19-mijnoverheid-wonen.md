@@ -847,16 +847,24 @@ gedeeld.` above card 1.
 
 ### Task 27: Ship Part 3
 
-- [ ] **Step 1:** The owner deploys `dmn/bereken_isolatie_opties.dmn` (version 23) to
+- [x] **Step 1:** The owner deploys `dmn/bereken_isolatie_opties.dmn` (version 23) to
       `operaton.open-regels.nl` and confirms with `GET /engine-rest/decision-definition/key/bereken_isolatie_opties`
       that version 23 is the latest. Until then the deployed sites would show version 22's
       numbers next to version 23's assumptions; so this comes before the pull request.
-- [ ] **Step 2:** Push and open a pull request into `acc`. CI runs every check and the
+      Done on 1 December 2026: the owner deployed version 23, and
+      `GET /engine-rest/decision-definition/key/bereken_isolatie_opties` answers version 23
+      (`bereken_isolatie_opties:23:5fe4974c-ed7c-11f1-938d-9ede454954c0`).
+- [x] **Step 2:** Push and open a pull request into `acc`. CI runs every check and the
       walkthroughs. On the preview, the owner completes Woning → Energielabel → Dakisolatie →
       aannemer → toestemming → gegeven on desktop and at 375 px, once by keyboard only and once
       with a screen reader on 8b, checks the console for CSP errors, and checks that the numbers
       match the spec's table.
-- [ ] **Step 3:** Record the iteration in `docs/runbook.md` (what Part 3 built, what differs from
+      Done on 1 December 2026: #53 opened, CI green (38 walkthroughs against version 23), merged
+      by the owner the same day. No walkthrough findings were reported.
+- [x] **Step 3:** Record the iteration in `docs/runbook.md` (what Part 3 built, what differs from
       the design, the open questions answered), and update #37 with what iteration 2 aligned.
       After the merge, promote `acc` to `main` when the owner says so; then the owner does
       Task 23a's Step 7 (link previews) if it is still open.
+      Done on 1 December 2026: the iteration is recorded in the runbook, and #37 has a comment
+      with what iteration 2 aligned and what the port still needs. The release (2026.12.0) and the
+      promotion wait for a pass on the Beheer gegevens page, from a handoff the owner delivers next.
