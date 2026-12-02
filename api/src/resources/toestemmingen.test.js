@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectValidResponse } from '../../test/contract.js';
+import { withoutRoofData } from '../../test/roofData.js';
 import { handle } from '../core/router.js';
 import { csvVeld, resetToestemmingenForTests } from './toestemmingen.js';
 
@@ -117,9 +118,11 @@ describe('POST /woningen/{id}/toestemmingen', () => {
   });
 
   it('answers 404 for a property without roof insulation advice', async () => {
-    const response = await geef(aanvraag(), 'w-2c91');
+    withoutRoofData('w-7f3a');
+    const response = await geef(aanvraag());
 
     expect(response.status).toBe(404);
+    expect(response.body.title).toBe('Geen advies voor deze woning');
     expectValidResponse('createToestemming', response);
   });
 });

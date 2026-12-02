@@ -1197,6 +1197,37 @@ on `feat/sandbox-per-sessie` from `acc`, and deployed to `acc` before the promot
       (51/51), the contention recorded under Task 28.
 - [ ] **Step 7:** After owner go-ahead, commit `feat: a sandbox per browser tab, with Opnieuw beginnen`, push and open a pull request into `acc`.
 
+### Task 30b: Roof data for every property
+
+Added with the owner on 2 December 2026. The owner found during the acceptance test for release
+2026.12.0 that, with `Drie woningen`, only Voorbeeldlaan 73 B shows `Uw woning verduurzamen`.
+That followed the spec (only that property had building data), but Part 4's history has roof
+insulation consents on the other two, where none could be given. Built on
+`fix/dakgegevens-drie-woningen` from `acc`, before the release.
+
+**Files:**
+
+- Create: `api/test/roofData.js` (`withoutRoofData(woningId)`, for one test).
+- Modify: `api/src/mock/scenarios.js` and the tests of the registers, the consent history,
+  Energielabel, Dakisolatie, contractors and consents; `e2e/woning.spec.ts`; the spec ("Mock
+  data and scenarios") and the runbook's scenario table.
+
+- [x] **Step 1: Write failing tests:** every property has building data with an R-value below
+      the lowest target; the history only names properties with building data; Energielabel
+      offers `bekijk-dakisolatie` for all three; a walkthrough per property to its own advice.
+- [x] **Step 2:** Run `npm run test:api`. Expected: FAIL (four tests).
+- [x] **Step 3:** Add the building data, evaluated first with `scripts/evaluate-dmn-local.sh`.
+- [x] **Step 4:** Run all checks and the walkthroughs. Expected: all pass.
+      Done on 2 December 2026: 322 API tests, 262 front-end tests, 55 walkthroughs (one
+      mobile-only walkthrough skipped on desktop).
+      Found: three tests for "a property without building data" asked for `w-2c91` in the
+      default scenario, so they got the 404 of a property the citizen does not own. They now
+      take the data away from `w-7f3a` and check the problem's title. Also found: for a roof
+      that is better than a target, version 23 gives a negative thickness and negative costs.
+      No mock roof reaches that; a real one could. The contract and its version (1.7.0) do not
+      change: only mock data does.
+- [x] **Step 5:** After owner go-ahead, commit `fix: roof data for every property in Drie woningen`, push and open a pull request into `acc`.
+
 ### Task 31: Ship Part 4
 
 - [x] **Step 1:** Push and open a pull request into `acc`. CI runs every check and the

@@ -4,8 +4,12 @@
 // The Rotterdam property and its building data come from the previous front-end mock, with a
 // fictional street, postcode, BAG id, parcel and WOZ number since 19 November 2026 (#40).
 // The other two addresses, and the WOZ and energy label values the Rotterdam property
-// lacked, come from the G&B designs of 19 November 2026. Rental properties are out of
-// scope and not mocked. Ids are opaque: they never contain an address or BAG id.
+// lacked, come from the G&B designs of 19 November 2026. Their roofs are made up (Task 30b),
+// to fit the year and the label. Rental properties are out of scope and not mocked. Ids are
+// opaque: they never contain an address or BAG id.
+//
+// Keep every roof's R-value below the lowest target (3.0): above it, the decision gives a
+// negative thickness and negative costs.
 
 const woningen = {
   'w-7f3a': {
@@ -110,7 +114,29 @@ const woningen = {
       opnamedatum: '2020-12-06',
       geldigTot: '2030-12-06',
     },
-    gebouwgegevens: null,
+    gebouwgegevens: {
+      gebouw: {
+        gebouwtype: 'woonhuis',
+        bouwjaar: 1994,
+        vloeroppervlakte_m2: 104,
+        bezettingspatroon: 'avonden_en_nachten',
+      },
+      dak: {
+        daktype: 'zadeldak',
+        oppervlakte_m2: 64,
+        dakhelling_graden: 40,
+        dakbedekking_materiaal: 'dakpannen',
+        dakbeschot_materiaal: 'hout',
+        dakconditie: 'goed',
+      },
+      bestaande_isolatie: {
+        type: 'glaswol',
+        dikte_mm: 95,
+        R_waarde_m2K_per_W: 2.6,
+        dampscherm_aanwezig: true,
+        luchtlek_niveau: 'laag',
+      },
+    },
   },
   'w-b04e': {
     bag: {
@@ -150,7 +176,29 @@ const woningen = {
       opnamedatum: '2019-04-30',
       geldigTot: '2029-04-30',
     },
-    gebouwgegevens: null,
+    gebouwgegevens: {
+      gebouw: {
+        gebouwtype: 'woonhuis',
+        bouwjaar: 1967,
+        vloeroppervlakte_m2: 131,
+        bezettingspatroon: 'avonden_en_nachten',
+      },
+      dak: {
+        daktype: 'platdak',
+        oppervlakte_m2: 68,
+        dakhelling_graden: 0,
+        dakbedekking_materiaal: 'bitumen',
+        dakbeschot_materiaal: 'hout',
+        dakconditie: 'redelijk',
+      },
+      bestaande_isolatie: {
+        type: 'steenwol',
+        dikte_mm: 40,
+        R_waarde_m2K_per_W: 1.1,
+        dampscherm_aanwezig: false,
+        luchtlek_niveau: 'gemiddeld',
+      },
+    },
   },
 };
 

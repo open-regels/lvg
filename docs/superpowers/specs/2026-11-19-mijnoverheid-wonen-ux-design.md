@@ -1189,10 +1189,22 @@ on that option alone.
 ### Mock data and scenarios
 
 - `api/src/mock/` holds the three scenarios. `drie-woningen` has the fictional Voorbeeldlaan
-  73 B (`w-7f3a`, with building data, so the Operaton story works) plus the two other addresses
+  73 B (`w-7f3a`) plus the two other addresses
   from the design, Straatnaam 23 (`w-2c91`, label A) and Regenboogweg 9 (`w-b04e`, label C).
   `een-woning`, the default, has only Voorbeeldlaan 73 B. `geen-woning` is empty. Mock ids are
   opaque. Six contractors, without ratings.
+- **Every property has building data (Task 30b),** so each Energielabel page offers the roof
+  insulation advice, and every consent in the history belongs to a property where it can be
+  given. A property without building data is covered by the API and page tests only. Every
+  roof's R-value stays below the lowest target (3.0); above it, the decision gives a negative
+  thickness and negative costs.
+
+  | Property           | Roof now                                | Recommended (version 23)                 |
+  | ------------------ | --------------------------------------- | ---------------------------------------- |
+  | Voorbeeldlaan 73 B | Zadeldak, 120 m², glaswol 100 mm, R 2,8 | R 8,0: € 5.257 after subsidy, 17,1 years |
+  | Straatnaam 23      | Zadeldak, 64 m², glaswol 95 mm, R 2,6   | R 8,0: € 2.952 after subsidy, 16 years   |
+  | Regenboogweg 9     | Plat dak, 68 m², steenwol 40 mm, R 1,1  | R 6,0: € 2.743 after subsidy, 4,9 years  |
+
 - **Consent history (Part 4),** in `api/src/mock/toestemmingen.js`, dated from the API's
   clock (D is today), so the four statuses hold on any day. `een-woning` has four consents on
   Voorbeeldlaan 73 B; `drie-woningen` has the same four, with WarmteWerken on Straatnaam 23 and

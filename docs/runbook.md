@@ -150,11 +150,11 @@ and, since 20 November 2026, the stable release), for previews and locally. The 
 with the default. `TOON_SCENARIO_KEUZE` in `src/frame/StandInFrame.tsx` hides the switch when set
 to `false`.
 
-| Scenario        | What you see                                                              | Use it to check                         |
-| --------------- | ------------------------------------------------------------------------- | --------------------------------------- |
-| `drie-woningen` | The list with three properties; Voorbeeldlaan 73 B has the Operaton story | The list, all detail pages, Dakisolatie |
-| `een-woning`    | Koopwoningen goes straight to Voorbeeldlaan 73 B                          | The direct redirect and Back behaviour  |
-| `geen-woning`   | The empty list message                                                    | The empty state                         |
+| Scenario        | What you see                                                      | Use it to check                         |
+| --------------- | ----------------------------------------------------------------- | --------------------------------------- |
+| `drie-woningen` | The list with three properties, each with its own roof and advice | The list, all detail pages, Dakisolatie |
+| `een-woning`    | Koopwoningen goes straight to Voorbeeldlaan 73 B                  | The direct redirect and Back behaviour  |
+| `geen-woning`   | The empty list message                                            | The empty state                         |
 
 `?kader=uit` in any URL shows the content without the stand-in frame: what Logius receives.
 

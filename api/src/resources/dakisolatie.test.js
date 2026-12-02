@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectValidResponse } from '../../test/contract.js';
+import { withoutRoofData } from '../../test/roofData.js';
 import { handle } from '../core/router.js';
 import { resetOperatonWarningForTests } from './dakisolatie.js';
 
@@ -272,9 +273,11 @@ describe('GET /woningen/{id}/dakisolatie', () => {
   });
 
   it('answers 404 for a property without building data', async () => {
-    const response = await get('/api/v1/woningen/w-2c91/dakisolatie');
+    withoutRoofData('w-7f3a');
+    const response = await get();
 
     expect(response.status).toBe(404);
+    expect(response.body.title).toBe('Geen advies voor deze woning');
     expectValidResponse('getDakisolatie', response);
   });
 });
