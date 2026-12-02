@@ -217,7 +217,7 @@ the product version, and the yellow stand-in header shows it as
 which build of it. Never `npm version`: it coerces the number to strict SemVer and writes
 `2026.08.3` as `2026.8.3`.
 
-`api/` keeps its own SemVer. Its version (1.5.0 today) is the API contract version: the
+`api/` keeps its own SemVer. Its version (1.7.0 today) is the API contract version: the
 `API-Version` header sends it, `npm run test:api` requires it to equal `api/openapi.yaml`'s
 `info.version`, and `api/README.md` ("Versiebeleid") governs it. Writing a CalVer number into it
 would tell API clients the contract had changed when it had not, so a release leaves it alone.

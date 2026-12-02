@@ -1245,3 +1245,5 @@ insulation consents on the other two, where none could be given. Built on
       a comment with what Part 4 aligned and three LUX findings for the port.
 - [ ] **Step 3:** After the merge, promote `acc` to `main` when the owner says so, with a release
       number and SBOM as the release section of the runbook describes (API 1.7.0 since Task 30a).
+      The release was cut on `acc` first, on 2 December 2026, at the owner's request: 2026.12.0,
+      with both SBOMs. The promotion to `main` is still to come.
