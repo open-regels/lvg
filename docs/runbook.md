@@ -53,7 +53,7 @@ a small pull request into `acc` before the promotion:
 3. **Set it by hand in the root only**: `version` in `package.json`, and in
    `package-lock.json` both the top-level `version` and `packages[""].version`. Never
    `npm version`: it coerces the number to strict SemVer and writes `2026.08.3` as
-   `2026.8.3`. Leave `api/` alone: its version is the API contract version (1.5.0 today),
+   `2026.8.3`. Leave `api/` alone: its version is the API contract version (1.7.0 today),
    which the `API-Version` header sends and `npm run test:api` ties to `api/openapi.yaml`'s
    `info.version`. It follows its own SemVer policy (`api/README.md`, "Versiebeleid") and
    moves only with a change to the contract. The header shows the root's version.
@@ -308,9 +308,13 @@ tot`, and 8b restyled after wireframe 2b when the first build followed only the 
   `Opnieuw beginnen` in the band starts over. The owner confirmed it on `acc` the same day.
 - **Review after Part 4 (1 December 2026):** the owner walked the preview of #57 and checked
   #58 on `acc`; no findings left.
-- **Next:** the promotion to `main` and release 2026.12.0 (Parts 3 and 4, API 1.7.0), when
-  the owner says so (Task 31, Step 3). Task 23a Step 7 follows on `main`.
-- **Built:** Parts 1b to 4 (Tasks 11 to 30a), on `acc` since 1 December 2026; `main` has Parts
+- **Release 2026.12.0 cut on `acc` (2 December 2026):** Parts 3 and 4 and API 1.7.0, after the
+  owner's acceptance test on the preview of #32 (Vite 8.3.8). That test found that only
+  Voorbeeldlaan 73 B offered the roof insulation advice with `Drie woningen`; #62 (Task 30b)
+  gave the other two properties a roof.
+- **Next:** the promotion of 2026.12.0 to `main`, when the owner says so (Task 31, Step 3).
+  Task 23a Step 7 follows on `main`.
+- **Built:** Parts 1b to 4 (Tasks 11 to 30b), on `acc` since 1 December 2026; `main` has Parts
   1b to 2b.
 
 ### Iteration 1 — started 19 November 2026
