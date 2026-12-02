@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { handle } from '../core/router.js';
 import { resetToestemmingenForTests } from '../resources/toestemmingen.js';
+import { getDak } from '../sources/registers.js';
 import { historie } from './toestemmingen.js';
 
 const opKlok = (iso) => vi.useFakeTimers({ now: new Date(iso), toFake: ['Date'] });
@@ -51,6 +52,12 @@ describe('the mock consent history', () => {
     const consents = historie('drie-woningen', '2026-12-01');
 
     expect(consents.map((c) => c.woningId)).toEqual(['w-7f3a', 'w-7f3a', 'w-2c91', 'w-b04e']);
+  });
+
+  it('has consents only for properties with roof data, where they can be given', async () => {
+    for (const { woningId } of historie('drie-woningen', '2026-12-01')) {
+      expect(await getDak('drie-woningen', woningId), woningId).not.toBeNull();
+    }
   });
 
   it('has nothing for a citizen without a property', () => {

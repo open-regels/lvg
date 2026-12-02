@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ProblemError } from '../core/http.js';
+import { TARGET_R_VALUES } from '../operaton/parameters.js';
 import {
   getAannemers,
   getDak,
@@ -94,9 +95,17 @@ describe('register lookups', () => {
     expect(dak.bestaande_isolatie.R_waarde_m2K_per_W).toBe(2.8);
   });
 
-  it('has no building data for the other properties', async () => {
-    expect(await getDak('drie-woningen', 'w-2c91')).toBeNull();
-    expect(await getDak('drie-woningen', 'w-b04e')).toBeNull();
+  it('gives every property roof data that the decision can work with', async () => {
+    for (const { id, bouwjaar, oppervlakteM2 } of await listWoningen('drie-woningen')) {
+      const gegevens = await getDak('drie-woningen', id);
+      expect(gegevens, id).not.toBeNull();
+      expect(gegevens.gebouw).toMatchObject({ bouwjaar, vloeroppervlakte_m2: oppervlakteM2 });
+      expect(gegevens.dak.oppervlakte_m2).toBeGreaterThan(0);
+      // Above the lowest target, the decision gives a negative thickness and negative costs.
+      expect(gegevens.bestaande_isolatie.R_waarde_m2K_per_W).toBeLessThan(
+        Math.min(...TARGET_R_VALUES)
+      );
+    }
   });
 
   it('lists the contractors without ratings', async () => {

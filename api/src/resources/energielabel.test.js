@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { expectValidResponse } from '../../test/contract.js';
+import { withoutRoofData } from '../../test/roofData.js';
 import { handle } from '../core/router.js';
 
 const get = (path, headers = {}) => handle({ method: 'GET', path, headers });
@@ -49,17 +50,29 @@ describe('GET /woningen/{id}/energielabel', () => {
   });
 
   it('offers no roof insulation action for a property without building data', async () => {
-    // w-2c91 is one of the three properties; the default scenario has only w-7f3a.
-    vi.stubEnv('LVG_SCENARIOS', 'on');
-    const response = await get('/api/v1/woningen/w-2c91/energielabel', {
-      'X-LVG-Scenario': 'drie-woningen',
-    });
-    vi.unstubAllEnvs();
+    withoutRoofData('w-7f3a');
+    const response = await get('/api/v1/woningen/w-7f3a/energielabel');
 
+    expect(response.status).toBe(200);
     expectValidResponse('getEnergielabel', response);
-    expect(response.body.label.klasse).toBe('A');
     expect(response.body.acties).toEqual([]);
   });
+
+  it.each(['w-7f3a', 'w-2c91', 'w-b04e'])(
+    'offers the roof insulation action for %s of the three properties',
+    async (id) => {
+      vi.stubEnv('LVG_SCENARIOS', 'on');
+      const response = await get(`/api/v1/woningen/${id}/energielabel`, {
+        'X-LVG-Scenario': 'drie-woningen',
+      });
+      vi.unstubAllEnvs();
+
+      expectValidResponse('getEnergielabel', response);
+      expect(response.body.acties).toEqual([
+        { type: 'bekijk-dakisolatie', href: `/api/v1/woningen/${id}/dakisolatie` },
+      ]);
+    }
+  );
 
   it('answers 404 for an unknown property', async () => {
     const response = await get('/api/v1/woningen/w-0000/energielabel');
