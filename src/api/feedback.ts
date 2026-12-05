@@ -32,6 +32,10 @@ export type FeedbackMelding = {
   altcha?: string;
 };
 
+// The API takes up to 40 seconds (uploads, then the issue); Static Web Apps stops at 45. Giving
+// up sooner would show an error for a report that still becomes an issue, and a retry a second.
+const FEEDBACK_TIMEOUT_MS = 45_000;
+
 /** Sends the report. Resolves with the number of the issue it became. */
 export const stuurFeedback = (melding: FeedbackMelding): Promise<FeedbackOntvangen> =>
-  apiPost('/feedback', melding, FeedbackOntvangen);
+  apiPost('/feedback', melding, FeedbackOntvangen, FEEDBACK_TIMEOUT_MS);

@@ -23,9 +23,10 @@ All notable changes to the LVG Wonen API. Versions follow the policy in `README.
   again until it expires; the rate limit, per instance and best effort, is the brake on that.
 - A `beschrijving` of only whitespace is invalid (`pattern: '\S'`) and gives 400.
 - In the issue body, the tester's text (the description and every table cell) gets a
-  zero-width space before each `@` and before a `/` that starts a line. GitLab then runs no
-  quick actions (`/label`, `/assign`, `/confidential` …) with the token's rights and mentions
-  no one; the text reads the same.
+  zero-width space right after each `@` and before a `/` that starts a line. GitLab then runs
+  no quick actions (`/label`, `/assign`, `/confidential` …) with the token's rights and
+  mentions no one, since its user reference needs a name character directly after the `@`;
+  the text reads the same.
 - All GitLab calls of one request share an overall deadline of 40 seconds, under the 45
   seconds Static Web Apps allow an API request; each call keeps its own timeout (15 s per
   upload, 10 s for the issue). When the deadline passes, the answer is 503 and no issue is

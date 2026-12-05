@@ -145,9 +145,11 @@ ALTCHA_HMAC_KEY=any-long-test-string
 ```
 
 `VITE_FEEDBACK=aan` shows the button, `LVG_OMGEVING=lokaal` lets the API answer, and
-`ALTCHA_HMAC_KEY` lets the check run. Without `GITLAB_TOKEN` and `GITLAB_PROJECT_PATH`, sending
-ends in the error "Probeer het later opnieuw."; with them (a token of your own) a real issue is
-made. `npm run test:e2e` builds with the form and expects that error.
+`ALTCHA_HMAC_KEY` lets the check run. Locally, sending always ends in the error "Probeer het
+later opnieuw." (503) after the check, by design: the dev and preview API is given only the
+`OPERATON_`, `LVG_` and `ALTCHA_` settings, never `GITLAB_`, so it never posts to GitLab, even
+with a `GITLAB_TOKEN` in `.env.local`. `npm run test:e2e` builds with the form and expects that
+error.
 
 ### Checking against the real Azure Functions runtime (optional)
 

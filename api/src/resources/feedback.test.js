@@ -336,8 +336,9 @@ describe('POST /feedback', () => {
     expect(verzonden.description).toContain('![scherm-1.png](/uploads/abc1/scherm-1.png)');
     expect(verzonden.description).toContain('![scherm-2.png](/uploads/abc2/scherm-2.png)');
     expect(verzonden.description).toContain('Naam | —');
-    // Every @ gets a zero-width space before it, so GitLab mentions no one.
-    expect(verzonden.description).toContain(EMAIL.replace('@', '​@'));
+    // Every @ is followed by a zero-width space, so GitLab mentions no one.
+    expect(verzonden.description).toContain(EMAIL.replace('@', '@\u200B'));
+    expect(verzonden.description).not.toMatch(/@\w/);
     expect(verzonden.description).toContain(BESCHRIJVING);
     for (const waarde of Object.values(CONTEXT)) expect(verzonden.description).toContain(waarde);
     expect(verzonden.description).toMatch(/Datum \| \d{2}-\d{2}-\d{4} \|/);
@@ -489,19 +490,24 @@ describe('issueTekst', () => {
   it('neutralises GitLab quick actions and mentions in the description and the table', () => {
     const body = tekst({
       naam: 'Piet @piet',
-      email: 'piet@voorbeeld.example',
-      beschrijving: 'Eerste regel\n/unlabel ~Feedback\n  /confidential\nhallo @all',
+      email: 'tester@voorbeeld.example',
+      beschrijving:
+        'Eerste regel\n/unlabel ~Feedback\n  /confidential\nhallo @all\nmail tester@voorbeeld.example',
       context: { ...CONTEXT, browser: '/assign @root' },
     });
 
     for (const regel of body.split('\n')) expect(regel).not.toMatch(/^\s*\//);
-    expect(body).not.toMatch(/(?<!\u200B)@/);
-    expect(body).toContain('| Naam | Piet \u200B@piet |');
+    // GitLab's user reference needs a name character right after the @; U+200B is none.
+    expect(body).not.toMatch(/@(?!\u200B)/);
+    expect(body).not.toMatch(/@\w/);
+    expect(body).toContain('| Naam | Piet @\u200Bpiet |');
+    expect(body).toContain('| E-mailadres | tester@\u200Bvoorbeeld.example |');
+    expect(body).toContain('mail tester@\u200Bvoorbeeld.example');
     expect(body).toContain('\u200B/unlabel ~Feedback');
     expect(body).toContain('  \u200B/confidential');
-    expect(body).toContain('hallo \u200B@all');
+    expect(body).toContain('hallo @\u200Ball');
     expect(body.replaceAll('\u200B', '')).toContain(
-      '/unlabel ~Feedback\n  /confidential\nhallo @all'
+      '/unlabel ~Feedback\n  /confidential\nhallo @all\nmail tester@voorbeeld.example'
     );
   });
 

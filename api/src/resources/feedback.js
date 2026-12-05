@@ -199,10 +199,13 @@ function telAanvraag(request) {
 
 // GitLab runs quick actions (`/label`, `/assign`, `/confidential` …) in a description created
 // through the API, with the token's rights, and notifies whoever an `@` names. A zero-width
-// space before a `/` that starts a line and before every `@` stops both; the text reads the same.
-const ZWSP = '​';
+// space before a `/` that starts a line stops quick actions. One right after every `@` stops
+// mentions: GitLab's user reference needs a name character directly after the `@`, and a space
+// before it would not do (it is no word character, so `@all` would still match, and an e-mail
+// address would become a reference). The text reads the same.
+const ZWSP = '\u200B';
 const neutraal = (tekst) =>
-  tekst.replace(/@/g, `${ZWSP}@`).replace(/^([^\S\r\n]*)\//gm, `$1${ZWSP}/`);
+  tekst.replace(/@/g, `@${ZWSP}`).replace(/^([^\S\r\n]*)\//gm, `$1${ZWSP}/`);
 
 // A table cell on one line: a | would end the cell, a line break the table.
 const cel = (waarde) =>

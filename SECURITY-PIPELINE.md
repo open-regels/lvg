@@ -91,14 +91,15 @@ Required checks match by job name, so renaming a job means updating the rulesets
   stable build does not contain it) and `altcha-lib` (API, verifies the signed challenge,
   from `altcha-lib/v1`). The API calls GitLab (`GITLAB_BASE_URL`, default
   `https://git.open-regels.nl`) with a project access token, Reporter role and scope `api`,
-  kept in the app setting `GITLAB_TOKEN`; it never reaches the browser, and `npm run
-check-bundle` fails when `dist/` contains `git.open-regels.nl`, `GITLAB_`,
-  `Feedback geven`, `/feedback` or `altcha` in the stable build. The operations answer
+  kept in the app setting `GITLAB_TOKEN`; it never reaches the browser. `npm run
+check-bundle` fails when `dist/` contains `git.open-regels.nl` or `GITLAB_` in any build,
+  and `Feedback geven`, `/feedback` or `altcha` in the stable build. The operations answer
   404 unless `LVG_OMGEVING` is `acc` or `lokaal`. The CSP is unchanged: the widget
   and its worker load from `'self'`, and previews of screenshots use `data:` URLs. The API
   logs status codes and error names only, never a name, address or description, and neutralises
   GitLab quick actions and mentions in the tester's text, because the token has the rights to
-  run them.
+  run them: a zero-width space goes before a `/` that starts a line and right after every `@`
+  (GitLab's user reference needs a name character directly after the `@`).
 - **Not yet covered.** The daily dependency audit and `audit:signatures` read the root
   lockfile only. For those two, the API's lockfile is covered by Renovate, Dependabot alerts
   and Semgrep Supply Chain.

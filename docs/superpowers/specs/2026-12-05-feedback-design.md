@@ -1,6 +1,6 @@
 # Feedback from the test band: design
 
-Date: 5 December 2026. Status: draft, for the owner's approval.
+Date: 5 December 2026. Status: approved by the owner, 5 December 2026.
 
 ## Intent
 

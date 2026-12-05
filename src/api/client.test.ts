@@ -148,6 +148,27 @@ describe('apiPost', () => {
     expect(init.body).toBe('{"a":1}');
     expect(init.headers).toMatchObject({ 'Content-Type': 'application/json' });
   });
+
+  it('gives up after 15 seconds by default', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init.signal?.addEventListener('abort', () =>
+              reject(new DOMException('aborted', 'AbortError'))
+            );
+          })
+      )
+    );
+
+    const pending = fout(apiPost('/iets', {}, Body));
+    await vi.advanceTimersByTimeAsync(15_000);
+    const error = await pending;
+
+    expect(error.title).toBe('Geen antwoord');
+  });
 });
 
 describe('the sandbox session (Task 30a)', () => {
