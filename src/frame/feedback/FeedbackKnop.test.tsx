@@ -134,7 +134,7 @@ describe('FeedbackKnop', () => {
     expect(screen.getByRole('heading', { name: 'Feedback geven' })).toHaveFocus();
     expect(
       screen.getByText(
-        'Wat viel u op? Beschrijf wat u deed en wat u zag. Een schermafbeelding helpt ons veel.'
+        'Wat viel u op? Beschrijf wat u deed en wat u zag. Schermafbeeldingen kunt u plakken of slepen in het vak hieronder.'
       )
     ).toBeInTheDocument();
     expect(screen.getByText('Wat u hier invult, ziet alleen het LVG-team.')).toBeInTheDocument();
@@ -450,6 +450,64 @@ describe('FeedbackKnop', () => {
       await user.click(versturen());
       expect(await screen.findByText(BEDANKT)).toBeInTheDocument();
       expect(stuur).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('the layout, as in RBA (owner, 5 December 2026)', () => {
+    it('groups the form in three numbered sections', async () => {
+      const { dialoog } = await open();
+
+      expect(within(dialoog).getAllByRole('group')).toHaveLength(3);
+      expect(within(dialoog).getByRole('group', { name: 'Over u' })).toContainElement(
+        screen.getByRole('textbox', { name: 'Naam' })
+      );
+      expect(within(dialoog).getByRole('group', { name: 'Uw feedback' })).toContainElement(
+        beschrijving()
+      );
+      expect(
+        within(dialoog).getByRole('group', { name: 'Schermafbeeldingen (niet verplicht)' })
+      ).toContainElement(screen.getByLabelText('Schermafbeeldingen'));
+      await expectNoAxeViolations(document.body);
+    });
+
+    it('marks the description as required and explains the asterisk', async () => {
+      await open();
+
+      expect(beschrijving()).toBeRequired();
+      expect(beschrijving()).toHaveAttribute(
+        'placeholder',
+        'Beschrijf zo precies mogelijk wat u deed en wat u zag.'
+      );
+      expect(screen.getByText('* Dit veld is verplicht.')).toBeInTheDocument();
+    });
+
+    it('opens the file picker from the drop zone', async () => {
+      const { user } = await open();
+      const kiezen = vi.spyOn(HTMLInputElement.prototype, 'click');
+
+      await user.click(screen.getByRole('button', { name: 'kies bestanden' }));
+
+      expect(kiezen).toHaveBeenCalledTimes(1);
+      expect(kiezen.mock.contexts[0]).toBe(screen.getByLabelText('Schermafbeeldingen'));
+    });
+
+    it('highlights the drop zone while a file is dragged over it', async () => {
+      await open();
+      const vlak = screen
+        .getByRole('button', { name: 'kies bestanden' })
+        .closest<HTMLElement>('[data-sleepvlak]')!;
+      expect(vlak).not.toHaveAttribute('data-slepen');
+
+      fireEvent.dragEnter(vlak, { dataTransfer: { files: [] } });
+      expect(vlak).toHaveAttribute('data-slepen', 'ja');
+
+      fireEvent.dragLeave(vlak, { dataTransfer: { files: [] } });
+      expect(vlak).not.toHaveAttribute('data-slepen');
+
+      fireEvent.dragEnter(vlak, { dataTransfer: { files: [] } });
+      fireEvent.drop(vlak, { dataTransfer: { files: [afbeelding('gesleept.png')] } });
+      expect(vlak).not.toHaveAttribute('data-slepen');
+      expect(await screen.findByRole('img', { name: 'gesleept.png' })).toBeInTheDocument();
     });
   });
 });

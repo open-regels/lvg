@@ -23,6 +23,19 @@ test('feedback on acc: open, fill, add a screenshot, send', async ({ page }) => 
   const modal = page.getByRole('dialog', { name: 'Feedback geven' });
   await expect(modal).toBeVisible();
 
+  // RBA's layout (owner, 5 December 2026): three numbered sections; name and email side by
+  // side where they fit, stacked on a phone.
+  for (const sectie of ['Over u', 'Uw feedback', 'Schermafbeeldingen (niet verplicht)']) {
+    await expect(modal.getByRole('group', { name: sectie })).toBeVisible();
+  }
+  const naam = await modal.getByRole('textbox', { name: 'Naam' }).boundingBox();
+  const email = await modal.getByRole('textbox', { name: 'E-mailadres' }).boundingBox();
+  if (test.info().project.name === 'mobiel') {
+    expect(email!.y).toBeGreaterThanOrEqual(naam!.y + naam!.height);
+  } else {
+    expect(email!.y).toBe(naam!.y);
+  }
+
   await modal
     .getByLabel('Wat wilt u ons laten weten?')
     .fill('De pagina laadt, maar de knop is moeilijk te vinden.');

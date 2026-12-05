@@ -143,6 +143,69 @@ Screenshots:
 Validation happens in the browser only for the required description and the file limits. The
 API checks again.
 
+### The modal's layout (owner, 5 December 2026)
+
+After the first visual check on the pull request preview, the owner asked for the form to follow
+RBA's layout (`IouFeedbackSection.tsx`). The content and behaviour above stay; the layout
+changes. The owner declined RBA's `Organisatie` and `Functie` fields: the contract does not
+change.
+
+```
+Feedback geven
+Wat viel u op? Beschrijf wat u deed en wat u zag. Schermafbeeldingen kunt u plakken of slepen
+in het vak hieronder.
+
+┌ (1) Over u ──────────────────────────────────────┐
+│ Naam              E-mailadres                    │
+│ [__________]      [__________]                   │
+│                   Alleen als u wilt dat wij …    │
+└──────────────────────────────────────────────────┘
+┌ (2) Uw feedback ─────────────────────────────────┐
+│ Wat wilt u ons laten weten? *                    │
+│ [ Beschrijf zo precies mogelijk wat u deed …   ] │
+└──────────────────────────────────────────────────┘
+┌ (3) Schermafbeeldingen (niet verplicht) ─────────┐
+│ Plak (Ctrl+V), sleep of kies maximaal 5 …        │
+│ ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐       │
+│   Plak, sleep of kies bestanden                  │
+│ └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘       │
+│ [thumbnails]                                     │
+└──────────────────────────────────────────────────┘
+[☐ Ik ben geen robot]
+[Versturen] [Annuleren]   Wat u hier invult, ziet alleen het LVG-team.
+Zet eerst een vinkje bij de controle hierboven.
+* Dit veld is verplicht.
+```
+
+- **Three numbered sections as cards.** Each is a `fieldset` whose `legend` holds a round
+  number badge and the section title, so a screen reader announces the group. The card has a
+  LUX border and radius, and a header band in `--lux-color-background-subdued`. The number is
+  decorative (`aria-hidden`); the legend's text is the title.
+- **Intro** becomes: "Wat viel u op? Beschrijf wat u deed en wat u zag. Schermafbeeldingen
+  kunt u plakken of slepen in het vak hieronder."
+- **Section titles:** `Over u`, `Uw feedback`, `Schermafbeeldingen (niet verplicht)`.
+- **Name and email side by side** from a width where both fit (a container or media query
+  on LUX breakpoints); on a phone they stack.
+- **Required field:** the description's label ends with ` *`, the asterisk `aria-hidden`.
+  The field keeps `required`, so assistive technology hears "verplicht". One line under the
+  buttons explains it: "* Dit veld is verplicht." (WCAG 3.3.2: the asterisk alone is not
+  enough).
+- **Placeholder** in the description: "Beschrijf zo precies mogelijk wat u deed en wat u zag."
+  The label stays visible; the placeholder adds nothing the label must carry.
+- **The drop zone** is a large dashed area inside section 3. Its text reads "Plak, sleep of
+  **kies bestanden**", where "kies bestanden" is a real `<button>` styled as a link that opens
+  the file picker. The native file input is visually hidden but keeps its label
+  ("Schermafbeeldingen") and stays reachable for the walkthroughs and assistive technology
+  through that button. While a file is dragged over it, the zone is highlighted (a class set
+  on `dragenter`/`dragover`, removed on `dragleave`/`drop`). Paste keeps working anywhere in
+  the dialog.
+- **The notice** "Wat u hier invult, ziet alleen het LVG-team." moves next to the buttons, as
+  in RBA; on a phone it wraps below them. The "vinkje" hint stays directly under the buttons.
+- **The ALTCHA widget** keeps its own box, aligned with the cards' left edge.
+
+All of it in `Feedback.module.scss` on `--lux-*` tokens; no new dependency, no `style`
+attributes.
+
 ### Context sent with every submission
 
 Collected in the click handler, never while rendering:

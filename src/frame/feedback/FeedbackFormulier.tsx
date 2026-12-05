@@ -5,10 +5,7 @@
 // is solved (owner, 5 December 2026), so an unsolved form never uses up the rate limit.
 import {
   LuxButton,
-  LuxFormField,
-  LuxFormFieldDescription,
   LuxFormFieldErrorMessage,
-  LuxFormFieldLabel,
   LuxFormFieldTextarea,
   LuxFormFieldTextbox,
   LuxParagraph,
@@ -84,6 +81,7 @@ export function FeedbackFormulier({ scenario, onSluiten, kop }: Props) {
   // A new key mounts a fresh widget, which must be solved again.
   const [widgetSleutel, setWidgetSleutel] = useState(0);
   const [bezig, setBezig] = useState(false);
+  const [slepen, setSlepen] = useState(false);
   const [fout, setFout] = useState<Fout>();
   const [nummer, setNummer] = useState<number>();
 
@@ -93,12 +91,14 @@ export function FeedbackFormulier({ scenario, onSluiten, kop }: Props) {
   const volgende = useRef(0);
   const beschrijvingVeld = useRef<HTMLTextAreaElement>(null);
   const bestandVeld = useRef<HTMLInputElement>(null);
+  const kiesKnop = useRef<HTMLButtonElement>(null);
   const bedankt = useRef<HTMLParagraphElement>(null);
 
   const bestandId = useId();
   const hintId = useId();
   const bestandsfoutId = useId();
   const controleId = useId();
+  const beschrijvingIds = bestandsfout ? `${hintId} ${bestandsfoutId}` : hintId;
 
   useEffect(() => {
     if (nummer !== undefined) bedankt.current?.focus();
@@ -138,7 +138,7 @@ export function FeedbackFormulier({ scenario, onSluiten, kop }: Props) {
     aantal.current -= 1;
     setAfbeeldingen((huidig) => huidig.filter((afbeelding) => afbeelding.sleutel !== sleutel));
     setBestandsfout(undefined);
-    bestandVeld.current?.focus();
+    kiesKnop.current?.focus();
   }
 
   // Pasting text goes to the field as usual; only pasted files are taken.
@@ -153,9 +153,22 @@ export function FeedbackFormulier({ scenario, onSluiten, kop }: Props) {
     event.preventDefault();
   }
 
+  // The zone is highlighted while a file is dragged over it. Leaving for one of its own
+  // children also fires dragleave; that is not leaving the zone.
+  function bijBinnenslepen(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setSlepen(true);
+  }
+
+  function bijWegslepen(event: DragEvent<HTMLDivElement>) {
+    if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+    setSlepen(false);
+  }
+
   // Also stops the browser from setting the dropped files on the file input itself.
   function bijLoslaten(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
+    setSlepen(false);
     void voegToe(Array.from(event.dataTransfer.files));
   }
 
@@ -238,76 +251,106 @@ export function FeedbackFormulier({ scenario, onSluiten, kop }: Props) {
       {kop}
       <form noValidate className={styles.formulier} onSubmit={(event) => void verstuur(event)}>
         <LuxParagraph>
-          Wat viel u op? Beschrijf wat u deed en wat u zag. Een schermafbeelding helpt ons veel.
+          Wat viel u op? Beschrijf wat u deed en wat u zag. Schermafbeeldingen kunt u plakken of
+          slepen in het vak hieronder.
         </LuxParagraph>
 
-        {/* LUX types onChange on the field's wrapper; the event comes from its input. */}
-        <LuxFormFieldTextbox
-          label="Naam"
-          autoComplete="name"
-          maxLength={100}
-          value={naam}
-          onChange={(event) => setNaam((event.target as HTMLInputElement).value)}
-        />
-        <LuxFormFieldTextbox
-          label="E-mailadres"
-          type="email"
-          autoComplete="email"
-          maxLength={200}
-          description="Alleen als u wilt dat wij contact met u opnemen."
-          value={email}
-          onChange={(event) => setEmail((event.target as HTMLInputElement).value)}
-        />
-        <LuxFormFieldTextarea
-          label="Wat wilt u ons laten weten?"
-          required
-          rows={5}
-          maxLength={5000}
-          inputRef={beschrijvingVeld}
-          invalid={verplicht}
-          errorMessage={verplicht ? VERPLICHT : undefined}
-          value={beschrijving}
-          onChange={(event) => {
-            setBeschrijving(event.target.value);
-            if (event.target.value.trim()) setVerplicht(false);
-          }}
-        />
+        <Sectie nummer={1} titel="Over u">
+          <div className={styles.paar}>
+            {/* LUX types onChange on the field's wrapper; the event comes from its input. */}
+            <LuxFormFieldTextbox
+              label="Naam"
+              autoComplete="name"
+              maxLength={100}
+              value={naam}
+              onChange={(event) => setNaam((event.target as HTMLInputElement).value)}
+            />
+            <LuxFormFieldTextbox
+              label="E-mailadres"
+              type="email"
+              autoComplete="email"
+              maxLength={200}
+              description="Alleen als u wilt dat wij contact met u opnemen."
+              value={email}
+              onChange={(event) => setEmail((event.target as HTMLInputElement).value)}
+            />
+          </div>
+        </Sectie>
 
-        <div className={styles.sleepvlak} onDragOver={bijSlepen} onDrop={bijLoslaten}>
-          <LuxFormField
-            label={<LuxFormFieldLabel htmlFor={bestandId}>Schermafbeeldingen</LuxFormFieldLabel>}
-            description={
-              <LuxFormFieldDescription id={hintId}>
-                Plak (Ctrl+V), sleep of kies maximaal 5 afbeeldingen.
-              </LuxFormFieldDescription>
-            }
-            input={
-              <input
-                ref={bestandVeld}
-                id={bestandId}
-                type="file"
-                accept="image/*"
-                multiple
-                aria-describedby={bestandsfout ? `${hintId} ${bestandsfoutId}` : hintId}
-                className={styles.bestand}
-                onChange={(event) => {
-                  const bestanden = Array.from(event.target.files ?? []);
-                  // Empty it, so the same file can be chosen again after removing it.
-                  event.target.value = '';
-                  void voegToe(bestanden);
-                }}
-              />
-            }
-            errorMessage={
-              <div aria-live="polite">
-                {bestandsfout && (
-                  <LuxFormFieldErrorMessage id={bestandsfoutId}>
-                    {bestandsfout}
-                  </LuxFormFieldErrorMessage>
-                )}
-              </div>
-            }
+        <Sectie nummer={2} titel="Uw feedback">
+          {/* The asterisk after the label comes from the stylesheet, out of the accessible name. */}
+          <LuxFormFieldTextarea
+            label="Wat wilt u ons laten weten?"
+            className={styles.verplicht}
+            required
+            rows={5}
+            maxLength={5000}
+            placeholder="Beschrijf zo precies mogelijk wat u deed en wat u zag."
+            inputRef={beschrijvingVeld}
+            invalid={verplicht}
+            errorMessage={verplicht ? VERPLICHT : undefined}
+            value={beschrijving}
+            onChange={(event) => {
+              setBeschrijving(event.target.value);
+              if (event.target.value.trim()) setVerplicht(false);
+            }}
           />
+        </Sectie>
+
+        <Sectie nummer={3} titel="Schermafbeeldingen (niet verplicht)">
+          <LuxParagraph appearance="small" id={hintId}>
+            Plak (Ctrl+V), sleep of kies maximaal {MAX_AFBEELDINGEN} afbeeldingen.
+          </LuxParagraph>
+          <div
+            data-sleepvlak
+            data-slepen={slepen ? 'ja' : undefined}
+            className={styles.sleepvlak}
+            onDragEnter={bijBinnenslepen}
+            onDragOver={bijSlepen}
+            onDragLeave={bijWegslepen}
+            onDrop={bijLoslaten}
+          >
+            {/* The native input stays for its label and for assistive technology; the button
+                below is the visible way to it. */}
+            <label htmlFor={bestandId} className={styles.verborgen}>
+              Schermafbeeldingen
+            </label>
+            <input
+              ref={bestandVeld}
+              id={bestandId}
+              type="file"
+              accept="image/*"
+              multiple
+              tabIndex={-1}
+              aria-describedby={beschrijvingIds}
+              className={styles.verborgen}
+              onChange={(event) => {
+                const bestanden = Array.from(event.target.files ?? []);
+                // Empty it, so the same file can be chosen again after removing it.
+                event.target.value = '';
+                void voegToe(bestanden);
+              }}
+            />
+            <p className={styles.sleeptekst}>
+              Plak, sleep of{' '}
+              <button
+                ref={kiesKnop}
+                type="button"
+                className={styles.kies}
+                aria-describedby={beschrijvingIds}
+                onClick={() => bestandVeld.current?.click()}
+              >
+                kies bestanden
+              </button>
+            </p>
+          </div>
+          <div aria-live="polite">
+            {bestandsfout && (
+              <LuxFormFieldErrorMessage id={bestandsfoutId}>
+                {bestandsfout}
+              </LuxFormFieldErrorMessage>
+            )}
+          </div>
           {afbeeldingen.length > 0 && (
             <ul className={styles.voorbeelden}>
               {afbeeldingen.map(({ sleutel, bestandsnaam, voorbeeld }) => (
@@ -326,7 +369,7 @@ export function FeedbackFormulier({ scenario, onSluiten, kop }: Props) {
               ))}
             </ul>
           )}
-        </div>
+        </Sectie>
 
         <AltchaWidget
           key={widgetSleutel}
@@ -342,26 +385,54 @@ export function FeedbackFormulier({ scenario, onSluiten, kop }: Props) {
           </div>
         )}
 
-        <LuxParagraph appearance="small">Wat u hier invult, ziet alleen het LVG-team.</LuxParagraph>
-        <div className={styles.knoppen}>
-          <LuxButton
-            type="submit"
-            appearance="primary-action-button"
-            disabled={bezig || !altcha}
-            aria-describedby={altcha ? undefined : controleId}
-          >
-            Versturen
-          </LuxButton>
-          <LuxButton type="button" appearance="secondary-action-button" onClick={onSluiten}>
-            Annuleren
-          </LuxButton>
+        <div className={styles.afsluiting}>
+          <div className={styles.knoppen}>
+            <LuxButton
+              type="submit"
+              appearance="primary-action-button"
+              disabled={bezig || !altcha}
+              aria-describedby={altcha ? undefined : controleId}
+            >
+              Versturen
+            </LuxButton>
+            <LuxButton type="button" appearance="secondary-action-button" onClick={onSluiten}>
+              Annuleren
+            </LuxButton>
+            <LuxParagraph appearance="small" className={styles.melding}>
+              Wat u hier invult, ziet alleen het LVG-team.
+            </LuxParagraph>
+          </div>
+          {!altcha && (
+            <LuxParagraph id={controleId} appearance="small">
+              {EERST_CONTROLE}
+            </LuxParagraph>
+          )}
+          <LuxParagraph appearance="small">* Dit veld is verplicht.</LuxParagraph>
         </div>
-        {!altcha && (
-          <LuxParagraph id={controleId} appearance="small">
-            {EERST_CONTROLE}
-          </LuxParagraph>
-        )}
       </form>
     </div>
+  );
+}
+
+/** A numbered card: a fieldset whose legend carries the number (decorative) and the title. */
+function Sectie({
+  nummer,
+  titel,
+  children,
+}: {
+  nummer: number;
+  titel: string;
+  children: ReactNode;
+}) {
+  return (
+    <fieldset className={styles.sectie}>
+      <legend className={styles.sectieKop}>
+        <span aria-hidden="true" className={styles.nummer}>
+          {nummer}
+        </span>
+        {titel}
+      </legend>
+      <div className={styles.sectieInhoud}>{children}</div>
+    </fieldset>
   );
 }
