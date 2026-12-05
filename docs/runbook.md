@@ -126,6 +126,29 @@ Settings for local development go in `.env.local` (never committed):
 To use the public Operaton instead of a local one, set
 `OPERATON_BASE_URL=https://operaton.open-regels.nl/engine-rest` and leave the login empty.
 
+### Feedback in the test band (acc only)
+
+The `Feedback` button in the yellow band exists on the acceptance site only. A tester's message
+goes to the API (`POST /api/v1/feedback`), which creates an issue in the GitLab project
+`showcases/lvg` with the labels `Feedback` and `acc`, and uploads up to five screenshots as
+attachments. The tester first ticks an ALTCHA check, and the API refuses more than 10 messages in
+15 minutes from one address. Previews of pull requests into `acc` post too, labelled `acc`.
+The settings are in `api/README.md` ("Feedback (acc only)"); the owner sets them on the acceptance
+Static Web App, and the label `Feedback` must exist in `showcases/lvg`.
+
+To see the form locally, put this in `.env.local` and restart the dev server:
+
+```
+VITE_FEEDBACK=aan
+LVG_OMGEVING=lokaal
+ALTCHA_HMAC_KEY=any-long-test-string
+```
+
+`VITE_FEEDBACK=aan` shows the button, `LVG_OMGEVING=lokaal` lets the API answer, and
+`ALTCHA_HMAC_KEY` lets the check run. Without `GITLAB_TOKEN` and `GITLAB_PROJECT_PATH`, sending
+ends in the error "Probeer het later opnieuw."; with them (a token of your own) a real issue is
+made. `npm run test:e2e` builds with the form and expects that error.
+
 ### Checking against the real Azure Functions runtime (optional)
 
 The Vite plugin runs the same core handlers as Azure, but not the Azure runtime itself. To

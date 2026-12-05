@@ -63,6 +63,26 @@ When a handler's output changes, update its example in the same commit.
 A version change touches `info.version` in `openapi.yaml`, its `ApiVersion` header example, and
 `CHANGELOG.md`.
 
+## Feedback (acc only)
+
+`GET /feedback/uitdaging` and `POST /feedback` belong to the test band's feedback form, not to
+the pages for Logius. They exist only in the acceptance environment: they answer 404 unless
+`LVG_OMGEVING` is `acc` or `lokaal` (unset also means 404). `POST /feedback` creates an issue in
+GitLab. Settings, read from the app settings:
+
+| Setting               | Purpose                                                                        |
+| --------------------- | ------------------------------------------------------------------------------ |
+| `LVG_OMGEVING`        | `acc` or `lokaal` switches the operations on; also the label on the issue      |
+| `GITLAB_TOKEN`        | Project access token on `showcases/lvg` (Reporter, scope `api`); secret        |
+| `GITLAB_PROJECT_PATH` | The project, `showcases/lvg`                                                   |
+| `GITLAB_BASE_URL`     | Optional, default `https://git.open-regels.nl`                                 |
+| `ALTCHA_HMAC_KEY`     | Key that signs and verifies the ALTCHA challenge; without it the answer is 503 |
+
+Without the GitLab settings, `POST /feedback` answers 503 with a `burgerActie`. Static Web Apps
+copies the app settings to the preview environments of pull requests (Microsoft Learn,
+"Configure application settings"), so a preview of a pull request into `acc` posts feedback
+too, labelled `acc`. The stable release has no `LVG_OMGEVING` of `acc`, so it answers 404.
+
 ## Mock properties
 
 - **Consents** live in memory. The API keeps those of today and the previous day; older ones

@@ -1,21 +1,50 @@
 // The feedback form in the test band (acc only), on the built site under the deployed CSP.
-import { expect, test } from './support';
-
 // Only the build with VITE_FEEDBACK=aan has the form; playwright.config.ts says which build ran.
-test.skip(process.env.VITE_FEEDBACK !== 'aan', 'This build has no feedback form.');
+// The widget's stylesheet and its SHA worker load from 'self', and it solves a challenge from
+// the preview server's API (signed with the test key in playwright.config.ts). support.ts fails
+// a test on any CSP violation.
+import { expect, expectAccessible, test } from './support';
 
-// The spike of plan Task 2: the widget's stylesheet and its SHA worker load from 'self', and it
-// solves a challenge from the preview server's API (signed with the test key in
-// playwright.config.ts). support.ts fails the test on any CSP violation. It passed (desktop and
-// mobile, 5 December 2026) with the widget mounted in the band for the spike; that mount is
-// gone, and Task 5 mounts the widget in the feedback modal. Task 6 replaces this test with the
-// walkthrough that opens the modal and solves the widget there.
-test.fixme('the ALTCHA widget solves its challenge under the deployed CSP', async ({ page }) => {
+test('stable: the band has no feedback button', async ({ page }) => {
+  test.skip(process.env.VITE_FEEDBACK === 'aan', 'This build has the feedback form.');
+
   await page.goto('/nl/wonen');
 
-  const widget = page.locator('altcha-widget');
-  await widget.getByRole('checkbox', { name: 'Ik ben geen robot' }).click();
+  await expect(page.getByRole('button', { name: 'Opnieuw beginnen' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Feedback' })).toHaveCount(0);
+});
 
+test('feedback on acc: open, fill, add a screenshot, send', async ({ page }) => {
+  test.skip(process.env.VITE_FEEDBACK !== 'aan', 'This build has no feedback form.');
+
+  await page.goto('/nl/wonen');
+  await page.getByRole('button', { name: 'Feedback' }).click();
+
+  const modal = page.getByRole('dialog', { name: 'Feedback geven' });
+  await expect(modal).toBeVisible();
+
+  await modal
+    .getByLabel('Wat wilt u ons laten weten?')
+    .fill('De pagina laadt, maar de knop is moeilijk te vinden.');
+  await modal.getByLabel('Schermafbeeldingen').setInputFiles('e2e/fixtures/schermafbeelding.png');
+  await expect(modal.getByRole('img', { name: 'schermafbeelding.png' })).toBeVisible();
+
+  // Sending needs the ALTCHA check first.
+  const versturen = modal.getByRole('button', { name: 'Versturen' });
+  await expect(versturen).toBeDisabled();
+  await expect(modal.getByText('Zet eerst een vinkje bij de controle hierboven.')).toBeVisible();
+
+  const widget = modal.locator('altcha-widget');
+  await widget.getByRole('checkbox', { name: 'Ik ben geen robot' }).click();
   await expect(widget.locator('[data-state="verified"]')).toBeVisible({ timeout: 15_000 });
-  await expect(widget.getByText('Geverifieerd')).toBeVisible();
+  await expect(versturen).toBeEnabled();
+
+  await expectAccessible(page);
+
+  // GitLab is not configured in the preview server, so the API answers 503.
+  await versturen.click();
+  const alert = modal.getByRole('alert');
+  await expect(alert).toContainText('Probeer het later opnieuw.');
+
+  await expectAccessible(page);
 });

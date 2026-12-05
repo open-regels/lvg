@@ -231,11 +231,15 @@ and the GitLab error code, never the body, name, email or description.
 Locally, without a token, the endpoint answers 503. The front-end shows that as a normal
 error, which is enough for development. Tests mock `fetch`.
 
-**PR previews do not post** (my call). Previews into acc are built with the flag, so they show
-the button. App settings on Static Web Apps belong to the production environment and are not
-copied to preview environments, so a preview has no `LVG_OMGEVING` and answers `404`. The
-modal shows that as an error. The builder confirms against the Azure documentation that
-previews do not inherit settings. If they do, previews post as `acc`, which is acceptable.
+**PR previews post as `acc`** (corrected 5 December 2026). Previews into acc are built with the
+flag, so they show the button. This paragraph first assumed that app settings belong to the
+production environment only and are not copied to preview environments, so a preview would answer
+`404`. Task 3 checked the Azure documentation
+([Configure application settings](https://learn.microsoft.com/en-us/azure/static-web-apps/application-settings),
+recorded under Task 3 in the plan): application settings "are copied to staging and production
+environments". A preview therefore has `LVG_OMGEVING=acc` and the GitLab settings, and its
+feedback is posted labelled `acc`, which is acceptable. The owner can confirm in the portal under
+Environment variables.
 
 ### Spam protection
 

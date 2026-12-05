@@ -85,6 +85,20 @@ Required checks match by job name, so renaming a job means updating the rulesets
 - **Both lockfiles.** Since 28 November 2026 the lockfile review, the register gate, the
   quarterly review and the release SBOM each handle `api/package-lock.json` as a project of
   its own, with its own register (`api/dependency-register.json`) and its own SBOM.
+- **Feedback, on acc only** (contract 1.8.0). The test band's feedback form creates an issue in
+  the GitLab project `showcases/lvg`. Two dependencies came with it, each in its register:
+  `altcha` (front-end, the proof-of-work widget, loaded from the feedback chunk only, so the
+  stable build does not contain it) and `altcha-lib` (API, verifies the signed challenge,
+  from `altcha-lib/v1`). The API calls GitLab (`GITLAB_BASE_URL`, default
+  `https://git.open-regels.nl`) with a project access token, Reporter role and scope `api`,
+  kept in the app setting `GITLAB_TOKEN`; it never reaches the browser, and `npm run
+check-bundle` fails when `dist/` contains `git.open-regels.nl`, `GITLAB_`,
+  `Feedback geven`, `/feedback` or `altcha` in the stable build. The operations answer
+  404 unless `LVG_OMGEVING` is `acc` or `lokaal`. The CSP is unchanged: the widget
+  and its worker load from `'self'`, and previews of screenshots use `data:` URLs. The API
+  logs status codes and error names only, never a name, address or description, and neutralises
+  GitLab quick actions and mentions in the tester's text, because the token has the rights to
+  run them.
 - **Not yet covered.** The daily dependency audit and `audit:signatures` read the root
   lockfile only. For those two, the API's lockfile is covered by Renovate, Dependabot alerts
   and Semgrep Supply Chain.
@@ -221,7 +235,7 @@ the product version, and the yellow stand-in header shows it as
 which build of it. Never `npm version`: it coerces the number to strict SemVer and writes
 `2026.08.3` as `2026.8.3`.
 
-`api/` keeps its own SemVer. Its version (1.7.0 today) is the API contract version: the
+`api/` keeps its own SemVer. Its version (1.8.0 today) is the API contract version: the
 `API-Version` header sends it, `npm run test:api` requires it to equal `api/openapi.yaml`'s
 `info.version`, and `api/README.md` ("Versiebeleid") governs it. Writing a CalVer number into it
 would tell API clients the contract had changed when it had not, so a release leaves it alone.
