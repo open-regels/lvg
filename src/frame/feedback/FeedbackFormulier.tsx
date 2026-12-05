@@ -1,0 +1,367 @@
+// The form inside the feedback modal (acc only). The browser checks only the required
+// description and the screenshot limits; the API checks everything again. The context (page,
+// scenario, build, site, browser) is collected when the form is sent, never while rendering,
+// and nothing is written to browser storage. `Versturen` stays disabled until the ALTCHA check
+// is solved (owner, 5 December 2026), so an unsolved form never uses up the rate limit.
+import {
+  LuxButton,
+  LuxFormField,
+  LuxFormFieldDescription,
+  LuxFormFieldErrorMessage,
+  LuxFormFieldLabel,
+  LuxFormFieldTextarea,
+  LuxFormFieldTextbox,
+  LuxParagraph,
+} from '@lux-design-system/components-react';
+import {
+  type ClipboardEvent,
+  type DragEvent,
+  type FormEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
+import { useLocation } from 'react-router';
+
+import { ApiError } from '../../api/client';
+import { FEEDBACK_UITDAGING_URL, type FeedbackMelding, stuurFeedback } from '../../api/feedback';
+import { getBuildInfo } from '../../lib/buildInfo';
+import { getSiteHost, getSiteUrl } from '../../lib/siteInfo';
+import { AltchaWidget } from './AltchaWidget';
+import styles from './Feedback.module.scss';
+import { type Schermafbeelding, verklein } from './verklein';
+
+const MAX_AFBEELDINGEN = 5;
+// The contract allows at most 300 characters per context field.
+const MAX_CONTEXT = 300;
+
+const TE_VEEL = `U kunt maximaal ${MAX_AFBEELDINGEN} afbeeldingen toevoegen.`;
+const GEEN_AFBEELDING = 'Dit bestand is geen afbeelding.';
+const VERPLICHT = 'Vul in wat u ons wilt laten weten.';
+const EERST_CONTROLE = 'Zet eerst een vinkje bij de controle hierboven.';
+const ONBEKENDE_FOUT = { title: 'Er ging iets mis', burgerActie: 'Probeer het later opnieuw.' };
+
+type Afbeelding = Schermafbeelding & { sleutel: number };
+type Fout = { title: string; burgerActie: string };
+
+/** `kop` is the modal's heading, rendered inside the paste area: Ctrl+V works from the start. */
+type Props = { scenario: string; onSluiten: () => void; kop: ReactNode };
+
+const EXTENSIE = { 'image/png': 'png', 'image/jpeg': 'jpg' } as const;
+
+// Browsers call every pasted image `image.png`. A name already in the list becomes
+// `schermafbeelding-1.png`, `-2`, …, so each thumbnail and remove button has its own name.
+function uniekeNaam(afbeelding: Schermafbeelding, bezet: Set<string>): string {
+  if (!bezet.has(afbeelding.bestandsnaam)) return afbeelding.bestandsnaam;
+  let nummer = 1;
+  const naam = (n: number) => `schermafbeelding-${n}.${EXTENSIE[afbeelding.mediatype]}`;
+  while (bezet.has(naam(nummer))) nummer += 1;
+  return naam(nummer);
+}
+
+// The label and, when there is one, the full SHA that the build line shows.
+function buildTekst(): string {
+  const { label, sha } = getBuildInfo();
+  return sha ? `${label} · ${sha}` : label;
+}
+
+const zonderLeeg = (waarde: string) => {
+  const tekst = waarde.trim();
+  return tekst ? tekst : undefined;
+};
+
+export function FeedbackFormulier({ scenario, onSluiten, kop }: Props) {
+  const locatie = useLocation();
+  const [naam, setNaam] = useState('');
+  const [email, setEmail] = useState('');
+  const [beschrijving, setBeschrijving] = useState('');
+  const [verplicht, setVerplicht] = useState(false);
+  const [afbeeldingen, setAfbeeldingen] = useState<Afbeelding[]>([]);
+  const [bestandsfout, setBestandsfout] = useState<string>();
+  const [altcha, setAltcha] = useState<string>();
+  // A new key mounts a fresh widget, which must be solved again.
+  const [widgetSleutel, setWidgetSleutel] = useState(0);
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState<Fout>();
+  const [nummer, setNummer] = useState<number>();
+
+  // Refs, not state: two quick clicks or two quick pastes land before React re-renders.
+  const verzenden = useRef(false);
+  const aantal = useRef(0);
+  const volgende = useRef(0);
+  const beschrijvingVeld = useRef<HTMLTextAreaElement>(null);
+  const bestandVeld = useRef<HTMLInputElement>(null);
+  const bedankt = useRef<HTMLParagraphElement>(null);
+
+  const bestandId = useId();
+  const hintId = useId();
+  const bestandsfoutId = useId();
+  const controleId = useId();
+
+  useEffect(() => {
+    if (nummer !== undefined) bedankt.current?.focus();
+  }, [nummer]);
+
+  async function voegToe(bestanden: File[]) {
+    if (bestanden.length === 0) return;
+    const ruimte = MAX_AFBEELDINGEN - aantal.current;
+    const welkom = bestanden.slice(0, Math.max(0, ruimte));
+    aantal.current += welkom.length;
+    let melding = bestanden.length > welkom.length ? TE_VEEL : undefined;
+
+    const nieuw: Afbeelding[] = [];
+    for (const bestand of welkom) {
+      try {
+        nieuw.push({ ...(await verklein(bestand)), sleutel: volgende.current++ });
+      } catch {
+        aantal.current -= 1;
+        melding ??= GEEN_AFBEELDING;
+      }
+    }
+    setBestandsfout(melding);
+    if (nieuw.length > 0) {
+      setAfbeeldingen((huidig) => {
+        const bezet = new Set(huidig.map(({ bestandsnaam }) => bestandsnaam));
+        const erbij = nieuw.map((afbeelding) => {
+          const bestandsnaam = uniekeNaam(afbeelding, bezet);
+          bezet.add(bestandsnaam);
+          return { ...afbeelding, bestandsnaam };
+        });
+        return [...huidig, ...erbij];
+      });
+    }
+  }
+
+  function verwijder(sleutel: number) {
+    aantal.current -= 1;
+    setAfbeeldingen((huidig) => huidig.filter((afbeelding) => afbeelding.sleutel !== sleutel));
+    setBestandsfout(undefined);
+    bestandVeld.current?.focus();
+  }
+
+  // Pasting text goes to the field as usual; only pasted files are taken.
+  function bijPlakken(event: ClipboardEvent<HTMLDivElement>) {
+    const bestanden = Array.from(event.clipboardData.files);
+    if (bestanden.length === 0) return;
+    event.preventDefault();
+    void voegToe(bestanden);
+  }
+
+  function bijSlepen(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+  }
+
+  // Also stops the browser from setting the dropped files on the file input itself.
+  function bijLoslaten(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    void voegToe(Array.from(event.dataTransfer.files));
+  }
+
+  async function verstuur(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (verzenden.current || !altcha) return;
+
+    const tekst = beschrijving.trim();
+    if (!tekst) {
+      setVerplicht(true);
+      beschrijvingVeld.current?.focus();
+      return;
+    }
+    setVerplicht(false);
+
+    const melding: FeedbackMelding = {
+      beschrijving: tekst,
+      context: {
+        pagina: locatie.pathname.slice(0, MAX_CONTEXT),
+        scenario: scenario.slice(0, MAX_CONTEXT),
+        build: buildTekst().slice(0, MAX_CONTEXT),
+        site: getSiteHost(getSiteUrl()).slice(0, MAX_CONTEXT),
+        browser: navigator.userAgent.slice(0, MAX_CONTEXT),
+      },
+    };
+    // The API refuses an empty string, so empty fields are left out.
+    const naamTekst = zonderLeeg(naam);
+    const emailTekst = zonderLeeg(email);
+    if (naamTekst) melding.naam = naamTekst;
+    if (emailTekst) melding.email = emailTekst;
+    if (afbeeldingen.length > 0) {
+      melding.schermafbeeldingen = afbeeldingen.map(({ bestandsnaam, mediatype, inhoud }) => ({
+        bestandsnaam,
+        mediatype,
+        inhoud,
+      }));
+    }
+    melding.altcha = altcha;
+
+    verzenden.current = true;
+    setBezig(true);
+    setFout(undefined);
+    try {
+      setNummer((await stuurFeedback(melding)).nummer);
+    } catch (error) {
+      // A refused check is spent: the next attempt needs a fresh widget, solved again.
+      if (error instanceof ApiError && error.status === 429) {
+        setAltcha(undefined);
+        setWidgetSleutel((sleutel) => sleutel + 1);
+      }
+      setFout(
+        error instanceof ApiError
+          ? { title: error.title, burgerActie: error.burgerActie }
+          : ONBEKENDE_FOUT
+      );
+    } finally {
+      verzenden.current = false;
+      setBezig(false);
+    }
+  }
+
+  if (nummer !== undefined) {
+    return (
+      <div className={styles.formulier}>
+        {kop}
+        <p ref={bedankt} tabIndex={-1} role="status" className={styles.bedankt}>
+          Bedankt. Uw feedback is ontvangen onder nummer {nummer}.
+        </p>
+        <div className={styles.knoppen}>
+          <LuxButton type="button" appearance="primary-action-button" onClick={onSluiten}>
+            Sluiten
+          </LuxButton>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div onPaste={bijPlakken}>
+      {kop}
+      <form noValidate className={styles.formulier} onSubmit={(event) => void verstuur(event)}>
+        <LuxParagraph>
+          Wat viel u op? Beschrijf wat u deed en wat u zag. Een schermafbeelding helpt ons veel.
+        </LuxParagraph>
+
+        {/* LUX types onChange on the field's wrapper; the event comes from its input. */}
+        <LuxFormFieldTextbox
+          label="Naam"
+          autoComplete="name"
+          maxLength={100}
+          value={naam}
+          onChange={(event) => setNaam((event.target as HTMLInputElement).value)}
+        />
+        <LuxFormFieldTextbox
+          label="E-mailadres"
+          type="email"
+          autoComplete="email"
+          maxLength={200}
+          description="Alleen als u wilt dat wij contact met u opnemen."
+          value={email}
+          onChange={(event) => setEmail((event.target as HTMLInputElement).value)}
+        />
+        <LuxFormFieldTextarea
+          label="Wat wilt u ons laten weten?"
+          required
+          rows={5}
+          maxLength={5000}
+          inputRef={beschrijvingVeld}
+          invalid={verplicht}
+          errorMessage={verplicht ? VERPLICHT : undefined}
+          value={beschrijving}
+          onChange={(event) => {
+            setBeschrijving(event.target.value);
+            if (event.target.value.trim()) setVerplicht(false);
+          }}
+        />
+
+        <div className={styles.sleepvlak} onDragOver={bijSlepen} onDrop={bijLoslaten}>
+          <LuxFormField
+            label={<LuxFormFieldLabel htmlFor={bestandId}>Schermafbeeldingen</LuxFormFieldLabel>}
+            description={
+              <LuxFormFieldDescription id={hintId}>
+                Plak (Ctrl+V), sleep of kies maximaal 5 afbeeldingen.
+              </LuxFormFieldDescription>
+            }
+            input={
+              <input
+                ref={bestandVeld}
+                id={bestandId}
+                type="file"
+                accept="image/*"
+                multiple
+                aria-describedby={bestandsfout ? `${hintId} ${bestandsfoutId}` : hintId}
+                className={styles.bestand}
+                onChange={(event) => {
+                  const bestanden = Array.from(event.target.files ?? []);
+                  // Empty it, so the same file can be chosen again after removing it.
+                  event.target.value = '';
+                  void voegToe(bestanden);
+                }}
+              />
+            }
+            errorMessage={
+              <div aria-live="polite">
+                {bestandsfout && (
+                  <LuxFormFieldErrorMessage id={bestandsfoutId}>
+                    {bestandsfout}
+                  </LuxFormFieldErrorMessage>
+                )}
+              </div>
+            }
+          />
+          {afbeeldingen.length > 0 && (
+            <ul className={styles.voorbeelden}>
+              {afbeeldingen.map(({ sleutel, bestandsnaam, voorbeeld }) => (
+                <li key={sleutel} className={styles.voorbeeld}>
+                  <img src={voorbeeld} alt={bestandsnaam} className={styles.miniatuur} />
+                  <LuxButton
+                    type="button"
+                    appearance="secondary-action-button"
+                    size="small"
+                    aria-label={`Verwijder ${bestandsnaam}`}
+                    onClick={() => verwijder(sleutel)}
+                  >
+                    Verwijder
+                  </LuxButton>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <AltchaWidget
+          key={widgetSleutel}
+          uitdagingUrl={FEEDBACK_UITDAGING_URL}
+          onOpgelost={setAltcha}
+          onVerlopen={() => setAltcha(undefined)}
+        />
+
+        {fout && (
+          <div role="alert" className={styles.fout}>
+            <p className={styles.foutTitel}>{fout.title}</p>
+            <p>{fout.burgerActie}</p>
+          </div>
+        )}
+
+        <LuxParagraph appearance="small">Wat u hier invult, ziet alleen het LVG-team.</LuxParagraph>
+        <div className={styles.knoppen}>
+          <LuxButton
+            type="submit"
+            appearance="primary-action-button"
+            disabled={bezig || !altcha}
+            aria-describedby={altcha ? undefined : controleId}
+          >
+            Versturen
+          </LuxButton>
+          <LuxButton type="button" appearance="secondary-action-button" onClick={onSluiten}>
+            Annuleren
+          </LuxButton>
+        </div>
+        {!altcha && (
+          <LuxParagraph id={controleId} appearance="small">
+            {EERST_CONTROLE}
+          </LuxParagraph>
+        )}
+      </form>
+    </div>
+  );
+}

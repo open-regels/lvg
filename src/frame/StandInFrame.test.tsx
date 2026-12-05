@@ -21,6 +21,9 @@ const opslag = {
 
 const inhoudLoader = vi.fn(() => null);
 
+// The feedback modal loads the ALTCHA widget, which needs a worker; the band tests need neither.
+vi.mock('./feedback/AltchaWidget', () => ({ AltchaWidget: () => null }));
+
 // Without scenarioKeuze the frame uses its own default.
 const toon = (pad = '/nl/wonen', scenarioKeuze?: boolean) => {
   const router = createMemoryRouter(
@@ -180,5 +183,58 @@ describe('Opnieuw beginnen (Task 30a)', () => {
 
     await screen.findByRole('complementary', { name: 'Testomgeving' });
     expect(screen.queryByRole('button', { name: 'Opnieuw beginnen' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Feedback in the band (acc only)', () => {
+  // The switch is read once, when the module loads, so each case loads the frame afresh.
+  const laadFrame = async (vlag: string | undefined) => {
+    vi.stubEnv('VITE_FEEDBACK', vlag);
+    vi.resetModules();
+    return (await import('./StandInFrame')).StandInFrame;
+  };
+
+  const toonFrame = (Frame: typeof StandInFrame, scenarioKeuze: boolean) => {
+    const router = createMemoryRouter(
+      [
+        {
+          path: '*',
+          element: (
+            <Frame scenario="een-woning" scenarioKeuze={scenarioKeuze}>
+              Inhoud
+            </Frame>
+          ),
+        },
+      ],
+      { initialEntries: ['/nl/wonen'] }
+    );
+    render(<RouterProvider router={router} />);
+  };
+
+  it('shows a Feedback button right after Opnieuw beginnen when the build has feedback', async () => {
+    toonFrame(await laadFrame('aan'), true);
+
+    const band = screen.getByRole('complementary', { name: 'Testomgeving' });
+    const feedback = await within(band).findByRole('button', { name: 'Feedback' });
+    const opnieuw = within(band).getByRole('button', { name: 'Opnieuw beginnen' });
+    expect(opnieuw.nextElementSibling).toBe(feedback);
+    await expectNoAxeViolations(band);
+  });
+
+  it('shows the Feedback button without the scenario switch too', async () => {
+    toonFrame(await laadFrame('aan'), false);
+
+    const band = screen.getByRole('complementary', { name: 'Testomgeving' });
+    expect(await within(band).findByRole('button', { name: 'Feedback' })).toBeInTheDocument();
+  });
+
+  it.each([undefined, '', 'uit'])('has no Feedback button with VITE_FEEDBACK=%s', async (vlag) => {
+    toonFrame(await laadFrame(vlag), true);
+
+    const band = screen.getByRole('complementary', { name: 'Testomgeving' });
+    expect(within(band).getByRole('button', { name: 'Opnieuw beginnen' })).toBeInTheDocument();
+    // Give a lazy component the chance to appear, if there were one.
+    await new Promise((klaar) => setTimeout(klaar, 50));
+    expect(within(band).queryByRole('button', { name: 'Feedback' })).not.toBeInTheDocument();
   });
 });

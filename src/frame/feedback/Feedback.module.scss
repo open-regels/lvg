@@ -1,0 +1,105 @@
+// The feedback modal (acc only), on LUX tokens. The `Feedback` button itself uses `.opnieuw`
+// from StandInFrame.module.scss, so it looks like the other test tools in the band.
+
+.dialoog {
+  box-sizing: border-box;
+  inline-size: min(40rem, calc(100vw - 2 * var(--lux-space-200)));
+  max-block-size: calc(100vh - 2 * var(--lux-space-200));
+  padding: var(--lux-space-300);
+  overflow-y: auto;
+  font-family: var(--lux-font-family-primary);
+  font-size: var(--lux-font-size-body-default);
+  font-weight: normal;
+  color: var(--lux-color-foreground-default);
+  background-color: var(--lux-color-background-default);
+  border: 1px solid var(--lux-color-grijs-500);
+  border-radius: var(--lux-border-radius-default);
+
+  &::backdrop {
+    background-color: rgb(0 0 0 / 50%);
+  }
+}
+
+.kop {
+  margin-block: 0 var(--lux-space-200);
+  font-size: var(--lux-font-size-heading-level-2);
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+.formulier {
+  display: grid;
+  gap: var(--lux-space-200);
+}
+
+.sleepvlak {
+  display: grid;
+  gap: var(--lux-space-150);
+  padding: var(--lux-space-150);
+  border: 2px dashed var(--lux-color-grijs-500);
+  border-radius: var(--lux-border-radius-default);
+}
+
+.bestand {
+  font: inherit;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+.voorbeelden {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-150);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voorbeeld {
+  display: grid;
+  gap: var(--lux-space-50);
+  justify-items: start;
+}
+
+.miniatuur {
+  inline-size: 8rem;
+  block-size: 5rem;
+  object-fit: cover;
+  border: 1px solid var(--lux-color-grijs-500);
+}
+
+// The API's problem: what went wrong, and what to do.
+.fout {
+  padding: var(--lux-space-150) var(--lux-space-200);
+  background-color: var(--lux-color-feedback-error-subdued);
+  border-inline-start: 4px solid var(--lux-color-feedback-error-default);
+
+  p {
+    margin: 0;
+  }
+}
+
+.foutTitel {
+  font-weight: var(--lux-font-weight-bold);
+}
+
+.bedankt {
+  margin: 0;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+.knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-space-150);
+}
