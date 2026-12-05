@@ -34,8 +34,18 @@ test('feedback on acc: open, fill, add a screenshot, send', async ({ page }) => 
   await expect(versturen).toBeDisabled();
   await expect(modal.getByText('Zet eerst een vinkje bij de controle hierboven.')).toBeVisible();
 
+  // The check must be visible as a box with a checkbox in it, not just its label. The build
+  // once lowered the widget's light-dark() colours into values the browser rejected, which
+  // left both without a border (5 December 2026).
   const widget = modal.locator('altcha-widget');
-  await widget.getByRole('checkbox', { name: 'Ik ben geen robot' }).click();
+  const vakje = widget.getByRole('checkbox', { name: 'Ik ben geen robot' });
+  for (const element of [vakje, widget.locator('.altcha-main')]) {
+    await expect(element).toHaveCSS('border-top-style', 'solid');
+    expect(
+      await element.evaluate((e) => parseFloat(getComputedStyle(e).borderTopWidth))
+    ).toBeGreaterThan(0);
+  }
+  await vakje.click();
   await expect(widget.locator('[data-state="verified"]')).toBeVisible({ timeout: 15_000 });
   await expect(versturen).toBeEnabled();
 
