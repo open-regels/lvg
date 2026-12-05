@@ -3,7 +3,7 @@
 import { getAannemers } from '../resources/aannemers.js';
 import { getDakisolatie } from '../resources/dakisolatie.js';
 import { getEnergielabel } from '../resources/energielabel.js';
-import { getFeedbackUitdaging } from '../resources/feedback.js';
+import { createFeedback, getFeedbackUitdaging } from '../resources/feedback.js';
 import { getKadaster } from '../resources/kadaster.js';
 import {
   createIntrekking,
@@ -87,6 +87,7 @@ export const routes = [
     operationId: 'getFeedbackUitdaging',
     handler: getFeedbackUitdaging,
   },
+  { method: 'POST', pattern: '/feedback', operationId: 'createFeedback', handler: createFeedback },
 ];
 
 // '/woningen/{woningId}/woz' → /^\/woningen\/([^/]+)\/woz$/ with names ['woningId'].
