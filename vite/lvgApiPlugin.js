@@ -15,7 +15,7 @@ const DEFAULTS = {
 
 /** The API's settings for local development: .env files over the defaults. */
 export function devApiEnv(mode, cwd) {
-  return { ...DEFAULTS, ...loadEnv(mode, cwd, ['OPERATON_', 'LVG_']) };
+  return { ...DEFAULTS, ...loadEnv(mode, cwd, ['OPERATON_', 'LVG_', 'ALTCHA_']) };
 }
 
 const readBody = (req) =>

@@ -7,6 +7,10 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = 4173;
 const CI = Boolean(process.env.CI);
 
+// Locally `test:e2e` always builds with feedback; in CI the workflow says which build it made.
+// The feedback walkthroughs read this to know what to expect.
+process.env.VITE_FEEDBACK ??= CI ? '' : 'aan';
+
 export default defineConfig({
   testDir: 'e2e',
   forbidOnly: CI,
@@ -37,6 +41,6 @@ export default defineConfig({
     command: `npm run preview -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/nl/wonen`,
     reuseExistingServer: !CI,
-    env: { LVG_SCENARIOS: 'on' },
+    env: { LVG_SCENARIOS: 'on', LVG_OMGEVING: 'lokaal' },
   },
 });

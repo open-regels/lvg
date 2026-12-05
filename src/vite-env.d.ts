@@ -7,6 +7,8 @@ interface ImportMetaEnv {
   readonly VITE_FRAME?: string;
   /** The site address; set by each deploy workflow. */
   readonly VITE_SITE_URL?: string;
+  /** `aan` builds the feedback form (acceptance only); anything else leaves it out. */
+  readonly VITE_FEEDBACK?: string;
   /** Commit SHA and run number of the build; set by each deploy workflow. */
   readonly VITE_BUILD_SHA?: string;
   readonly VITE_BUILD_RUN?: string;
