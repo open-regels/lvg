@@ -2,6 +2,16 @@
 
 All notable changes to the LVG Wonen API. Versions follow the policy in `README.md`.
 
+## 1.8.0
+
+- A new tag, `Testomgeving`, for operations that exist only in the acceptance environment
+  and are not part of the pages for Logius. They answer 404 unless the app setting
+  `LVG_OMGEVING` is `acc` or `lokaal`; a missing setting also means 404.
+- `GET /feedback/uitdaging` returns a signed ALTCHA challenge (protocol v1, `AltchaUitdaging`),
+  valid for ten minutes, which the feedback form in the test band solves before it sends
+  feedback. Without the app setting `ALTCHA_HMAC_KEY` it answers 503, so a forgotten key
+  leaves the form closed rather than open.
+
 ## 1.7.0
 
 - A sandbox per browser tab: the consent operations (`createToestemming`, `getToestemming`,

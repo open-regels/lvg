@@ -3,6 +3,7 @@
 import { getAannemers } from '../resources/aannemers.js';
 import { getDakisolatie } from '../resources/dakisolatie.js';
 import { getEnergielabel } from '../resources/energielabel.js';
+import { getFeedbackUitdaging } from '../resources/feedback.js';
 import { getKadaster } from '../resources/kadaster.js';
 import {
   createIntrekking,
@@ -79,6 +80,12 @@ export const routes = [
     pattern: '/toestemmingen/{kenmerk}/intrekking',
     operationId: 'createIntrekking',
     handler: createIntrekking,
+  },
+  {
+    method: 'GET',
+    pattern: '/feedback/uitdaging',
+    operationId: 'getFeedbackUitdaging',
+    handler: getFeedbackUitdaging,
   },
 ];
 

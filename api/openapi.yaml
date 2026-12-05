@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LVG Wonen API
-  version: 1.7.0
+  version: 1.8.0
   description: |-
     The API behind the MijnOverheid Wonen pages built by LVG. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -36,6 +36,11 @@ tags:
   - name: Registers
   - name: Dakisolatie
   - name: Toestemming
+  - name: Testomgeving
+    description: >-
+      Alleen beschikbaar in de acceptatieomgeving: feedback van testers op de pagina's. Hoort
+      niet bij de pagina's voor Logius. In elke andere omgeving antwoorden deze operaties met
+      404.
 paths:
   /openapi.json:
     get:
@@ -69,7 +74,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: LVG Wonen API
-                      version: 1.7.0
+                      version: 1.8.0
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -1632,6 +1637,47 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
+  /feedback/uitdaging:
+    get:
+      tags: [Testomgeving]
+      operationId: getFeedbackUitdaging
+      summary: Een ALTCHA-uitdaging voor het feedbackformulier
+      description: >-
+        Alleen beschikbaar in de acceptatieomgeving. Geeft een ondertekende ALTCHA-uitdaging
+        (protocol v1) die de browser oplost voordat hij feedback verstuurt. Een uitdaging is
+        10 minuten geldig. In elke andere omgeving antwoordt deze operatie met 404. Is de
+        sleutel om uitdagingen te ondertekenen niet ingesteld, dan antwoordt zij met 503.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Een uitdaging om op te lossen.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AltchaUitdaging'
+              examples:
+                uitdaging:
+                  summary: Een uitdaging met SHA-256
+                  value:
+                    algorithm: SHA-256
+                    challenge: 3e1ad7f0b2f4c43fbd4b6c1f6a0e0d5e9f0c8e7a3c2b1d4e5f60718293a4b5c6
+                    maxnumber: 100000
+                    salt: 9b3f4c2a1d0e7f6a5b4c3d2e?expires=1796469600
+                    signature: 5d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5a4938271605f4e
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 components:
   parameters:
     AcceptLanguage:
@@ -1695,7 +1741,7 @@ components:
       description: De volledige versie van deze API.
       schema:
         type: string
-        example: 1.7.0
+        example: 1.8.0
     ContentLanguage:
       description: De taal van de teksten in het antwoord.
       schema:
@@ -1842,7 +1888,42 @@ components:
                 title: Gegevens niet beschikbaar
                 status: 503
                 burgerActie: Probeer het later opnieuw.
+            feedback:
+              summary: Feedback is niet ingesteld (alleen in de acceptatieomgeving)
+              value:
+                type: about:blank
+                title: Feedback is nu niet beschikbaar
+                status: 503
+                burgerActie: Probeer het later opnieuw.
   schemas:
+    AltchaUitdaging:
+      type: object
+      description: >-
+        Een ALTCHA-uitdaging (protocol v1), zoals de ALTCHA-widget die verwacht. De veldnamen
+        zijn die van ALTCHA, niet Nederlands, zodat de widget het antwoord zonder omzetting
+        leest.
+      required: [algorithm, challenge, salt, signature]
+      properties:
+        algorithm:
+          type: string
+          description: Het hash-algoritme.
+          example: SHA-256
+        challenge:
+          type: string
+          description: De hash van het zout en het gezochte getal.
+          example: 3e1ad7f0b2f4c43fbd4b6c1f6a0e0d5e9f0c8e7a3c2b1d4e5f60718293a4b5c6
+        maxnumber:
+          type: integer
+          description: Het hoogste getal dat de browser hoeft te proberen.
+          example: 100000
+        salt:
+          type: string
+          description: Het zout, met de vervaltijd erin (`expires`, in seconden sinds 1970).
+          example: 9b3f4c2a1d0e7f6a5b4c3d2e?expires=1796469600
+        signature:
+          type: string
+          description: De HMAC-handtekening van de uitdaging.
+          example: 5d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5a4938271605f4e
     Probleem:
       type: object
       description: Een fout volgens RFC 9457, met wat de burger kan doen.

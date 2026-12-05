@@ -41,6 +41,6 @@ export default defineConfig({
     command: `npm run preview -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/nl/wonen`,
     reuseExistingServer: !CI,
-    env: { LVG_SCENARIOS: 'on', LVG_OMGEVING: 'lokaal' },
+    env: { LVG_SCENARIOS: 'on', LVG_OMGEVING: 'lokaal', ALTCHA_HMAC_KEY: 'e2e-testsleutel' },
   },
 });

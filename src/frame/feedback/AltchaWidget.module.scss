@@ -1,0 +1,6 @@
+// The ALTCHA widget's own stylesheet (altcha/altcha.css) draws its check mark as an SVG on top
+// of the checkbox. That SVG catches the click, so a click in the middle of the box did nothing.
+// Clicks now pass through to the checkbox.
+.altcha :global(.altcha-checkbox svg) {
+  pointer-events: none;
+}
