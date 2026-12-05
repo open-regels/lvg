@@ -6,9 +6,13 @@ or exact version wherever one exists. `lvg` is a sandbox, so this follows
 
 ## Manual prerequisites
 
-- The Renovate GitHub App must have access to `sgort/lvg`.
+- The Renovate GitHub App must have access to `open-regels/lvg`. The
+  repository moved from `sgort/lvg` on 5 December 2026; the organisation's
+  Renovate installation covers all its repositories.
 - Dependabot alerts must be enabled. Renovate's fast route for security fixes
   depends on them.
+- Secret scanning and push protection must be enabled. Transferring the
+  repository to another owner switches both off, so check them after any move.
 - `SEMGREP_APP_TOKEN` must be set as a repository secret.
 - The issue labels `security` and `ci` must exist for the daily dependency audit, and
   `dependencies` for the quarterly dependency review.
