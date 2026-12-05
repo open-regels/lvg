@@ -21,6 +21,7 @@ const CASES: Case[] = [
   ['ToestemmingenOverzicht', schemas.ToestemmingenOverzicht, 'listToestemmingen', 200],
   ['Probleem', schemas.Probleem, 'getWoning', 404],
   ['AltchaUitdaging', schemas.AltchaUitdaging, 'getFeedbackUitdaging', 200],
+  ['FeedbackOntvangen', schemas.FeedbackOntvangen, 'createFeedback', 201],
 ];
 
 describe('response schemas', () => {
