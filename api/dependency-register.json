@@ -1,5 +1,45 @@
 {
   "$comment": "The dependency register: one assessment per direct dependency per manifest, against the six criteria in docs/dependency-criteria.md in linked-data-explorer. This register covers api/ (the root app has its own register). Read by scripts/dependency-gate.mjs in the lockfile-review job, which fails a pull request that adds a direct dependency without an entry here, and by scripts/dependency-review.mjs, which lists open overrides and replacements every quarter.",
-  "dependencies": [],
+  "dependencies": [
+    {
+      "name": "altcha-lib",
+      "manifest": "(root)",
+      "field": "dependencies",
+      "added": {
+        "date": "2026-12-05"
+      },
+      "assessed": {
+        "date": "2026-12-05",
+        "version": "2.10.0"
+      },
+      "criteria": {
+        "maintained": {
+          "holds": true,
+          "why": "20 releases in the twelve months to 5 December 2026; the locked 2.10.0 is of 21 November 2026. The repository altcha-org/altcha-lib is not archived."
+        },
+        "maintainers": {
+          "holds": false,
+          "why": "The repository belongs to the altcha-org organisation, but one npm maintainer (ovx) publishes it and GitHub lists two contributors: in practice a bus factor of one. Acceptable for a check on acc only that fails closed."
+        },
+        "licence": {
+          "holds": true
+        },
+        "releasePolicy": {
+          "holds": true,
+          "why": "Semver, a SECURITY.md in the repository, and 2.10.0 carries npm provenance (SLSA v1). LVG uses the stable v1 protocol entry point (altcha-lib/v1), as RBA does."
+        },
+        "footprint": {
+          "holds": true,
+          "why": "No dependencies and no install script. Its peers (express, fastify, hono, nestjs and others) are all optional framework adapters; none is installed or used."
+        },
+        "needed": {
+          "holds": true,
+          "why": "api/src/resources/feedback.js signs the challenge of GET /feedback/uitdaging (createChallenge) and checks the solution that POST /feedback will carry (verifySolution); the HMAC signing and the v1 payload format would otherwise be hand-written."
+        }
+      },
+      "outcome": "keep",
+      "status": "assessed"
+    }
+  ],
   "cooldownOverrides": []
 }

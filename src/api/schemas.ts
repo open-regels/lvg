@@ -18,6 +18,20 @@ export const Probleem = z.object({
 });
 export type Probleem = z.infer<typeof Probleem>;
 
+/** An ALTCHA challenge for the feedback form (acc only). The field names are ALTCHA's. */
+export const AltchaUitdaging = z.object({
+  algorithm: z.string(),
+  challenge: z.string(),
+  maxnumber: geheel.optional(),
+  salt: z.string(),
+  signature: z.string(),
+});
+export type AltchaUitdaging = z.infer<typeof AltchaUitdaging>;
+
+/** The answer to a sent feedback form: the number of the issue it became. */
+export const FeedbackOntvangen = z.object({ nummer: geheel });
+export type FeedbackOntvangen = z.infer<typeof FeedbackOntvangen>;
+
 export const Actie = z.object({
   type: z.string(),
   href: z.string(),

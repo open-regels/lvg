@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: LVG Wonen API
-  version: 1.7.0
+  version: 1.8.0
   description: |-
     The API behind the MijnOverheid Wonen pages built by LVG. It returns what each page needs,
     already decided: statuses, final amounts, allowed actions (`acties`) and the texts a
@@ -36,6 +36,11 @@ tags:
   - name: Registers
   - name: Dakisolatie
   - name: Toestemming
+  - name: Testomgeving
+    description: >-
+      Alleen beschikbaar in de acceptatieomgeving: feedback van testers op de pagina's. Hoort
+      niet bij de pagina's voor Logius. In elke andere omgeving antwoorden deze operaties met
+      404.
 paths:
   /openapi.json:
     get:
@@ -69,7 +74,7 @@ paths:
                     openapi: 3.0.3
                     info:
                       title: LVG Wonen API
-                      version: 1.7.0
+                      version: 1.8.0
                     paths: {}
         '500':
           $ref: '#/components/responses/InternalServerError'
@@ -1632,6 +1637,128 @@ paths:
           $ref: '#/components/responses/Conflict'
         '500':
           $ref: '#/components/responses/InternalServerError'
+  /feedback/uitdaging:
+    get:
+      tags: [Testomgeving]
+      operationId: getFeedbackUitdaging
+      summary: Een ALTCHA-uitdaging voor het feedbackformulier
+      description: >-
+        Alleen beschikbaar in de acceptatieomgeving. Geeft een ondertekende ALTCHA-uitdaging
+        (protocol v1) die de browser oplost voordat hij feedback verstuurt. Een uitdaging is
+        10 minuten geldig. In elke andere omgeving antwoordt deze operatie met 404. Is de
+        sleutel om uitdagingen te ondertekenen niet ingesteld, dan antwoordt zij met 503.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Een uitdaging om op te lossen.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AltchaUitdaging'
+              examples:
+                uitdaging:
+                  summary: Een uitdaging met SHA-256
+                  value:
+                    algorithm: SHA-256
+                    challenge: 3e1ad7f0b2f4c43fbd4b6c1f6a0e0d5e9f0c8e7a3c2b1d4e5f60718293a4b5c6
+                    maxnumber: 100000
+                    salt: 9b3f4c2a1d0e7f6a5b4c3d2e?expires=1796469600
+                    signature: 5d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5a4938271605f4e
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/FeedbackNietBeschikbaar'
+  /feedback:
+    post:
+      tags: [Testomgeving]
+      operationId: createFeedback
+      summary: Feedback van een tester versturen
+      description: >-
+        Alleen beschikbaar in de acceptatieomgeving. Maakt van de feedback een issue in het
+        GitLab-project van LVG, met de schermafbeeldingen erin. Naam en e-mailadres komen
+        alleen in dat issue; de API schrijft ze niet in een log. Eerst lost de browser een
+        uitdaging op (`GET /feedback/uitdaging`) en stuurt de oplossing mee in `altcha`. Per
+        adres worden hooguit 10 berichten per 15 minuten aangenomen, per instantie van de API.
+        Dat is een rem, geen garantie. In elke andere omgeving antwoordt deze operatie met
+        404.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackMelding'
+            examples:
+              met-schermafbeelding:
+                summary: Feedback met naam en een schermafbeelding
+                value:
+                  naam: Sanne de Vries
+                  email: sanne@voorbeeld.example
+                  beschrijving: De knop Volgende doet niets als ik een aannemer heb gekozen.
+                  schermafbeeldingen:
+                    - bestandsnaam: schermafbeelding.png
+                      mediatype: image/png
+                      inhoud: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==
+                  context:
+                    pagina: /wonen/woningen/w-7f3a/dakisolatie/aannemers
+                    scenario: een-woning
+                    build: acc 2026.12.0 (01dfa4b)
+                    site: acc.lvg.open-regels.nl
+                    browser: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0
+                  altcha: eyJhbGdvcml0aG0iOiJTSEEtMjU2IiwiY2hhbGxlbmdlIjoiM2UxYSIsIm51bWJlciI6NDIsInNhbHQiOiI5YjNmIiwic2lnbmF0dXJlIjoiNWQyYyJ9
+              alleen-tekst:
+                summary: Feedback zonder naam en zonder schermafbeelding
+                value:
+                  beschrijving: Ik zie mijn energielabel niet.
+                  context:
+                    pagina: /wonen/woningen/w-7f3a/energielabel
+                    scenario: drie-woningen
+                    build: acc 2026.12.0 (01dfa4b)
+                    site: acc.lvg.open-regels.nl
+                    browser: Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) Safari/605.1.15
+                  altcha: eyJhbGdvcml0aG0iOiJTSEEtMjU2IiwiY2hhbGxlbmdlIjoiM2UxYSIsIm51bWJlciI6NDIsInNhbHQiOiI5YjNmIiwic2lnbmF0dXJlIjoiNWQyYyJ9
+      responses:
+        '201':
+          description: De feedback is ontvangen. Het nummer is dat van het issue in GitLab.
+          headers:
+            API-Version:
+              $ref: '#/components/headers/ApiVersion'
+            Content-Language:
+              $ref: '#/components/headers/ContentLanguage'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeedbackOntvangen'
+              examples:
+                ontvangen:
+                  summary: Feedback ontvangen als issue 12
+                  value:
+                    nummer: 12
+        '400':
+          $ref: '#/components/responses/FeedbackOngeldig'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '406':
+          $ref: '#/components/responses/NotAcceptable'
+        '413':
+          $ref: '#/components/responses/FeedbackTeGroot'
+        '429':
+          $ref: '#/components/responses/FeedbackGeweigerd'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/FeedbackNietBeschikbaar'
 components:
   parameters:
     AcceptLanguage:
@@ -1695,7 +1822,7 @@ components:
       description: De volledige versie van deze API.
       schema:
         type: string
-        example: 1.7.0
+        example: 1.8.0
     ContentLanguage:
       description: De taal van de teksten in het antwoord.
       schema:
@@ -1842,7 +1969,217 @@ components:
                 title: Gegevens niet beschikbaar
                 status: 503
                 burgerActie: Probeer het later opnieuw.
+    FeedbackOngeldig:
+      description: De feedback is niet goed ingevuld, of de aanvraag is geen leesbaar JSON-object.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            ongeldig:
+              summary: Een veld ontbreekt, is te lang, of een schermafbeelding is geen PNG of JPEG
+              value:
+                type: about:blank
+                title: Feedback niet goed ingevuld
+                status: 400
+                burgerActie: Controleer wat u heeft ingevuld.
+    FeedbackTeGroot:
+      description: De aanvraag is groter dan 12.000.000 tekens.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            te-groot:
+              summary: De schermafbeeldingen zijn samen te groot
+              value:
+                type: about:blank
+                title: Feedback is te groot
+                status: 413
+                burgerActie: Verklein of verwijder een schermafbeelding.
+    FeedbackGeweigerd:
+      description: >-
+        De oplossing van de uitdaging klopt niet of is verlopen, of er kwam van dit adres te veel
+        feedback.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            controle:
+              summary: De oplossing van de uitdaging klopt niet of is verlopen
+              value:
+                type: about:blank
+                title: Controle niet gelukt
+                status: 429
+                burgerActie: Probeer het opnieuw.
+            te-vaak:
+              summary: Meer dan 10 berichten in 15 minuten van dit adres
+              value:
+                type: about:blank
+                title: Te veel feedback verstuurd
+                status: 429
+                burgerActie: Wacht een kwartier en probeer het dan opnieuw.
+    FeedbackNietBeschikbaar:
+      description: >-
+        Feedback is in deze omgeving niet ingesteld (de sleutel voor uitdagingen of de
+        GitLab-instellingen ontbreken), of GitLab is nu niet bereikbaar.
+      headers:
+        API-Version:
+          $ref: '#/components/headers/ApiVersion'
+        Content-Language:
+          $ref: '#/components/headers/ContentLanguage'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Probleem'
+          examples:
+            feedback:
+              summary: Feedback is niet ingesteld, of GitLab is niet bereikbaar
+              value:
+                type: about:blank
+                title: Feedback is nu niet beschikbaar
+                status: 503
+                burgerActie: Probeer het later opnieuw.
   schemas:
+    AltchaUitdaging:
+      type: object
+      description: >-
+        Een ALTCHA-uitdaging (protocol v1), zoals de ALTCHA-widget die verwacht. De veldnamen
+        zijn die van ALTCHA, niet Nederlands, zodat de widget het antwoord zonder omzetting
+        leest.
+      required: [algorithm, challenge, salt, signature]
+      properties:
+        algorithm:
+          type: string
+          description: Het hash-algoritme.
+          example: SHA-256
+        challenge:
+          type: string
+          description: De hash van het zout en het gezochte getal.
+          example: 3e1ad7f0b2f4c43fbd4b6c1f6a0e0d5e9f0c8e7a3c2b1d4e5f60718293a4b5c6
+        maxnumber:
+          type: integer
+          description: Het hoogste getal dat de browser hoeft te proberen.
+          example: 100000
+        salt:
+          type: string
+          description: Het zout, met de vervaltijd erin (`expires`, in seconden sinds 1970).
+          example: 9b3f4c2a1d0e7f6a5b4c3d2e?expires=1796469600
+        signature:
+          type: string
+          description: De HMAC-handtekening van de uitdaging.
+          example: 5d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a0f9e8d7c6b5a4938271605f4e
+    FeedbackMelding:
+      type: object
+      description: >-
+        Feedback van een tester. Naam en e-mailadres zijn niet verplicht; laat een leeg veld
+        weg. De schermafbeeldingen zijn in de browser al verkleind.
+      required: [beschrijving, context]
+      properties:
+        naam:
+          type: string
+          maxLength: 100
+          example: Sanne de Vries
+        email:
+          type: string
+          format: email
+          maxLength: 200
+          example: sanne@voorbeeld.example
+        beschrijving:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          pattern: '\S'
+          description: Wat de tester wil laten weten, met meer dan alleen spaties of regeleinden.
+          example: De knop Volgende doet niets als ik een aannemer heb gekozen.
+        schermafbeeldingen:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/FeedbackSchermafbeelding'
+        context:
+          $ref: '#/components/schemas/FeedbackContext'
+        altcha:
+          type: string
+          description: >-
+            De opgeloste uitdaging van `GET /feedback/uitdaging`, als base64, zoals de
+            ALTCHA-widget die geeft.
+          example: eyJhbGdvcml0aG0iOiJTSEEtMjU2IiwiY2hhbGxlbmdlIjoiM2UxYSIsIm51bWJlciI6NDIsInNhbHQiOiI5YjNmIiwic2lnbmF0dXJlIjoiNWQyYyJ9
+    FeedbackSchermafbeelding:
+      type: object
+      description: >-
+        Een schermafbeelding als base64. De eerste bytes moeten passen bij het mediatype (PNG
+        of JPEG).
+      required: [bestandsnaam, mediatype, inhoud]
+      properties:
+        bestandsnaam:
+          type: string
+          maxLength: 200
+          example: schermafbeelding.png
+        mediatype:
+          type: string
+          enum: [image/png, image/jpeg]
+          example: image/png
+        inhoud:
+          type: string
+          format: byte
+          maxLength: 2800000
+          description: De afbeelding als base64, hooguit ongeveer 2 MB.
+          example: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==
+    FeedbackContext:
+      type: object
+      description: Waar de tester was. Om het probleem na te kunnen doen.
+      required: [pagina, scenario, build, site, browser]
+      properties:
+        pagina:
+          type: string
+          maxLength: 300
+          description: Het pad van de pagina, zonder zoekvraag.
+          example: /wonen/woningen/w-7f3a/dakisolatie
+        scenario:
+          type: string
+          maxLength: 300
+          example: een-woning
+        build:
+          type: string
+          maxLength: 300
+          example: acc 2026.12.0 (01dfa4b)
+        site:
+          type: string
+          maxLength: 300
+          description: >-
+            De host van de site, alleen ter informatie. De omgeving in het issue komt van de
+            API zelf.
+          example: acc.lvg.open-regels.nl
+        browser:
+          type: string
+          maxLength: 300
+          example: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0
+    FeedbackOntvangen:
+      type: object
+      description: De feedback is ontvangen.
+      required: [nummer]
+      properties:
+        nummer:
+          type: integer
+          description: Het nummer van het issue in GitLab.
+          example: 12
     Probleem:
       type: object
       description: Een fout volgens RFC 9457, met wat de burger kan doen.

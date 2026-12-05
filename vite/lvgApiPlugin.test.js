@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -42,6 +45,20 @@ describe('devApiEnv', () => {
       user: undefined,
       password: undefined,
     });
+  });
+
+  it('passes ALTCHA_ settings from a .env file, but not GITLAB_TOKEN', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'lvg-env-'));
+    try {
+      writeFileSync(join(dir, '.env'), 'ALTCHA_HMAC_KEY=geheim\nGITLAB_TOKEN=token\n');
+
+      const env = devApiEnv('test', dir);
+
+      expect(env.ALTCHA_HMAC_KEY).toBe('geheim');
+      expect(env.GITLAB_TOKEN).toBeUndefined();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

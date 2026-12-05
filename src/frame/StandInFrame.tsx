@@ -2,11 +2,12 @@
 // the band that says it is a stand-in, the header with the hanging logo, the side menu with
 // Wonen active, and the footer. Everything except Wonen is inert text. Not part of the
 // delivery; content never imports from here.
-import type { ReactNode } from 'react';
+import { type ReactNode, Suspense } from 'react';
 import { useSearchParams } from 'react-router';
 
 import { LinkNaar } from '../components/LinkNaar';
 import { BuildLine } from './BuildLine';
+import { FeedbackKnop } from './feedbackSchakelaar';
 import { Extern, KaderIconen, Persoon, Pijl, Uitloggen } from './kaderIconen';
 import { OpnieuwBeginnen } from './OpnieuwBeginnen';
 import { ScenarioSwitch } from './ScenarioSwitch';
@@ -83,6 +84,11 @@ export function StandInFrame({ scenario, scenarioKeuze = TOON_SCENARIO_KEUZE, ch
             <ScenarioSwitch scenario={scenario} />
             <OpnieuwBeginnen />
           </>
+        )}
+        {FeedbackKnop && (
+          <Suspense fallback={null}>
+            <FeedbackKnop scenario={scenario} />
+          </Suspense>
         )}
         <BuildLine />
       </aside>

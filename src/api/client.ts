@@ -1,5 +1,5 @@
 // The only place that talks to the network. It adds the language and the development
-// scenario, gives up after 15 seconds, and turns every failure into an ApiError that carries
+// scenario, gives up after 15 seconds (unless a call asks for longer), and turns every failure into an ApiError that carries
 // what the citizen can do (burgerActie). Every answer is validated before it is returned.
 import type { z } from 'zod';
 
@@ -83,9 +83,15 @@ async function leesJson(response: Response): Promise<unknown> {
 
 // One request to the API: the language and scenario headers, a time limit, and the same errors
 // for every form of answer.
-async function stuur(method: 'GET' | 'POST', pad: string, accept?: string, body?: unknown) {
+async function stuur(
+  method: 'GET' | 'POST',
+  pad: string,
+  accept?: string,
+  body?: unknown,
+  timeoutMs = TIMEOUT_MS
+) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(`${API_BASIS}${pad}`, {
       method,
@@ -122,9 +128,10 @@ async function verzoek<T>(
   method: 'GET' | 'POST',
   pad: string,
   schema: z.ZodType<T>,
-  body?: unknown
+  body?: unknown,
+  timeoutMs?: number
 ): Promise<T> {
-  const response = await stuur(method, pad, undefined, body);
+  const response = await stuur(method, pad, undefined, body, timeoutMs);
   if (!response.ok) throw await fout(response);
   const parsed = schema.safeParse(await leesJson(response));
   if (!parsed.success) {
@@ -147,5 +154,10 @@ export async function apiGetCsv(pad: string): Promise<Blob> {
 export const apiGet = <T>(pad: string, schema: z.ZodType<T>): Promise<T> =>
   verzoek('GET', pad, schema);
 
-export const apiPost = <T>(pad: string, body: unknown, schema: z.ZodType<T>): Promise<T> =>
-  verzoek('POST', pad, schema, body);
+/** A POST; `timeoutMs` overrides the usual 15 seconds for a request the API needs longer for. */
+export const apiPost = <T>(
+  pad: string,
+  body: unknown,
+  schema: z.ZodType<T>,
+  timeoutMs?: number
+): Promise<T> => verzoek('POST', pad, schema, body, timeoutMs);

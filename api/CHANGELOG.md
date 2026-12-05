@@ -2,6 +2,39 @@
 
 All notable changes to the LVG Wonen API. Versions follow the policy in `README.md`.
 
+## 1.8.0
+
+- A new tag, `Testomgeving`, for operations that exist only in the acceptance environment
+  and are not part of the pages for Logius. They answer 404 unless the app setting
+  `LVG_OMGEVING` is `acc` or `lokaal`; a missing setting also means 404.
+- `GET /feedback/uitdaging` returns a signed ALTCHA challenge (protocol v1, `AltchaUitdaging`),
+  valid for ten minutes, which the feedback form in the test band solves before it sends
+  feedback. Without the app setting `ALTCHA_HMAC_KEY` it answers 503, so a forgotten key
+  leaves the form closed rather than open.
+- `POST /feedback` (`createFeedback`, request `FeedbackMelding`) turns a tester's feedback into
+  an issue in the GitLab project `showcases/lvg`: up to five PNG or JPEG screenshots (base64,
+  each at most 2,800,000 characters, checked on their first bytes) are uploaded first, then the
+  issue is created with the labels `Feedback` and the environment. It answers 201 with
+  `FeedbackOntvangen` (`nummer`, the issue's number), 400 for invalid input, 413 for a body
+  over 12,000,000 characters, 429 when the ALTCHA solution does not verify or an address sent
+  more than 10 messages in 15 minutes, and 503 when the ALTCHA key or the GitLab settings
+  (`GITLAB_TOKEN`, `GITLAB_PROJECT_PATH`, optional `GITLAB_BASE_URL`) are missing or GitLab
+  fails. ALTCHA v1 verification keeps no record of used solutions, so a solution can be sent
+  again until it expires; the rate limit, per instance and best effort, is the brake on that.
+- A `beschrijving` of only whitespace is invalid (`pattern: '\S'`) and gives 400.
+- In the issue body, the tester's text (the description and every table cell) gets a
+  zero-width space right after each `@` and before a `/` that starts a line. GitLab then runs
+  no quick actions (`/label`, `/assign`, `/confidential` …) with the token's rights and
+  mentions no one, since its user reference needs a name character directly after the `@`;
+  the text reads the same.
+- All GitLab calls of one request share an overall deadline of 40 seconds, under the 45
+  seconds Static Web Apps allow an API request; each call keeps its own timeout (15 s per
+  upload, 10 s for the issue). When the deadline passes, the answer is 503 and no issue is
+  created.
+- The feedback operations have their own responses (`FeedbackOngeldig`, `FeedbackTeGroot`,
+  `FeedbackGeweigerd`, `FeedbackNietBeschikbaar`); `ServiceUnavailable` no longer carries a
+  feedback example.
+
 ## 1.7.0
 
 - A sandbox per browser tab: the consent operations (`createToestemming`, `getToestemming`,

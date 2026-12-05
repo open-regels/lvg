@@ -40,6 +40,11 @@ jobs:
           cache: 'npm'
       - name: Install dependencies
         run: npm ci
+      # vite/lvgApiPlugin.test.js serves the real API in vite preview, and the API imports its
+      # own packages (altcha-lib, since API 1.8.0). They are installed again on Node 22 below,
+      # where the API is tested and shipped.
+      - name: Install API dependencies for the front-end tests
+        run: npm ci --prefix api
       - name: Run linter
         run: npm run lint
       - name: Type-check
