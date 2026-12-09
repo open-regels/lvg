@@ -2,10 +2,20 @@
 
 Date: 19 November 2026
 Status: iteration 2. Reviewed with the owner on 19 November 2026. Brought in line with the code
-on `acc` after Part 3 (release 2026.11.0, API 1.5.0, DMN version 23) and extended with the
-Part 4 design on 1 December 2026. Iteration 1 delivered the LVG API (plan Part 1); iteration 2
-adds Logius's code and authentication conditions of 11 November 2026, the pages (Parts 1b, 2,
-2b), roof insulation and consent (Part 3), and Beheer gegevens with design fixes (Part 4).
+on `acc` and `main` on 9 December 2026: `acc` runs release 2026.12.0 (Parts 1b to 4, API 1.7.0,
+DMN version 23, a sandbox per browser tab, feedback from the test band), `main` still runs
+release 2026.11.0 (Parts 1b to 2b, API 1.4.0) until the owner promotes 2026.12.0. Iteration 1
+delivered the LVG API (plan Part 1); iteration 2 adds Logius's code and authentication
+conditions of 11 November 2026, the pages (Parts 1b, 2, 2b), roof insulation and consent
+(Part 3), and Beheer gegevens with design fixes (Part 4). The repository moved from
+`sgort/lvg` to `open-regels/lvg` on 5 December 2026; older specs and plans keep the old name as
+a record.
+
+| Site                                                     | Branch | Release   | What it shows                                                                                                                                                                                                                              |
+| -------------------------------------------------------- | ------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [acc.lvg.open-regels.nl](https://acc.lvg.open-regels.nl) | `acc`  | 2026.12.0 | All pages of sections 1 to 10; API 1.7.0; `Opnieuw beginnen` and `Feedback` in the band (feedback: `2026-12-05-feedback-design.md`)                                                                                                        |
+| [lvg.open-regels.nl](https://lvg.open-regels.nl)         | `main` | 2026.11.0 | Sections 1 to 6 and 9 (Wonen to Energielabel, the shared pages); API 1.4.0. The Dakisolatie and consent routes show "Nog niet beschikbaar"; Beheer gegevens does not exist yet; the old page's code is still in the repository, not routed |
+
 Replaces: the non-goals of `2026-11-18-frontend-foundation-design.md` (no redesign, router,
 design system or backend). Its services, hooks, tests and build footer carry over.
 
@@ -223,8 +233,8 @@ Designed with the owner after Part 3 shipped to `acc`. Built in one branch and o
 ## Non-goals
 
 - Real data sources (BAG, BRK, LV WOZ, EP-online, ISDE), real DigiD, real consent registry.
-- The rental path ("Ik ben huurder"), "Berichten over uw Buurt" content, and consent
-  management ("Beheer gegevens", wireframes 1a–1c).
+- The rental path ("Ik ben huurder") and "Berichten over uw Buurt" content. Consent
+  management ("Beheer gegevens", wireframes 1a–1c) was a non-goal until Part 4 took it in.
 - English or other languages. Only the plumbing for language is built (see Logius conditions).
 - The real MijnOverheid frame, menus or navigation. The stand-in frame is not delivered.
 - The functional design document and the Logius connection paperwork.
@@ -712,7 +722,10 @@ reference designs are in `docs/designs/part-4/` (`reference.html`, rendered as P
 | 8c          | Layout of wireframe 2c: check icon, lead sentence, shaded summary, primary button, Beheer gegevens line | `gegeven-desktop.png`     |
 
 The owner's visual check on the preview decides; where a reference design and this text differ,
-the text is leading.
+the text is leading. As built (runbook, Part 4), three differences are kept and now drawn in the
+reference designs too: at 375 px the download button's label wraps to two lines; the heading of
+the AVG box stays in the text colour (no LUX dark yellow reaches 4.5:1 on the box); a link on the
+grey page background uses LUX's dark blue.
 
 ### 9. Shared pages
 
@@ -880,6 +893,9 @@ bewaard.` (open question 13). In print the frame is hidden.
   API's daily clean-up. A new tab starts its own session.
 - The build line (`lvg.open-regels.nl · build c80d7d7 · #17`) moves from the page footer into
   the band.
+- On `acc` only, the band has a button `Feedback` after `Opnieuw beginnen`. It opens a form whose
+  message and screenshots become an issue in GitLab (`showcases/lvg`). The stable release has
+  neither the button nor its code. Designed separately: `2026-12-05-feedback-design.md`.
 
 ## Front-end architecture
 
@@ -995,8 +1011,9 @@ opnieuw.`; the page offers `Probeer opnieuw`.
 | `GET /api/v1/toestemmingen`                       | From 1.6.0: the citizen's consents, newest first, and `acties`; as CSV with `Accept: text/csv`                                |
 | `POST /api/v1/toestemmingen/{kenmerk}/intrekking` | From 1.6.0: withdraws a consent; 201 with the updated consent, 409 when it is expired or already withdrawn                    |
 
-The contract is at version 1.5.0 (`api/CHANGELOG.md`); Part 4 brings it to 1.6.0 (see
-"Contract additions for Part 4" below). Every `woning`
+The contract is at version 1.7.0 on `acc` and 1.4.0 on `main` (`api/CHANGELOG.md`): 1.5.0 came
+with Part 3, 1.6.0 with Part 4 (see "Contract additions for Part 4" below), 1.7.0 with the
+sandbox per browser tab (Task 30a), and the acc-only `POST /feedback` has its own spec. Every `woning`
 reference carries `overzicht` (`lijst` or `direct`). Every response carries `Content-Language: nl` and `API-Version`. Errors are
 `application/problem+json` with `type`, `title`, `status`, `detail` and `burgerActie`.
 
@@ -1348,3 +1365,7 @@ here" and issue #37).
     withdrawing are mock copy in B1 (Part 4). Which events does the real log (LDV, FR-31) show,
     and in what words? For G&B and DvTP.
 16. **Export.** CSV only; FR-20 also names PDF. Is the browser's print to PDF enough?
+17. **A roof that is already better than a target.** For such a target, DMN version 23 gives a
+    negative extra thickness and negative costs (found in Task 30b). No mock roof reaches it, so
+    the pages never show it; a real roof could. Should the decision leave out targets at or
+    below the current R-value? It is the DMN's to decide, not the API's or the page's.

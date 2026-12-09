@@ -13,9 +13,11 @@ to `acc.lvg.open-regels.nl`, `main` (the "stable release", never "production") t
 
 ## Current work
 
-Iteration 2 of the MijnOverheid Wonen redesign, Part 4: design fixes to the Part 3 pages,
-API 1.6.0, and Beheer gegevens (the consent overview, detail, withdrawal and CSV export)
-(Tasks 28–31). Parts 0 to 3 are done.
+Iteration 2 of the MijnOverheid Wonen redesign is built: Parts 0 to 4 and Tasks 30a and 30b
+are on `acc` as release 2026.12.0 (API 1.7.0). What is left is the promotion of 2026.12.0 to
+`main` when the owner says so (plan, Task 31, Step 3), then Task 23a, Step 7. Feedback from the
+test band (acc only) has its own pair: `docs/superpowers/specs/2026-12-05-feedback-design.md`
+and `docs/superpowers/plans/2026-12-05-feedback.md`.
 Three documents govern the work; read all three before changing anything:
 
 | Document                                                            | Role                                         |

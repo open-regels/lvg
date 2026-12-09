@@ -167,7 +167,7 @@
   .logboek { list-style: none; margin: 8px 0 0; padding: 0 0 0 14px; border-left: 3px solid var(--rand); font-size: 15px; }
   .logboek li { margin: 0 0 6px; }
   .avg { background: var(--geel-bg); border: 1px solid var(--geel-rand); border-radius: 6px; padding: 16px; margin: 16px 0; }
-  .avg h2 { font: 700 19px/1.3 Arial; margin: 0 0 8px; color: #5c4510; }
+  .avg h2 { font: 700 19px/1.3 Arial; margin: 0 0 8px; color: var(--tekst); }
   .avg dl.lijst { background: #fff; border: 1px solid var(--geel-rand); border-radius: 4px; padding: 10px 12px; grid-template-columns: 140px 1fr; margin: 12px 0 0; }
   ul.gevolgen { margin: 0 0 16px; padding-left: 20px; }
   ul.gevolgen li { margin-bottom: 6px; }
@@ -179,6 +179,7 @@
   <h1>LVG Part 4 — reference designs</h1>
   <p>Design fixes to the Part 3 pages (Task 28) and the new Beheer gegevens pages (Task 30). Spec: <code>docs/superpowers/specs/2026-11-19-mijnoverheid-wonen-ux-design.md</code>, sections 7, 8, "Design fixes" and 10. The spec's text is leading.</p>
   <p>Only the content column is drawn; the stand-in frame (header, side menu, footer) stays as built. Mock data as of 1 December 2026, scenario <code>een-woning</code>. Notes in English, interface copy in Dutch.</p>
+  <p><b>As built (9 December 2026):</b> all screens are live on acc.lvg.open-regels.nl (release 2026.12.0). Three differences were kept by the owner and are drawn here: the download button's label wraps at 375 px, the AVG box heading is in the text colour, and links on the grey page background use LUX's dark blue (#01689b).</p>
 </div>
 
 <!-- ============ Task 28: Dakisolatie ============ -->
@@ -411,10 +412,10 @@
           <li><a href="#"><span><span class="naam">EcoTherm Isolatie</span><br><span class="meta">Offerte voor dakisolatie maken · Voorbeeldlaan 73 B · 2 gegevenssets</span></span><span class="status"><span class="tag blauw">Actief · nog niet opgehaald</span></span><span class="datum">Geldig tot 13 december 2026</span><span class="chev">›</span></a></li>
           <li><a href="#"><span><span class="naam">DakTotaal B.V.</span><br><span class="meta">Offerte voor dakisolatie maken · Voorbeeldlaan 73 B · 2 gegevenssets</span></span><span class="status"><span class="tag rood">Ingetrokken</span></span><span class="datum">Ingetrokken op 11 november 2026</span><span class="chev">›</span></a></li>
         </ul>
-        <span class="knop secundair volle" style="font-size:16px">⤓ Download overzicht (CSV)</span>
+        <span class="knop secundair volle" style="font-size:18px;line-height:1.25;padding:10px 16px">⤓ Download overzicht<br>(CSV)</span>
       </div>
     </section>
-    <div class="noot"><b>Mobile:</b> tag above the date, chevron centred on the right; the button full width. (Two rows left out here.)</div>
+    <div class="noot"><b>Mobile:</b> tag above the date, chevron centred on the right; the button full width. As built, LUX's 18 px label wraps to two lines. (Two rows left out here.)</div>
   </div>
 </div>
 
@@ -497,7 +498,7 @@
         <p style="margin:0"><a class="meer" href="#">Naar Beheer gegevens</a></p>
       </div>
     </section>
-    <div class="noot"><b>10d (wireframe 1c):</b> the yellow box only with <code>opgehaaldeGegevens</code>; its text and contact come from the API. No warning icon: it is information.</div>
+    <div class="noot"><b>10d (wireframe 1c):</b> the yellow box only with <code>opgehaaldeGegevens</code>; its text and contact come from the API. No warning icon: it is information. As built, the heading is in the text colour: no LUX dark yellow reaches 4.5:1 on the box.</div>
   </div>
 </div>
 
