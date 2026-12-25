@@ -47,7 +47,7 @@ same branch before merging.
 | `audit`                | `zizmor.yml`            | Workflow analysis, Renovate config, lockfile, format, signatures, pins                                                                                   |
 | `scan`                 | `semgrep.yml`           | Semgrep Code and Supply Chain                                                                                                                            |
 | `Build and deploy ACC` | `azure-lvg-acc.yml`     | Lint, type-check, tests, the API contract and tests, the build and the bundle check, the Playwright walkthroughs, skipped for documentation-only changes |
-| `lockfile-review`      | `zizmor.yml`            | What a pull request changes in either lockfile, and the dependency register gate on it; see "New dependencies: the register gate"                        |
+| `lockfile-review`      | `zizmor.yml`            | What a pull request changes in either lockfile or `package.json`, and the dependency register gate on it; see "New dependencies: the register gate"      |
 | `release-sbom`         | `sbom.yml`              | The release SBOMs of both projects: strict on the release pull request, present on a promotion; not a merge check                                        |
 | `dependency-audit`     | `dependency-audit.yml`  | Daily audit of `acc` and `main`; not a merge check                                                                                                       |
 | `dependency-review`    | `dependency-review.yml` | Quarterly maintenance review of both projects' direct dependencies, as an issue labelled `dependencies`; never fails, not a merge check                  |
@@ -177,22 +177,43 @@ used before the gate, so there was no dependency that had arrived "unassessed un
 checklist" to record afterwards; what was already here is covered by the quarterly review.
 
 **What runs.** The `lockfile-review` job in `zizmor.yml` makes two passes, one per project.
-Each first checks its register, even when its lockfile is unchanged, so a broken register
+Each first checks its register, even when its project is unchanged, so a broken register
 fails at once rather than at the next dependency change. Then `scripts/lockfile-diff.mjs`
-compares the lockfile with the base (new packages, new origins, integrity, install scripts,
-licences off the allow-list), and `scripts/dependency-gate.mjs` checks every new direct
-dependency against its register entry and every added or changed version against the
-cooldown. The gate gathers its own evidence from the npm registry, the GitHub API and the
-lockfile: an entry may not claim a criterion holds that the evidence says does not, every
-unmet criterion and `needed` need a sentence, the assessed major must match the locked one,
-and a cited issue must be open. A pass whose lockfile is unchanged ends there. The job fails
-on the worse of the two passes, so neither lockfile can get through while the other blocks.
+compares the lockfile with the base and with `package.json`, and
+`scripts/dependency-gate.mjs` checks every new direct dependency in `package.json` against
+its register entry, and every added or changed version against the cooldown and the hash the
+registry publishes. The gate gathers its own evidence from the npm registry, the GitHub API
+and the lockfile: an entry may not claim a criterion holds that the evidence says does not,
+every unmet criterion and `needed` need a sentence, the assessed major must match the locked
+one, and a cited issue must be open. A pass whose lockfile and `package.json` are unchanged
+ends there. The job fails on the worse of the two passes, so neither lockfile can get
+through while the other blocks.
+
+Besides the register and the cooldown, the job fails on the following, and no override
+covers these:
+
+- a package whose address is not the npm registry's tarball of exactly that name and
+  version, or that has no integrity hash. Only a package inside the tarball of another one,
+  which lists it in `bundleDependencies`, may be without both;
+- another address, hash or `bundleDependencies` for a version that was already there, or a
+  hash or `bundleDependencies` of a new version that differs from what the registry
+  publishes;
+- a link to anything but a directory of the project that the lockfile describes, or a
+  package with a lockfile of its own;
+- a third npm lockfile, or an `npm-shrinkwrap.json`, anywhere in the repository;
+- a `package.json`, lockfile, register or `lockfile-review.json` that is not a regular file
+  in git, but a symbolic link for example;
+- dependencies in a `package.json` that differ from the copy of them in the lockfile.
+
+New install scripts, new aliases (a package under another name), new links and downgrades
+are listed for the reviewer and do not fail the check.
 
 The results go into one pull-request comment (`<!-- lockfile-review -->`), posted by a
 separate `lockfile-review-comment` job that holds the write token and runs no repository
 code. The comment opens with one verdict line per project, then a section for each project
-whose lockfile changed. A long comment is cut from the end, so the verdicts at the top always
-survive. The licence allow-list only prompts a review; it does not fail the check.
+that changed. When the job stops before it has a report, the comment says that the review
+could not run and links to the job log. A long comment is cut from the end, so the verdicts
+at the top always survive. The licence allow-list only prompts a review; it does not fail the check.
 
 **The ways through.** There is no label a person can set and no bypass.
 
@@ -216,10 +237,9 @@ Proof: throwaway pull request #50 added a dependency to `api/` without an entry 
 check.
 
 **Known limits.** The job runs the pull request's own copy of the gate, and the rulesets
-require no approvals, so a pull request can weaken the gate by editing it. A lockfile entry
-hand-marked `"inBundle": true` skips the origin, integrity and cooldown checks. Both show in
-the diff. The job reviews exactly two lockfiles, `.` and `api/`: a third `package-lock.json`
-would go unreviewed until it is added to the loop.
+require no approvals, so a pull request can weaken the gate by editing it; the diff shows
+that. The job reviews exactly two lockfiles, `.` and `api/`, and fails on a third until it is
+added to the loop.
 
 ## Release SBOM
 
