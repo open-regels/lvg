@@ -170,7 +170,10 @@ describe('GET /woningen/{id}/dakisolatie', () => {
       ['Materiaalprijs', '€ 80 per m³'],
       ['Arbeidsprijs', '€ 25 per m² per 100 mm'],
       ['Subsidie ISDE', '€ 16,25 per m²'],
-      ['Voorwaarde subsidie', 'Extra isolatie minstens Rd 3,5; dak 20 tot 200 m²'],
+      [
+        'Voorwaarde subsidie',
+        'Extra isolatie minstens Rd 3,5; dak minstens 20 m²; subsidie over ten hoogste 200 m²',
+      ],
       ['Graaddagen per jaar', '2.900'],
       ['Warmte per m³ gas', '8,8 kWh'],
       ['Gasprijs', '€ 1,40 per m³'],

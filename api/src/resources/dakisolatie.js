@@ -61,7 +61,9 @@ const UITGANGSPUNTEN = [
   { label: 'Subsidie ISDE', waarde: `${euroCent.format(SUBSIDIE_PER_M2)} per m²` },
   {
     label: 'Voorwaarde subsidie',
-    waarde: `Extra isolatie minstens Rd ${decimaal.format(SUBSIDIE_MIN_RD)}; dak ${SUBSIDIE_MIN_M2} tot ${SUBSIDIE_MAX_M2} m²`,
+    // The DMN has a lower limit for the roof only; SUBSIDIE_MAX_M2 caps the area that is paid
+    // for, so a larger roof still gets subsidy (#81).
+    waarde: `Extra isolatie minstens Rd ${decimaal.format(SUBSIDIE_MIN_RD)}; dak minstens ${SUBSIDIE_MIN_M2} m²; subsidie over ten hoogste ${SUBSIDIE_MAX_M2} m²`,
   },
   { label: 'Graaddagen per jaar', waarde: decimaal.format(GRAADDAGEN) },
   { label: 'Warmte per m³ gas', waarde: `${decimaal.format(KWH_PER_M3_GAS)} kWh` },

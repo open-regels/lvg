@@ -791,7 +791,7 @@ paths:
                         - label: Subsidie ISDE
                           waarde: € 16,25 per m²
                         - label: Voorwaarde subsidie
-                          waarde: Extra isolatie minstens Rd 3,5; dak 20 tot 200 m²
+                          waarde: Extra isolatie minstens Rd 3,5; dak minstens 20 m²; subsidie over ten hoogste 200 m²
                         - label: Graaddagen per jaar
                           waarde: '2.900'
                         - label: Warmte per m³ gas
